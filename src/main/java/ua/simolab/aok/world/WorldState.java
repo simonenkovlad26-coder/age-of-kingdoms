@@ -104,7 +104,7 @@ public final class WorldState extends SavedData {
     public Component placeBuilding(ServerLevel level, BlockPos ground, Direction look, BuildingType type, ServerPlayer player, boolean confirm) {
         Settlement s = nearest(level, ground, Settlement.RADIUS * 2);
         if (s == null) return Settlement.msg("no_settlement");
-        if (!s.mayManage(player)) return Settlement.msg("no_rights");
+        if (player != null && !s.mayManage(player)) return Settlement.msg("no_rights");
         if (!ground.closerThan(s.center, Settlement.RADIUS)) return Settlement.msg("far");
         Building b = new Building(UUID.randomUUID(), type, s.culture, ground.above(), look.getOpposite());
         Component error = check(level, b, s);

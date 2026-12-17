@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.util.FakePlayerFactory;
 import ua.simolab.aok.AgeOfKingdoms;
 import ua.simolab.aok.culture.Culture;
 import ua.simolab.aok.entity.BanditEntity;
@@ -147,14 +146,12 @@ final class ServerScenario {
     }
 
     private static boolean place(ServerLevel level, WorldState w, Settlement s, BuildingType t) {
-        var player = FakePlayerFactory.getMinecraft(level);
-        s.members.add(player.getUUID());
         String why = "";
         for (int r = 18; r < 70; r += 4) for (int a = 0; a < 16; a++) {
             BlockPos g = Settlement.surface(level, s.center.offset((int) (Math.cos(a * 0.3927) * r), 0, (int) (Math.sin(a * 0.3927) * r))).below();
             if (!level.isLoaded(g) || !level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
             Direction look = Direction.getApproximateNearest(g.getX() - s.center.getX(), 0, g.getZ() - s.center.getZ());
-            Component e = w.placeBuilding(level, g, look, t, player, true);
+            Component e = w.placeBuilding(level, g, look, t, null, true);
             if (e == null) return true;
             why = e.toString();
         }
