@@ -27,7 +27,9 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import ua.simolab.aok.AgeOfKingdoms;
 import ua.simolab.aok.culture.Culture;
+import ua.simolab.aok.test.SelfTest;
 import ua.simolab.aok.world.Building;
 import ua.simolab.aok.world.BuildingType;
 import ua.simolab.aok.world.Settlement;
@@ -312,19 +314,24 @@ final class LifeGoal extends Goal {
             case NORD, JAPANESE -> Blocks.SPRUCE_SAPLING;
             default -> Blocks.OAK_SAPLING;
         };
-        int have = 0;
+        int have = 0, planted = 0, grown = 0;
         for (int i = 0; i < 36; i++) {
             double a = i * Math.PI / 6 + i / 12 * 0.26, r = 12 + i / 12 * 7;
             BlockPos p = Settlement.surface(level(), o.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
             BlockState s = level().getBlockState(p);
             if (s.getBlock() instanceof SaplingBlock sapling) {
                 have++;
-                if (c.getRandom().nextInt(2) == 0) sapling.advanceTree(level(), p, s, c.getRandom());
+                if (c.getRandom().nextInt(2) == 0) {
+                    sapling.advanceTree(level(), p, s, c.getRandom());
+                    if (level().getBlockState(p).is(BlockTags.LOGS)) grown++;
+                }
             } else if (have < 12 && s.canBeReplaced() && s.getFluidState().isEmpty() && level().getBlockState(p.below()).is(BlockTags.DIRT) && !inside(p)) {
                 level().setBlock(p, (c.settlement.culture == Culture.JAPANESE && i % 4 == 0 ? Blocks.CHERRY_SAPLING : kind).defaultBlockState(), Block.UPDATE_ALL);
                 have++;
+                planted++;
             }
         }
+        if (!SelfTest.MODE.isEmpty()) AgeOfKingdoms.LOG.info("[selftest] grove {} at {} saplings {} planted {} grown {} unreachable {}", c.settlement.culture.id, o, have, planted, grown, unreachable.size());
     }
 
     private static Block sapling(BlockState log) {
