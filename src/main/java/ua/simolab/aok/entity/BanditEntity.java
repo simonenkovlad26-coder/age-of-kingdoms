@@ -32,7 +32,7 @@ import ua.simolab.aok.registry.ModContent;
 import ua.simolab.aok.world.Settlement;
 import ua.simolab.aok.world.WorldState;
 
-/** Розбійник іде до ратуші, краде зі скарбниці й тікає. Убитий повертає вкрадене монетами. */
+/** Розбійник б'ється з вартою та гравцями, мирних не чіпає: іде до ратуші, краде зі скарбниці й тікає. Убитий повертає вкрадене монетами. */
 public final class BanditEntity extends Monster {
     private UUID goalSettlement;
     private long loot;
@@ -63,7 +63,7 @@ public final class BanditEntity extends Monster {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, CitizenEntity.class, true));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, CitizenEntity.class, 10, true, false, (t, l) -> t instanceof CitizenEntity c && c.isGuard()));
     }
 
     @Override protected boolean shouldDropLoot(ServerLevel level) { return true; }

@@ -57,14 +57,14 @@ public final class ClientSelfTest {
             var f = hall.front.getUnitVec3i();
             view(server, p, c.getX() + f.getX() * 38 + f.getZ() * 22, c.getY() + 24, c.getZ() + f.getZ() * 38 + f.getX() * 22, c.getX(), c.getY() + 3, c.getZ(), 300);
             shot(mc, s.culture.id + "_1_above");
-            view(server, p, c.getX() + f.getX() * 25 + f.getZ() * 4, c.getY() + 3, c.getZ() + f.getZ() * 25 + f.getX() * 4, c.getX(), c.getY() + 5, c.getZ(), 100);
+            view(server, p, c.getX() + f.getX() * 19 + f.getZ() * 4, c.getY() + 5, c.getZ() + f.getZ() * 19 + f.getX() * 4, c.getX(), c.getY() + 5, c.getZ(), 100);
             shot(mc, s.culture.id + "_2_hall");
             for (BuildingType t : new BuildingType[] {BuildingType.HOUSE, BuildingType.SMITHY, BuildingType.MARKET, BuildingType.BARRACKS, BuildingType.FARM, BuildingType.MINE}) {
                 if (s.culture != ua.simolab.aok.culture.Culture.NORD && t != BuildingType.HOUSE && t != BuildingType.BARRACKS) continue;
                 for (Building b : s.buildings) if (b.type == t) {
                     BlockPos o = b.center();
                     var n = b.front.getUnitVec3i();
-                    view(server, p, o.getX() + n.getX() * 13 + n.getZ() * 5, o.getY() + 4, o.getZ() + n.getZ() * 13 + n.getX() * 5, o.getX(), o.getY() + 2, o.getZ(), 70);
+                    view(server, p, o.getX() + n.getX() * 11 + n.getZ() * 4, o.getY() + 3, o.getZ() + n.getZ() * 11 + n.getX() * 4, o.getX(), o.getY() + 2, o.getZ(), 70);
                     shot(mc, s.culture.id + "_3_" + t.id);
                     break;
                 }

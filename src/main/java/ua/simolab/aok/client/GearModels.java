@@ -55,7 +55,7 @@ public final class GearModels {
         }
 
         private static void box(CubeListBuilder b, int v, float x, float y, float z, float w, float h, float d) {
-            b.texOffs(0, v).addBox(x, y, z, w, h, d, new CubeDeformation(0), 0.6f, 0.2f);
+            b.texOffs(0, v).addBox(x, y, z, w, h, d, new CubeDeformation(0), 1f, 1f);
         }
     }
 

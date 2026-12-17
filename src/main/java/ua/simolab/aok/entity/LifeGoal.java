@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import ua.simolab.aok.world.Building;
@@ -266,6 +267,7 @@ final class LifeGoal extends Goal {
             }
             searchDelay = 300;
             findTree(b);
+            if (tree.isEmpty()) grow(b);
             return;
         }
         if (!go(treeFoot, 2.6, 0.95)) return;
@@ -286,6 +288,29 @@ final class LifeGoal extends Goal {
         if (tree.isEmpty() && level().getBlockState(treeFoot.below()).is(BlockTags.DIRT)) level().setBlock(treeFoot, sapling(was).defaultBlockState(), Block.UPDATE_ALL);
     }
 
+    /** Навколо немає лісу: лісоруб садить власний гай і доглядає його. */
+    private void grow(Building b) {
+        BlockPos o = b.center();
+        Block kind = switch (c.settlement.culture) {
+            case NORD -> Blocks.SPRUCE_SAPLING;
+            case JAPANESE -> Blocks.CHERRY_SAPLING;
+            default -> Blocks.OAK_SAPLING;
+        };
+        int have = 0;
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6;
+            BlockPos p = Settlement.surface(level(), o.offset((int) Math.round(Math.cos(a) * 14), 0, (int) Math.round(Math.sin(a) * 14)));
+            BlockState s = level().getBlockState(p);
+            if (s.getBlock() instanceof SaplingBlock sapling) {
+                have++;
+                if (c.getRandom().nextInt(3) == 0) sapling.advanceTree(level(), p, s, c.getRandom());
+            } else if (have < 8 && s.canBeReplaced() && s.getFluidState().isEmpty() && level().getBlockState(p.below()).is(BlockTags.DIRT) && !inside(p)) {
+                level().setBlock(p, kind.defaultBlockState(), Block.UPDATE_ALL);
+                have++;
+            }
+        }
+    }
+
     private static Block sapling(BlockState log) {
         if (log.is(BlockTags.SPRUCE_LOGS)) return Blocks.SPRUCE_SAPLING;
         if (log.is(BlockTags.BIRCH_LOGS)) return Blocks.BIRCH_SAPLING;
@@ -299,7 +324,7 @@ final class LifeGoal extends Goal {
     private void findTree(Building b) {
         BlockPos o = b.center(), best = null;
         double d = Double.MAX_VALUE;
-        for (int x = -28; x <= 28; x++) for (int z = -28; z <= 28; z++) {
+        for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) {
             BlockPos col = o.offset(x, 0, z);
             if (!level().isLoaded(col)) continue;
             double q = x * x + z * z;

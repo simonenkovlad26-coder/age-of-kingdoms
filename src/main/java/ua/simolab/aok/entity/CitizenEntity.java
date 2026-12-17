@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -156,6 +157,19 @@ public final class CitizenEntity extends PathfinderMob {
             else p.displayClientMessage(Component.literal(data.res.name + ", ").append(Component.translatable("profession." + AgeOfKingdoms.ID + "." + data.res.profession.id())), true);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        // Стіну могли звести просто на жителеві: він виходить назовні, а не гине.
+        if (source.is(DamageTypes.IN_WALL) && settlement != null) {
+            if (isSleeping()) return false;
+            BlockPos out = Settlement.surface(level, settlement.buildings.getFirst().entrance());
+            getNavigation().stop();
+            teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+            return false;
+        }
+        if (isSleeping()) stopSleeping();
+        return super.hurtServer(level, source, amount);
     }
 
     @Override public void die(DamageSource source) {

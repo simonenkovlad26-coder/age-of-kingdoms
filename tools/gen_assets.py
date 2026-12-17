@@ -43,11 +43,13 @@ for y in range(16):
         if x in(0,15): t[y,x,:3]*=.6
 TX['carved_timber']=t; TX['carved_timber_top']=tex((150,110,70),.07,7,'rings')
 TX['plaster']=tex((226,217,196),.035,40)
-t=TX['plaster'].copy(); beam=tex((74,50,34),.08,41,'bark')
-for y in range(16):
-    for x in range(16):
-        if y<3 or y>12 or x<2 or x>13 or abs(x-y)<1.5: t[y,x]=beam[y,x]
-TX['timber_frame']=t
+beam=tex((74,50,34),.08,41,'bark')
+for nm,dg in(('timber_frame',0),('timber_frame_left',1),('timber_frame_right',2)):
+    t=TX['plaster'].copy()
+    for y in range(16):
+        for x in range(16):
+            if y<3 or y>12 or x<2 or x>13 or (dg==1 and abs(x-y)<1.5) or (dg==2 and abs(15-x-y)<1.5): t[y,x]=beam[y,x]
+    TX[nm]=t
 TX['marble']=tex((224,219,208),.03,43,'brick'); t=tex((226,221,210),.025,48)
 for x in range(16): t[:,x,:3]*= (.8 if x%4==3 else 1.02 if x%4==1 else .95)
 TX['marble_pillar']=t; TX['marble_pillar_top']=tex((224,219,208),.03,49,'rings')
@@ -100,7 +102,9 @@ cube('nord_shingles','axe',('Нордський гонт','Нордский го
 for n,tool,a,b,c in(('nord_shingles','axe','нордського гонту','нордского гонта','Norse Shingle'),('clay_tiles','pickaxe','англійської черепиці','английской черепицы','English Tile'),('roman_tiles','pickaxe','римської черепиці','римской черепицы','Roman Tile'),('kawara_tiles','pickaxe','черепиці кавара','черепицы кавара','Kawara'),('marble','pickaxe','мармуру','мрамора','Marble')):
     stairs_slab(n,tool,(f'Сходи з {a}',f'Ступени из {b}',f'{c} Stairs'),(f'Плита з {a}',f'Плита из {b}',f'{c} Slab'))
 pillar('carved_timber','axe',('Різьблений брус','Резной брус','Carved Timber')); pillar('marble_pillar','pickaxe',('Мармурова колона','Мраморная колонна','Marble Column'))
-cube('plaster','pickaxe',('Білий тиньк','Белая штукатурка','White Plaster')); cube('timber_frame','axe',('Фахверк','Фахверк','Timber Frame')); cube('shoji','axe',('Сьодзі','Сёдзи','Shoji Panel'))
+cube('plaster','pickaxe',('Білий тиньк','Белая штукатурка','White Plaster')); cube('timber_frame','axe',('Фахверк','Фахверк','Timber Frame')); for q in('left','right'): js(A/f'models/block/timber_frame_{q}.json',{'parent':'minecraft:block/cube_all','textures':{'all':M('timber_frame_'+q)}})
+js(A/'blockstates/timber_frame.json',{'variants':{'':[{'model':M('timber_frame'),'weight':6},{'model':M('timber_frame_left')},{'model':M('timber_frame_right')}]}})
+cube('shoji','axe',('Сьодзі','Сёдзи','Shoji Panel'))
 shaped('nord_shingles',['##','##'],{'#':'minecraft:spruce_slab'},4); shaped('clay_tiles',['##','##'],{'#':'minecraft:brick'},4); shaped('roman_tiles',['#s','s#'],{'#':'minecraft:terracotta','s':'minecraft:brick'},4); shaped('kawara_tiles',['##','##'],{'#':'minecraft:deepslate_tile_slab'},4)
 shaped('marble',['##','##'],{'#':'minecraft:polished_diorite'},4); shaped('marble_pillar',['#','#'],{'#':f'{NS}:marble'},2); shaped('carved_timber',['#','#'],{'#':'minecraft:spruce_log'},2); shaped('plaster',['##','##'],{'#':'minecraft:calcite'},4); shaped('plaster',['cs','sc'],{'c':'minecraft:clay_ball','s':'minecraft:sand'},4,'plaster_from_clay'); shaped('timber_frame',[' # ','#p#',' # '],{'#':'minecraft:stick','p':f'{NS}:plaster'},1); shaped('shoji',['#p#','ppp','#p#'],{'#':'minecraft:stick','p':'minecraft:paper'},4)
 # settlement table

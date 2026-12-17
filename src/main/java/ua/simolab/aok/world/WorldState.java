@@ -94,7 +94,7 @@ public final class WorldState extends SavedData {
         Settlement s = new Settlement(UUID.randomUUID(), culture, hall.center(), culture.townName(level.random), owner);
         s.buildings.add(hall);
         s.start(level.random);
-        hall.prepareGround(level);
+        hall.prepareGround(level, List.of());
         settlements.add(s);
         setDirty();
         s.tell(level, Settlement.msg("founded", s.name));
@@ -113,7 +113,7 @@ public final class WorldState extends SavedData {
             outline(level, b);
             return null;
         }
-        b.prepareGround(level);
+        b.prepareGround(level, List.copyOf(s.buildings));
         s.buildings.add(b);
         setDirty();
         s.tell(level, Settlement.msg("started", type.title()));

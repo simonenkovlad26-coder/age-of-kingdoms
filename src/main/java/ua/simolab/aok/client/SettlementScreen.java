@@ -120,7 +120,7 @@ public final class SettlementScreen extends Screen {
         for (int i = 0; i < TABS.length; i++) {
             Component t = gui("tab." + TABS[i]);
             int w = Math.max(52, font.width(font(t, BOLD)) + 14), n = i;
-            addRenderableWidget(new Board(x, 66, w, 16, t, tab == i, tab == i ? BOLD : UI, () -> show(n)));
+            addRenderableWidget(new Board(x, 69, w, 15, t, tab == i, tab == i ? BOLD : UI, () -> show(n)));
             x += w + 4;
         }
         switch (TABS[tab]) {
@@ -146,9 +146,9 @@ public final class SettlementScreen extends Screen {
                 }
                 if (manage()) {
                     int wage = data.getIntOr("wage", 10), tax = data.getIntOr("tax", 10);
-                    board(324, 104, 12, 12, Component.literal("−"), false, () -> ask("wage", "", wage - 1));
+                    board(332, 104, 12, 12, Component.literal("−"), false, () -> ask("wage", "", wage - 1));
                     board(364, 104, 12, 12, Component.literal("+"), false, () -> ask("wage", "", wage + 1));
-                    board(324, 120, 12, 12, Component.literal("−"), false, () -> ask("tax", "", Math.max(0, tax - 5)));
+                    board(332, 120, 12, 12, Component.literal("−"), false, () -> ask("tax", "", Math.max(0, tax - 5)));
                     board(364, 120, 12, 12, Component.literal("+"), false, () -> ask("tax", "", tax + 5));
                 }
                 board(288, 176, 88, 13, gui("put"), false, () -> ask("coins_in", "", shift() ? 2304 : 100));
@@ -159,7 +159,7 @@ public final class SettlementScreen extends Screen {
                 for (BuildingType t : BuildingType.values()) {
                     if (t == BuildingType.TOWN_HALL) continue;
                     int col = i % 2, row = i / 2;
-                    if (manage()) board(97 + col * 142 + 88, 92 + row * 28, 46, 14, gui("order"), false, () -> ask("order", t.id, 1));
+                    if (manage()) board(98 + col * 142 + 79, 98 + row * 28, 57, 13, gui("order"), false, () -> ask("order", t.id, 1));
                     i++;
                 }
             }
@@ -217,10 +217,10 @@ public final class SettlementScreen extends Screen {
         super.render(g, mx, my, dt);
         Component people = font(Component.translatable("culture." + AgeOfKingdoms.ID + "." + data.getStringOr("culture", "nord")), BOLD);
         text(g, people, left + 44 - font.width(people) / 2, top + 122, BRIGHT);
-        at(g, Component.literal(data.getStringOr("name", "")), TITLE, 98, 39, BRIGHT);
-        at(g, gui("day", Component.translatable("stage." + AgeOfKingdoms.ID + "." + data.getIntOr("stage", 1)), data.getIntOr("day", 1)), UI, 98, 54, DIM);
-        right(g, gui("treasury"), UI, 376, 40, DIM);
-        money(g, data.getLongOr("treasury", 0), 376, 52, BRIGHT);
+        at(g, Component.literal(data.getStringOr("name", "")), TITLE, 98, 43, BRIGHT);
+        at(g, gui("day", Component.translatable("stage." + AgeOfKingdoms.ID + "." + data.getIntOr("stage", 1)), data.getIntOr("day", 1)), UI, 98, 56, DIM);
+        right(g, gui("treasury"), UI, 376, 43, DIM);
+        money(g, data.getLongOr("treasury", 0), 376, 55, BRIGHT);
         switch (TABS[tab]) {
             case "people" -> people(g);
             case "economy" -> economy(g);
@@ -309,9 +309,9 @@ public final class SettlementScreen extends Screen {
         g.fill(left + 276, top + 90, left + 278, top + 204, 0xFF8A6C40);
         at(g, gui("flow"), BOLD, 286, 88, GOLD);
         at(g, gui("wage"), UI, 286, 106, TEXT);
-        middle(g, n(data.getIntOr("wage", 0)), 350, 106);
+        middle(g, n(data.getIntOr("wage", 0)), 354, 106);
         at(g, gui("tax"), UI, 286, 122, TEXT);
-        middle(g, n(data.getIntOr("tax", 0) + "%"), 350, 122);
+        middle(g, n(data.getIntOr("tax", 0) + "%"), 354, 122);
         at(g, gui("trade"), UI, 286, 138, TEXT);
         money(g, data.getLongOr("trade", 0), 376, 150, data.getLongOr("trade", 0) < 0 ? RED : GREEN);
         at(g, gui("coins"), BOLD, 286, 164, GOLD);
@@ -337,9 +337,9 @@ public final class SettlementScreen extends Screen {
             int x = 98 + i % 2 * 142, y = 90 + i / 2 * 28;
             at(g, t.title(), BOLD, x, y, BRIGHT);
             int have = built.getIntOr(t.id, 0);
-            if (have > 0) at(g, n("×" + have), UI, x + font.width(font(t.title(), BOLD)) + 4, y, GREEN);
             boolean ok = logs >= t.logs && cobble >= t.cobble;
             cost(g, x, y + 10, t.logs, t.cobble, ok ? DIM : RED);
+            if (have > 0) right(g, n("×" + have), BOLD, x + 136, y, GREEN);
             i++;
         }
     }

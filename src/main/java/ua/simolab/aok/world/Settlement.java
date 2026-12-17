@@ -259,7 +259,7 @@ public final class Settlement {
     public int raid(ServerLevel level) {
         double a = level.random.nextDouble() * Math.PI * 2;
         BlockPos from = surface(level, center.offset((int) (Math.cos(a) * 48), 0, (int) (Math.sin(a) * 48)));
-        int n = Mth.clamp(citizens.size() / 4, 2, 6);
+        int n = Mth.clamp(citizens.size() / 5, 2, 5);
         for (int i = 0; i < n; i++) {
             BlockPos at = surface(level, from.offset(level.random.nextInt(5) - 2, 0, level.random.nextInt(5) - 2));
             if (!level.isLoaded(at)) continue;

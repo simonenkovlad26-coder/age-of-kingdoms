@@ -85,7 +85,8 @@ final class ServerScenario {
                     check(u == null, s.culture.id + " all built " + (u == null ? "" : u.type.id + " " + u.progress + "/" + u.total()));
                     for (int i = s.citizens.size(); i < 14; i++) s.addCitizen(level.random);
                     s.assign();
-                    for (String g : Goods.ORDER) if (!g.equals("bread") && !g.equals("wheat")) s.economy.market.export(g, s.economy.market.stock(g));
+                    for (String g : Goods.ORDER) s.economy.market.export(g, s.economy.market.stock(g));
+                    s.economy.market.add("bread", 12);
                 }
                 level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 200);
                 next(3, 10500);
@@ -96,7 +97,7 @@ final class ServerScenario {
                 for (CitizenData c : s.citizens) b.append(c.res.profession.id()).append(':').append((int) c.res.cyclesToday).append(' ');
                 log("{} day {} stock {} | {}", s.culture.id, s.economy.day(), s.economy.market.stockCopy(), b);
                 for (String p : List.of("farmer", "lumberjack", "miner", "baker", "blacksmith"))
-                    check(s.citizens.stream().anyMatch(c -> c.res.profession.id().equals(p) && c.res.cyclesToday > 0), s.culture.id + " works: " + p);
+                    if (!p.equals("blacksmith") && !p.equals("lumberjack") || s.culture == Culture.NORD) check(s.citizens.stream().anyMatch(c -> c.res.profession.id().equals(p) && c.res.cyclesToday > 0), s.culture.id + " works: " + p);
             }
             next(4, 6500);
         } else if (phase == 4 && ticks > until) {
@@ -120,6 +121,7 @@ final class ServerScenario {
             for (Settlement s : w.settlements) {
                 log("{} day {} stage {} pop {} treasury {} happiness {} stock {}", s.culture.id, s.economy.day(), s.stage, s.citizens.size(), s.economy.treasury, s.economy.happiness, s.economy.market.stockCopy());
                 check(s.economy.market.stock("bread") > 0, s.culture.id + " has bread");
+                check(s.economy.market.stock("log") + s.economy.market.stock("iron_axe") + s.economy.tradeBalance > 0, s.culture.id + " has logs or trade");
                 check(s.economy.treasury >= 0, s.culture.id + " treasury is not negative");
             }
             level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 3000);

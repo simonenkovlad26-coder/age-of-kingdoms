@@ -1,5 +1,6 @@
 package ua.simolab.aok.world;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -7,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -65,20 +67,75 @@ public final class Building {
     /** Точка перед входом, куди можна дійти за будь-якого стану будівництва. */
     public BlockPos entrance() { return toWorld(new BlockPos(0, 0, print().min.getZ() - 1)); }
 
-    /** Розчищає об'єм і робить рівну основу. */
-    public void prepareGround(ServerLevel level) {
+    private static boolean isTree(BlockState s) {
+        return s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM);
+    }
+
+    private static boolean isEarth(BlockState s) {
+        return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SANDSTONE);
+    }
+
+    private static boolean covered(int x, int z, List<Building> others, int grow) {
+        for (Building o : others) {
+            BoundingBox b = o.bounds();
+            if (x >= b.minX() - grow && x <= b.maxX() + grow && z >= b.minZ() - grow && z <= b.maxZ() + grow) return true;
+        }
+        return false;
+    }
+
+    /** Розчищає місце: вирубує дерева поруч, рівняє основу та робить пологі схили замість обривів. */
+    public void prepareGround(ServerLevel level, List<Building> others) {
         BoundingBox b = bounds();
+        int ground = origin.getY() - 1, quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        BlockState air = Blocks.AIR.defaultBlockState();
+        fellTrees(level, b, type == BuildingType.TOWN_HALL ? 10 : 5, others);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = b.minX() - 1; x <= b.maxX() + 1; x++) for (int z = b.minZ() - 1; z <= b.maxZ() + 1; z++) {
-            for (int y = origin.getY() + 24; y >= origin.getY(); y--) {
+        int slope = 6;
+        for (int x = b.minX() - 1 - slope; x <= b.maxX() + 1 + slope; x++) for (int z = b.minZ() - 1 - slope; z <= b.maxZ() + 1 + slope; z++) {
+            int dx = Math.max(0, Math.max(b.minX() - 1 - x, x - b.maxX() - 1)), dz = Math.max(0, Math.max(b.minZ() - 1 - z, z - b.maxZ() - 1));
+            int far = Math.max(dx, dz);
+            if (!level.isLoaded(p.set(x, ground, z)) || covered(x, z, others, 1)) continue;
+            int low = ground - far, high = ground + far;
+            int top = ground + 24;
+            while (top > ground - 12 && !level.getBlockState(p.set(x, top, z)).isSolidRender()) top--;
+            if (far > 0 && !isEarth(level.getBlockState(p.set(x, top, z)))) continue;
+            for (int y = ground + 24; y > high; y--) {
                 p.set(x, y, z);
-                if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                if (!level.getBlockState(p).isAir()) level.setBlock(p, air, quiet);
             }
-            for (int y = origin.getY() - 1; y > origin.getY() - 9; y--) {
-                p.set(x, y, z);
-                BlockState s = level.getBlockState(p);
-                if (s.isSolidRender() && y < origin.getY() - 1) break;
-                if (!s.isSolidRender()) level.setBlock(p, (y == origin.getY() - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_ALL);
+            if (top < low) {
+                if (far > 0 && top < low - 8) continue;
+                for (int y = top + 1; y <= low; y++) level.setBlock(p.set(x, y, z), (y == low ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_ALL);
+                for (int y = top; y > top - 2; y--) if (level.getBlockState(p.set(x, y, z)).is(Blocks.GRASS_BLOCK)) level.setBlock(p, Blocks.DIRT.defaultBlockState(), quiet);
+            } else if (top > high && isEarth(level.getBlockState(p.set(x, high, z))) && !level.getBlockState(p).is(BlockTags.SAND))
+                level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    private void fellTrees(ServerLevel level, BoundingBox b, int grow, List<Building> others) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        for (BlockPos q : BlockPos.betweenClosed(b.minX() - grow, origin.getY() - 4, b.minZ() - grow, b.maxX() + grow, origin.getY() + 30, b.maxZ() + grow)) {
+            if (!level.isLoaded(q) || covered(q.getX(), q.getZ(), others, 1)) continue;
+            BlockState s = level.getBlockState(q);
+            if (!isTree(s)) continue;
+            if (s.is(BlockTags.LOGS) || s.is(Blocks.MUSHROOM_STEM)) open.add(q.immutable());
+            else level.setBlock(q, air, quiet);
+        }
+        int limit = 6000;
+        while (!open.isEmpty() && limit-- > 0) {
+            BlockPos q = open.poll();
+            if (!level.isLoaded(q) || covered(q.getX(), q.getZ(), others, 1)) continue;
+            BlockState s = level.getBlockState(q);
+            if (!isTree(s) || q.distManhattan(origin) > 90) continue;
+            boolean trunk = s.is(BlockTags.LOGS) || s.is(Blocks.MUSHROOM_STEM);
+            level.setBlock(q, air, quiet);
+            if (!trunk) continue;
+            for (BlockPos n : BlockPos.betweenClosed(q.offset(-3, -1, -3), q.offset(3, 2, 3))) {
+                BlockState t = level.getBlockState(n);
+                boolean next = n.distManhattan(q) <= 3 && (t.is(BlockTags.LOGS) || t.is(Blocks.MUSHROOM_STEM)) && Math.abs(n.getX() - q.getX()) <= 1 && Math.abs(n.getZ() - q.getZ()) <= 1;
+                if (next || isTree(t) && !t.is(BlockTags.LOGS)) open.add(n.immutable());
             }
         }
     }
