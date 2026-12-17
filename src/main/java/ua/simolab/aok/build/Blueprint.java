@@ -127,18 +127,18 @@ public final class Blueprint {
     private void shield(int x, int y, int z) { deco(x, y, z, wall(ModContent.SHIELDS.get(culture).get(), Direction.NORTH)); }
 
     private void banner(int x, int z) {
-        put(x, -1, z, s.foundation);
+        put(x, -1, z, s.foundation());
         deco(x, 0, z, wall(ModContent.BANNERS.get(culture).get(), Direction.NORTH));
     }
 
     private void door(int x, int z) {
-        BlockState d = s.door.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+        BlockState d = s.door().defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
         deco(x, 0, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
         deco(x, 1, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
     }
 
     private void bed(int x, int z) {
-        BlockState b = s.bed.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        BlockState b = s.bed().defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
         deco(x, 0, z, b.setValue(BedBlock.PART, BedPart.FOOT));
         deco(x, 0, z + 1, b.setValue(BedBlock.PART, BedPart.HEAD));
         beds.add(new BlockPos(x, lift, z + 1));
@@ -156,7 +156,7 @@ public final class Blueprint {
 
     private void floor(int hw, int d) {
         for (int z = 0; z < d; z++) for (int x = -hw; x <= hw; x++)
-            put(x, -1, z, Math.abs(x) == hw || z == 0 || z == d - 1 ? s.foundation : s.floor);
+            put(x, -1, z, Math.abs(x) == hw || z == 0 || z == d - 1 ? s.foundation() : s.floor());
     }
 
     private void walls(int hw, int d, int y0, int h, Block wall, boolean stoneFoot) {
@@ -166,7 +166,7 @@ public final class Blueprint {
             boolean post = side && end || (side ? z % 4 == 0 : (x + hw) % 4 == 0 && Math.abs(x) > 1);
             boolean bay = side ? z % 4 == 2 && z < d - 1 : z == d - 1 && (x + hw) % 4 == 2;
             boolean glass = bay && y - y0 == 1 && !post;
-            put(x, y, z, post ? s.post : glass ? s.window : stoneFoot && y == 0 ? s.foundation : wall);
+            put(x, y, z, post ? s.post() : glass ? s.window() : stoneFoot && y == 0 ? s.foundation() : wall);
         }
     }
 
@@ -175,14 +175,14 @@ public final class Blueprint {
         for (int i = 0; i <= hw + 1; i++) {
             int x = hw + 1 - i;
             for (int z = -front; z < d + back; z++) {
-                if (x == 0) put(0, y + i, z, slab(s.roof.slab().get(), false));
+                if (x == 0) put(0, y + i, z, slab(s.roof().slab().get(), false));
                 else {
-                    put(-x, y + i, z, stair(s.roof.stairs().get(), Direction.EAST));
-                    put(x, y + i, z, stair(s.roof.stairs().get(), Direction.WEST));
+                    put(-x, y + i, z, stair(s.roof().stairs().get(), Direction.EAST));
+                    put(x, y + i, z, stair(s.roof().stairs().get(), Direction.WEST));
                 }
             }
             if (i > 0) for (int a = -x + 1; a < x; a++) {
-                put(a, y + i, 0, a == 0 ? s.post : fill);
+                put(a, y + i, 0, a == 0 ? s.post() : fill);
                 put(a, y + i, d - 1, fill);
             }
         }
@@ -202,12 +202,12 @@ public final class Blueprint {
     private void lowRoof(int hw, int d, int y, int front) {
         for (int i = 0; i <= hw + 1; i++) {
             int x = hw + 1 - i, yy = y + i / 2;
-            for (int z = -front; z <= d; z++) for (int sign = -1; sign <= 1; sign += 2) put(sign * x, yy, z, slab(s.roof.slab().get(), i % 2 == 1));
+            for (int z = -front; z <= d; z++) for (int sign = -1; sign <= 1; sign += 2) put(sign * x, yy, z, slab(s.roof().slab().get(), i % 2 == 1));
             if (yy > y || i % 2 == 1) for (int a = -x + 1; a < x; a++) for (int k = y; k <= yy; k++) {
                 if (k == yy && i % 2 == 1 && Math.abs(a) >= x - 1) continue;
                 BlockPos at = new BlockPos(a, k + lift, 1 - front);
-                if (!main.containsKey(at)) put(a, k, 1 - front, s.wall);
-                if (!main.containsKey(new BlockPos(a, k + lift, d - 1))) put(a, k, d - 1, s.wall);
+                if (!main.containsKey(at)) put(a, k, 1 - front, s.wall());
+                if (!main.containsKey(new BlockPos(a, k + lift, d - 1))) put(a, k, d - 1, s.wall());
             }
         }
     }
@@ -220,14 +220,14 @@ public final class Blueprint {
             int yy = i < 2 ? y : y + i - 1;
             for (int px = -x; px <= x; px++) for (int z = f; z <= b; z++) {
                 if (Math.abs(px) != x && z != f && z != b) continue;
-                if (i < 2) put(px, yy, z, slab(s.roof.slab().get(), i == 1));
-                else if (x == 0 || f >= b) put(px, yy, z, slab(s.roof.slab().get(), false));
-                else put(px, yy, z, stair(s.roof.stairs().get(), px == -x ? Direction.EAST : px == x ? Direction.WEST : z == f ? Direction.SOUTH : Direction.NORTH));
+                if (i < 2) put(px, yy, z, slab(s.roof().slab().get(), i == 1));
+                else if (x == 0 || f >= b) put(px, yy, z, slab(s.roof().slab().get(), false));
+                else put(px, yy, z, stair(s.roof().stairs().get(), px == -x ? Direction.EAST : px == x ? Direction.WEST : z == f ? Direction.SOUTH : Direction.NORTH));
             }
         }
         for (int sx = -1; sx <= 1; sx += 2) {
-            put(sx * x0, y + 1, a0, slab(s.roof.slab().get(), false));
-            put(sx * x0, y + 1, a1, slab(s.roof.slab().get(), false));
+            put(sx * x0, y + 1, a0, slab(s.roof().slab().get(), false));
+            put(sx * x0, y + 1, a1, slab(s.roof().slab().get(), false));
         }
     }
 
@@ -242,17 +242,17 @@ public final class Blueprint {
     private void basicHouse(int hw, int d, int h) {
         floor(hw, d);
         if (culture == Culture.ENGLISH) {
-            walls(hw, d, 0, h, s.wall, false);
-            walls(hw, d, h, 3, s.upper, false);
-            for (int z = 1; z < d - 1; z++) for (int x = -hw + 1; x < hw; x++) put(x, h, z, slab(s.slab, true));
-            roof(hw, d, h + 3, s.upper);
+            walls(hw, d, 0, h, s.wall(), false);
+            walls(hw, d, h, 3, s.upper(), false);
+            for (int z = 1; z < d - 1; z++) for (int x = -hw + 1; x < hw; x++) put(x, h, z, slab(s.slab(), true));
+            roof(hw, d, h + 3, s.upper());
         } else {
-            walls(hw, d, 0, h, s.wall, culture == Culture.NORD);
-            roof(hw, d, h, culture == Culture.NORD ? s.wall : s.upper);
+            walls(hw, d, 0, h, s.wall(), culture == Culture.NORD);
+            roof(hw, d, h, culture == Culture.NORD ? s.wall() : s.upper());
         }
         door(0, 0);
-        put(0, 2, 0, s.post);
-        put(0, -1, -1, s.path);
+        put(0, 2, 0, s.post());
+        put(0, -1, -1, s.path());
         torch(-hw + 1, 2, 1, Direction.SOUTH);
         torch(hw - 1, 2, d - 2, Direction.NORTH);
         torch(1, 2, -1, Direction.NORTH);
@@ -264,14 +264,14 @@ public final class Blueprint {
         switch (culture) {
             case NORD -> {
                 floor(5, 17);
-                walls(5, 17, 0, 5, s.wall, true);
-                gable(5, 17, 4, s.wall, 2, 1);
+                walls(5, 17, 0, 5, s.wall(), true);
+                gable(5, 17, 4, s.wall(), 2, 1);
                 horns(10, -2);
                 horns(10, 17);
                 door(0, 0);
-                put(0, 2, 0, s.post);
-                put(-1, 2, 0, s.post);
-                put(1, 2, 0, s.post);
+                put(0, 2, 0, s.post());
+                put(-1, 2, 0, s.post());
+                put(1, 2, 0, s.post());
                 for (int y = 0; y < 2; y++) { put(-1, y, 0, ModContent.CARVED_TIMBER.get()); put(1, y, 0, ModContent.CARVED_TIMBER.get()); }
                 crest(0, 5, -1);
                 shield(-3, 1, -1); shield(3, 1, -1); shield(-3, 3, -1); shield(3, 3, -1);
@@ -279,25 +279,25 @@ public final class Blueprint {
             }
             case ENGLISH -> {
                 floor(5, 13);
-                walls(5, 13, 0, 4, s.wall, false);
-                walls(5, 13, 4, 4, s.upper, false);
-                for (int z = 1; z < 12; z++) for (int x = -4; x <= 4; x++) put(x, 4, z, slab(s.slab, true));
-                for (int x = -3; x <= 3; x += 2) put(x, 5, 0, x == -1 || x == 1 ? s.upper : s.window);
-                gable(5, 13, 7, s.upper, 1, 1);
+                walls(5, 13, 0, 4, s.wall(), false);
+                walls(5, 13, 4, 4, s.upper(), false);
+                for (int z = 1; z < 12; z++) for (int x = -4; x <= 4; x++) put(x, 4, z, slab(s.slab(), true));
+                for (int x = -3; x <= 3; x += 2) put(x, 5, 0, x == -1 || x == 1 ? s.upper() : s.window());
+                gable(5, 13, 7, s.upper(), 1, 1);
                 door(0, 0);
-                put(0, 2, 0, s.post); put(-1, 2, 0, s.post); put(1, 2, 0, s.post);
-                for (int y = 0; y < 2; y++) { put(-1, y, 0, s.post); put(1, y, 0, s.post); }
+                put(0, 2, 0, s.post()); put(-1, 2, 0, s.post()); put(1, 2, 0, s.post());
+                for (int y = 0; y < 2; y++) { put(-1, y, 0, s.post()); put(1, y, 0, s.post()); }
                 crest(0, 8, -1);
                 shield(-3, 2, -1); shield(3, 2, -1);
                 for (int y = 0; y < 15; y++) put(4, y, 11, Blocks.BRICKS);
             }
             case ROMAN -> {
-                for (int z = -4; z <= 15; z++) for (int x = -8; x <= 8; x++) put(x, -1, z, s.foundation);
+                for (int z = -4; z <= 15; z++) for (int x = -8; x <= 8; x++) put(x, -1, z, s.foundation());
                 lift = 1;
-                for (int z = -3; z < 15; z++) for (int x = -7; x <= 7; x++) put(x, -1, z, s.foundation);
+                for (int z = -3; z < 15; z++) for (int x = -7; x <= 7; x++) put(x, -1, z, s.foundation());
                 for (int x = -2; x <= 2; x++) { lift = 0; put(x, 0, -4, stair(ModContent.MARBLE.stairs().get(), Direction.SOUTH)); lift = 1; }
                 floor(6, 14);
-                walls(6, 14, 0, 6, s.wall, false);
+                walls(6, 14, 0, 6, s.wall(), false);
                 for (int x : new int[] {-6, -3, 3, 6}) for (int y = 0; y < 6; y++) put(x, y, -3, ModContent.MARBLE_PILLAR.get());
                 for (int z = -3; z <= 0; z++) for (int x = -6; x <= 6; x++) if (z < 0) put(x, 5, z, slab(ModContent.MARBLE.slab().get(), true));
                 for (int x : new int[] {-6, -3, 3, 6}) put(x, 5, -3, ModContent.MARBLE_PILLAR.get());
@@ -307,24 +307,24 @@ public final class Blueprint {
                 shield(-2, 2, -1); shield(2, 2, -1);
             }
             case JAPANESE -> {
-                for (int z = -2; z <= 12; z++) for (int x = -8; x <= 8; x++) put(x, -1, z, s.foundation);
-                for (int z = -1; z <= 11; z++) for (int x = -7; x <= 7; x++) put(x, 0, z, s.foundation);
+                for (int z = -2; z <= 12; z++) for (int x = -8; x <= 8; x++) put(x, -1, z, s.foundation());
+                for (int z = -1; z <= 11; z++) for (int x = -7; x <= 7; x++) put(x, 0, z, s.foundation());
                 for (int x = -1; x <= 1; x++) put(x, 0, -2, stair(Blocks.COBBLESTONE_STAIRS, Direction.SOUTH));
                 lift = 1;
                 floor(6, 11);
-                walls(6, 11, 0, 4, s.wall, false);
-                for (int x : new int[] {-4, -3, 3, 4}) put(x, 1, 0, s.window);
-                for (int z = 2; z <= 8; z++) for (int x = -4; x <= 4; x++) put(x, 4, z, s.planks);
+                walls(6, 11, 0, 4, s.wall(), false);
+                for (int x : new int[] {-4, -3, 3, 4}) put(x, 1, 0, s.window());
+                for (int z = 2; z <= 8; z++) for (int x = -4; x <= 4; x++) put(x, 4, z, s.planks());
                 hip(6, 0, 10, 3);
                 for (int y = 5; y < 10; y++) for (int z = 3; z <= 7; z++) for (int x = -3; x <= 3; x++) {
                     boolean edge = Math.abs(x) == 3 || z == 3 || z == 7;
                     if (!edge) { if (y < 9) put(x, y, z, Blocks.AIR); continue; }
                     boolean post = Math.abs(x) == 3 && (z == 3 || z == 7);
-                    put(x, y, z, post ? s.post : y == 8 && (x == -1 || x == 1 || z == 5) ? s.window : s.wall);
+                    put(x, y, z, post ? s.post() : y == 8 && (x == -1 || x == 1 || z == 5) ? s.window() : s.wall());
                 }
                 hip(3, 3, 7, 9);
                 door(0, 0);
-                put(0, 2, 0, s.post);
+                put(0, 2, 0, s.post());
                 crest(0, 8, 2);
                 shield(-2, 1, -1); shield(2, 1, -1);
             }
@@ -341,7 +341,7 @@ public final class Blueprint {
         int front = culture == Culture.ROMAN ? -6 : -4;
         banner(-hw - 1, front);
         banner(hw + 1, front);
-        for (int z = front; z < (culture == Culture.ROMAN ? -4 : culture == Culture.JAPANESE ? -2 : 0); z++) for (int x = -1; x <= 1; x++) put(x, -1, z, s.path);
+        for (int z = front; z < (culture == Culture.ROMAN ? -4 : culture == Culture.JAPANESE ? -2 : 0); z++) for (int x = -1; x <= 1; x++) put(x, -1, z, s.path());
     }
 
     private void house() {
@@ -371,7 +371,7 @@ public final class Blueprint {
     private void farm() {
         for (int z = 0; z <= 10; z++) for (int x = -5; x <= 5; x++) {
             boolean edge = Math.abs(x) == 5 || z == 0 || z == 10;
-            if (edge) put(x, -1, z, s.post == ModContent.MARBLE_PILLAR.get() ? s.foundation : s.post);
+            if (edge) put(x, -1, z, s.post() == ModContent.MARBLE_PILLAR.get() ? s.foundation() : s.post());
             else if (x == 0) put(x, -1, z, Blocks.WATER);
             else {
                 put(x, -1, z, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
@@ -379,20 +379,20 @@ public final class Blueprint {
                 crops.add(new BlockPos(x, 0, z));
             }
         }
-        put(0, -1, 5, slab(s.slab, true));
+        put(0, -1, 5, slab(s.slab(), true));
         put(-5, 0, 0, Blocks.HAY_BLOCK); put(-4, 0, 0, Blocks.HAY_BLOCK); put(-5, 1, 0, Blocks.HAY_BLOCK);
         put(5, 0, 0, Blocks.COMPOSTER);
-        for (int sx : new int[] {-5, 5}) { put(sx, 0, 10, s.fence); lantern(sx, 1, 10, false); }
+        for (int sx : new int[] {-5, 5}) { put(sx, 0, 10, s.fence()); lantern(sx, 1, 10, false); }
         work(0, 0);
     }
 
     private void shed(int hw, int d, int h) {
-        for (int z = 0; z < d; z++) for (int x = -hw; x <= hw; x++) put(x, -1, z, s.foundation);
-        for (int x : new int[] {-hw, hw}) for (int z : new int[] {0, d - 1}) for (int y = 0; y < h; y++) put(x, y, z, s.post);
-        for (int z = 0; z < d; z++) for (int x : new int[] {-hw, hw}) put(x, h - 1, z, s.planks);
-        roof(hw, d, h, s.wall);
+        for (int z = 0; z < d; z++) for (int x = -hw; x <= hw; x++) put(x, -1, z, s.foundation());
+        for (int x : new int[] {-hw, hw}) for (int z : new int[] {0, d - 1}) for (int y = 0; y < h; y++) put(x, y, z, s.post());
+        for (int z = 0; z < d; z++) for (int x : new int[] {-hw, hw}) put(x, h - 1, z, s.planks());
+        roof(hw, d, h, s.wall());
         for (int x : new int[] {-hw + 1, hw - 1}) lantern(x, h - 2, 0, true);
-        for (int x : new int[] {-hw + 1, hw - 1}) put(x, h - 1, 0, s.planks);
+        for (int x : new int[] {-hw + 1, hw - 1}) put(x, h - 1, 0, s.planks());
     }
 
     private void lumberCamp() {
@@ -417,8 +417,8 @@ public final class Blueprint {
             put(x, y, z, k == 0 ? Blocks.IRON_ORE : k == 5 ? Blocks.COAL_ORE : k < 4 ? Blocks.ANDESITE : Blocks.STONE);
         }
         put(-1, 1, 6, Blocks.IRON_ORE); put(0, 1, 6, Blocks.COAL_ORE); put(1, 1, 6, Blocks.IRON_ORE);
-        for (int y = 0; y < 3; y++) { put(-2, y, 1, s.post); put(2, y, 1, s.post); }
-        for (int x = -2; x <= 2; x++) put(x, 3, 1, s.planks);
+        for (int y = 0; y < 3; y++) { put(-2, y, 1, s.post()); put(2, y, 1, s.post()); }
+        for (int x = -2; x <= 2; x++) put(x, 3, 1, s.planks());
         lantern(0, 2, 1, true);
         for (int z = 0; z < 6; z++) deco(0, 0, z, Blocks.RAIL.defaultBlockState());
         put(3, 0, 0, Blocks.COBBLESTONE); put(4, 0, 0, Blocks.RAW_IRON_BLOCK); barrel(-4, 0, 0);
@@ -437,12 +437,12 @@ public final class Blueprint {
     }
 
     private void market() {
-        for (int z = 0; z < 5; z++) for (int x = -6; x <= 6; x++) put(x, -1, z, s.path);
+        for (int z = 0; z < 5; z++) for (int x = -6; x <= 6; x++) put(x, -1, z, s.path());
         for (int c : new int[] {-4, 4}) {
-            for (int x : new int[] {c - 2, c + 2}) for (int z : new int[] {1, 3}) for (int y = 0; y < 3; y++) put(x, y, z, s.fence);
+            for (int x : new int[] {c - 2, c + 2}) for (int z : new int[] {1, 3}) for (int y = 0; y < 3; y++) put(x, y, z, s.fence());
             for (int x = c - 1; x <= c + 1; x++) barrel(x, 0, 1);
             for (int x = c - 2; x <= c + 2; x++) for (int z = 0; z <= 4; z++)
-                put(x, z == 0 || z == 4 ? 3 : 3, z, (x - c) % 2 == 0 ? s.wool : culture == Culture.JAPANESE ? Blocks.BLACK_WOOL : Blocks.WHITE_WOOL);
+                put(x, z == 0 || z == 4 ? 3 : 3, z, (x - c) % 2 == 0 ? s.wool() : culture == Culture.JAPANESE ? Blocks.BLACK_WOOL : Blocks.WHITE_WOOL);
             lantern(c, 2, 2, true);
             put(c + 1, 0, 3, Blocks.HAY_BLOCK);
         }
