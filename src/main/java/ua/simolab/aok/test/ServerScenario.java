@@ -61,6 +61,7 @@ final class ServerScenario {
             QUEUE.add(BuildingType.HOUSE);
             QUEUE.add(BuildingType.HOUSE);
             server.tickRateManager().requestGameToSprint(200000);
+            if (w.settlements.isEmpty()) Runtime.getRuntime().halt(1);
             next(1, 800);
         } else if (phase == 1 && ticks > until) {
             for (Settlement s : w.settlements) {
@@ -138,7 +139,9 @@ final class ServerScenario {
 
     private static boolean found(ServerLevel level, WorldState w, Culture c, int x0) {
         for (int r = 0; r < 14; r++) for (int a = 0; a < 8; a++) {
-            BlockPos g = Settlement.surface(level, new BlockPos(x0 + (int) (Math.cos(a * 0.785) * r * 16), 0, (int) (Math.sin(a * 0.785) * r * 16))).below();
+            BlockPos at = new BlockPos(x0 + (int) (Math.cos(a * 0.785) * r * 16), 0, (int) (Math.sin(a * 0.785) * r * 16));
+            for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) level.getChunk((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz);
+            BlockPos g = Settlement.surface(level, at).below();
             if (!level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
             if (w.found(level, g, Direction.SOUTH, c, UUIDUtil.createOfflinePlayerUUID("Dev")) == null) return true;
         }
