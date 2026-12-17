@@ -64,6 +64,6 @@ jobs:
           java -jar i.jar --installServer > install.log 2>&1 || tail -20 install.log
           echo eula=true > eula.txt; printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\n' > server.properties
           echo "-Xmx4G -Daok.selftest=server" > user_jvm_args.txt; ls; ls mods
-          if [ -f run.sh ]; then sh run.sh --nogui > s.log 2>&1 || true; else java -Xmx4G -Daok.selftest=server -jar forge-*-shim.jar --nogui > s.log 2>&1 || true; fi
+          if [ -f run.sh ]; then timeout 600 sh run.sh --nogui > s.log 2>&1 || true; else timeout 600 java -Xmx4G -Daok.selftest=server -jar forge-*-shim.jar --nogui > s.log 2>&1 || true; fi
           grep -E "chopped|FAIL|RESULT|Exception|Caused|Error|\tat ua" s.log | cut -c1-300 | head -40
-          grep -q "RESULT 0 failed" s.log
+          grep -q "RESULT 0 failed" s.log || { grep -vE "^\s+at " s.log | tail -40 | cut -c1-300; exit 1; }

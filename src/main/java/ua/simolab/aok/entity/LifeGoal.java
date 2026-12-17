@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import ua.simolab.aok.culture.Culture;
 import ua.simolab.aok.world.Building;
 import ua.simolab.aok.world.BuildingType;
 import ua.simolab.aok.world.Settlement;
@@ -308,8 +309,7 @@ final class LifeGoal extends Goal {
     private void grow(Building b) {
         BlockPos o = b.center();
         Block kind = switch (c.settlement.culture) {
-            case NORD -> Blocks.SPRUCE_SAPLING;
-            case JAPANESE -> Blocks.CHERRY_SAPLING;
+            case NORD, JAPANESE -> Blocks.SPRUCE_SAPLING;
             default -> Blocks.OAK_SAPLING;
         };
         int have = 0;
@@ -321,7 +321,7 @@ final class LifeGoal extends Goal {
                 have++;
                 if (c.getRandom().nextInt(2) == 0) sapling.advanceTree(level(), p, s, c.getRandom());
             } else if (have < 12 && s.canBeReplaced() && s.getFluidState().isEmpty() && level().getBlockState(p.below()).is(BlockTags.DIRT) && !inside(p)) {
-                level().setBlock(p, kind.defaultBlockState(), Block.UPDATE_ALL);
+                level().setBlock(p, (c.settlement.culture == Culture.JAPANESE && i % 4 == 0 ? Blocks.CHERRY_SAPLING : kind).defaultBlockState(), Block.UPDATE_ALL);
                 have++;
             }
         }
