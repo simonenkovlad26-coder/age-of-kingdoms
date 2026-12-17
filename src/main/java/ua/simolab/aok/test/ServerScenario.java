@@ -122,6 +122,7 @@ final class ServerScenario {
                 log("{} day {} stage {} pop {} treasury {} happiness {} stock {}", s.culture.id, s.economy.day(), s.stage, s.citizens.size(), s.economy.treasury, s.economy.happiness, s.economy.market.stockCopy());
                 check(s.economy.market.stock("bread") > 0, s.culture.id + " has bread");
                 double chopped = s.citizens.stream().filter(c -> c.res.profession.id().equals("lumberjack")).mapToDouble(c -> c.res.cyclesToday).sum();
+                check(chopped > 0, s.culture.id + " lumberjacks work");
                 log("{} logs {} chopped today {}", s.culture.id, s.economy.market.stock("log"), chopped);
                 check(s.economy.treasury >= 0, s.culture.id + " treasury is not negative");
             }

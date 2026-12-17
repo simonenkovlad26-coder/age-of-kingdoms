@@ -277,10 +277,13 @@ final class LifeGoal extends Goal {
             }
             searchDelay = 300;
             findTree(b);
-            if (tree.isEmpty()) grow(b);
+            if (tree.isEmpty()) {
+                unreachable.clear();
+                grow(b);
+            }
             return;
         }
-        if (!go(treeFoot, 3.2, 0.95)) {
+        if (!go(treeFoot, 5.5, 0.95)) {
             // До цього дерева немає дороги: забуваємо його та шукаємо інше.
             if (stuck > 500) {
                 unreachable.add(treeFoot);
