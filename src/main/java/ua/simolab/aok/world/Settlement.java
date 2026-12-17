@@ -25,6 +25,7 @@ import ua.simolab.aok.culture.Culture;
 import ua.simolab.aok.entity.BanditEntity;
 import ua.simolab.aok.entity.CitizenEntity;
 import ua.simolab.aok.registry.ModContent;
+import ua.simolab.aok.test.SelfTest;
 
 public final class Settlement {
     public static final int MAX_POPULATION = 32;
@@ -147,6 +148,7 @@ public final class Settlement {
 
     public boolean isLive(ServerLevel level) {
         if (!level.isLoaded(center)) return false;
+        if (SelfTest.MODE.equals("server")) return true;
         for (ServerPlayer p : level.players()) if (p.blockPosition().closerThan(center, RADIUS + 32)) return true;
         return false;
     }

@@ -144,5 +144,6 @@
  "msg.age_of_kingdoms.member": "%1$s тепер керує поселенням разом з тобою",
  "msg.age_of_kingdoms.renamed": "Нова назва: %1$s",
  "tooltip.age_of_kingdoms.charter": "Клацни по землі, щоб заснувати поселення",
- "tooltip.age_of_kingdoms.blueprint": "Клацни по землі біля ратуші, потім ще раз для підтвердження"
+ "tooltip.age_of_kingdoms.blueprint": "Клацни по землі біля ратуші, потім ще раз для підтвердження",
+ "msg.age_of_kingdoms.water": "Тут забагато води"
 }

@@ -1,9 +1,166 @@
 package ua.simolab.aok.test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.common.util.FakePlayerFactory;
+import ua.simolab.aok.AgeOfKingdoms;
+import ua.simolab.aok.culture.Culture;
+import ua.simolab.aok.entity.BanditEntity;
+import ua.simolab.aok.entity.CitizenEntity;
+import ua.simolab.aok.world.Building;
+import ua.simolab.aok.world.BuildingType;
+import ua.simolab.aok.world.CitizenData;
+import ua.simolab.aok.world.Goods;
+import ua.simolab.aok.world.Settlement;
+import ua.simolab.aok.world.WorldState;
 
+/** Чотири поселення, усі будівлі, кілька діб, збереження та набіг. Помилка завершує процес кодом 1. */
 final class ServerScenario {
-    static void tick(MinecraftServer server) {}
+    private static int ticks;
+    private static int phase;
+    private static int until;
+    private static final List<BuildingType> QUEUE = new ArrayList<>();
+    private static final List<String> FAILED = new ArrayList<>();
+
+    private static void log(String s, Object... a) { AgeOfKingdoms.LOG.info("[selftest] " + s, a); }
+
+    private static void check(boolean ok, String what) {
+        log("{} {}", ok ? "OK  " : "FAIL", what);
+        if (!ok) FAILED.add(what);
+    }
+
+    static void tick(MinecraftServer server) {
+        try {
+            step(server);
+        } catch (Throwable t) {
+            AgeOfKingdoms.LOG.error("[selftest] crashed", t);
+            Runtime.getRuntime().halt(1);
+        }
+    }
+
+    private static void step(MinecraftServer server) {
+        ticks++;
+        ServerLevel level = server.overworld();
+        WorldState w = WorldState.get(server);
+        if (phase == 0 && ticks > 40) {
+            level.setDayTime(1000);
+            int i = 0;
+            for (Culture c : Culture.values()) check(found(level, w, c, i++ * 420), "found " + c.id);
+            for (Settlement s : w.settlements) {
+                int cx = s.center.getX() >> 4, cz = s.center.getZ() >> 4;
+                for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) level.setChunkForced(cx + x, cz + z, true);
+            }
+            for (BuildingType t : BuildingType.values()) if (t != BuildingType.TOWN_HALL) QUEUE.add(t);
+            QUEUE.add(BuildingType.HOUSE);
+            QUEUE.add(BuildingType.HOUSE);
+            server.tickRateManager().requestGameToSprint(200000);
+            next(1, 800);
+        } else if (phase == 1 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                check(s.buildings.getFirst().done(), s.culture.id + " town hall built");
+                long live = s.citizens.stream().filter(c -> CitizenEntity.isLive(c.id)).count();
+                check(live == 4, s.culture.id + " citizens in world " + live);
+                s.economy.market.add("log", 600);
+                s.economy.market.add("cobblestone", 600);
+                s.economy.market.add("bread", 300);
+                for (BuildingType t : QUEUE) check(place(level, w, s, t), s.culture.id + " place " + t.id);
+            }
+            next(2, 26000);
+        } else if (phase == 2) {
+            long t = level.getDayTime() % 24000;
+            boolean all = true;
+            for (Settlement s : w.settlements) all &= s.unfinished() == null;
+            if (t > 10500 && !all && t < 11000) level.setDayTime(level.getDayTime() - 9000);
+            if (all || ticks > until) {
+                for (Settlement s : w.settlements) {
+                    Building u = s.unfinished();
+                    check(u == null, s.culture.id + " all built " + (u == null ? "" : u.type.id + " " + u.progress + "/" + u.total()));
+                    for (int i = s.citizens.size(); i < 14; i++) s.addCitizen(level.random);
+                    s.assign();
+                    for (String g : Goods.ORDER) if (!g.equals("bread") && !g.equals("wheat")) s.economy.market.export(g, s.economy.market.stock(g));
+                }
+                level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 200);
+                next(3, 10500);
+            }
+        } else if (phase == 3 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                StringBuilder b = new StringBuilder();
+                for (CitizenData c : s.citizens) b.append(c.res.profession.id()).append(':').append((int) c.res.cyclesToday).append(' ');
+                log("{} day {} stock {} | {}", s.culture.id, s.economy.day(), s.economy.market.stockCopy(), b);
+                for (String p : List.of("farmer", "lumberjack", "miner", "baker", "blacksmith"))
+                    check(s.citizens.stream().anyMatch(c -> c.res.profession.id().equals(p) && c.res.cyclesToday > 0), s.culture.id + " works: " + p);
+            }
+            next(4, 6500);
+        } else if (phase == 4 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                long asleep = s.citizens.stream().filter(c -> CitizenEntity.live(c.id) != null && CitizenEntity.live(c.id).isSleeping()).count();
+                long owners = s.citizens.stream().filter(c -> c.home != null && !c.res.profession.id().equals("guard")).count();
+                check(asleep >= owners - 2, s.culture.id + " asleep " + asleep + "/" + owners);
+                check(Settlement.load(s.save()).save().equals(s.save()), s.culture.id + " save and load are equal");
+                s.raid(level);
+            }
+            next(5, 2400);
+        } else if (phase == 5 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                int left = level.getEntitiesOfClass(BanditEntity.class, new net.minecraft.world.phys.AABB(s.center).inflate(90)).size();
+                log("{} after raid: bandits {} citizens {} treasury {}", s.culture.id, left, s.citizens.size(), s.economy.treasury);
+                check(s.citizens.size() >= 9, s.culture.id + " survived the raid");
+            }
+            // Минає ще кілька діб у прискореному режимі.
+            next(6, 72000);
+        } else if (phase == 6 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                log("{} day {} stage {} pop {} treasury {} happiness {} stock {}", s.culture.id, s.economy.day(), s.stage, s.citizens.size(), s.economy.treasury, s.economy.happiness, s.economy.market.stockCopy());
+                check(s.economy.market.stock("bread") > 0, s.culture.id + " has bread");
+                check(s.economy.treasury >= 0, s.culture.id + " treasury is not negative");
+            }
+            level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 3000);
+            next(7, 200);
+        } else if (phase == 7 && ticks > until) {
+            log("RESULT {} failed: {}", FAILED.size(), FAILED);
+            phase = 8;
+            server.halt(false);
+        }
+    }
+
+    private static void next(int p, int wait) {
+        phase = p;
+        until = ticks + wait;
+        log("phase {} at tick {}", p, ticks);
+    }
+
+    private static boolean found(ServerLevel level, WorldState w, Culture c, int x0) {
+        for (int r = 0; r < 14; r++) for (int a = 0; a < 8; a++) {
+            BlockPos g = Settlement.surface(level, new BlockPos(x0 + (int) (Math.cos(a * 0.785) * r * 16), 0, (int) (Math.sin(a * 0.785) * r * 16))).below();
+            if (!level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
+            if (w.found(level, g, Direction.SOUTH, c, UUIDUtil.createOfflinePlayerUUID("Dev")) == null) return true;
+        }
+        return false;
+    }
+
+    private static boolean place(ServerLevel level, WorldState w, Settlement s, BuildingType t) {
+        var player = FakePlayerFactory.getMinecraft(level);
+        s.members.add(player.getUUID());
+        String why = "";
+        for (int r = 18; r < 70; r += 4) for (int a = 0; a < 16; a++) {
+            BlockPos g = Settlement.surface(level, s.center.offset((int) (Math.cos(a * 0.3927) * r), 0, (int) (Math.sin(a * 0.3927) * r))).below();
+            if (!level.isLoaded(g) || !level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
+            Direction look = Direction.getApproximateNearest(g.getX() - s.center.getX(), 0, g.getZ() - s.center.getZ());
+            Component e = w.placeBuilding(level, g, look, t, player, true);
+            if (e == null) return true;
+            why = e.toString();
+        }
+        log("{} {} no place: {}", s.culture.id, t.id, why);
+        return false;
+    }
 
     private ServerScenario() {}
 }

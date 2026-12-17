@@ -83,3 +83,4 @@ msg.~.member|%1$s тепер керує поселенням разом з то�
 msg.~.renamed|Нова назва: %1$s|Новое название: %1$s|New name: %1$s
 tooltip.~.charter|Клацни по землі, щоб заснувати поселення|Нажми на землю, чтобы основать поселение|Use on the ground to found a settlement
 tooltip.~.blueprint|Клацни по землі біля ратуші, потім ще раз для підтвердження|Нажми на землю возле ратуши, потом ещё раз для подтверждения|Use on the ground near your town hall, then again to confirm
+msg.~.water|Тут забагато води|Здесь слишком много воды|Too much water here

@@ -17,8 +17,16 @@ minecraft {
             workingDir = layout.projectDirectory.dir('run')
             systemProperty 'forge.enabledGameTestNamespaces', 'age_of_kingdoms'
         }
-        register('client')
-        register('server') { args '--nogui' }
+        register('client') {
+            if (project.hasProperty('selftest')) {
+                systemProperty 'aok.selftest', 'client'
+                args '--quickPlaySingleplayer', 'aok', '--width', '1280', '--height', '720', '--username', 'Dev'
+            }
+        }
+        register('server') {
+            args '--nogui'
+            if (project.hasProperty('selftest')) systemProperty 'aok.selftest', 'server'
+        }
         register('gameTestServer')
     }
 }

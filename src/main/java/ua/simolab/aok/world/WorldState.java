@@ -85,13 +85,13 @@ public final class WorldState extends SavedData {
     }
 
     /** @return текст помилки або null */
-    public Component found(ServerLevel level, BlockPos ground, Direction look, Culture culture, ServerPlayer player) {
+    public Component found(ServerLevel level, BlockPos ground, Direction look, Culture culture, UUID owner) {
         if (level.dimension() != Level.OVERWORLD) return Settlement.msg("overworld");
         if (nearest(level, ground, Settlement.RADIUS * 2) != null) return Settlement.msg("too_close");
         Building hall = new Building(UUID.randomUUID(), BuildingType.TOWN_HALL, culture, ground.above(), look.getOpposite());
         Component error = check(level, hall, null);
         if (error != null) return error;
-        Settlement s = new Settlement(UUID.randomUUID(), culture, hall.center(), culture.townName(level.random), player.getUUID());
+        Settlement s = new Settlement(UUID.randomUUID(), culture, hall.center(), culture.townName(level.random), owner);
         s.buildings.add(hall);
         s.start(level.random);
         hall.prepareGround(level);
@@ -123,15 +123,18 @@ public final class WorldState extends SavedData {
     private static Component check(ServerLevel level, Building b, Settlement s) {
         BoundingBox box = b.bounds();
         if (s != null) for (Building o : s.buildings) if (o.bounds().inflatedBy(1).intersects(box)) return Settlement.msg("overlap");
-        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, wet = 0, all = 0;
         for (int x = box.minX(); x <= box.maxX(); x += 2) for (int z = box.minZ(); z <= box.maxZ(); z += 2) {
             int y = Settlement.surface(level, new BlockPos(x, 0, z)).getY();
             // Дерева не є перешкодою, тому беремо рівень землі під стовбуром.
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
             while (y > b.origin.getY() - 8 && level.getBlockState(p).is(net.minecraft.tags.BlockTags.LOGS)) p.setY(--y - 1);
+            all++;
+            if (!level.getFluidState(p).isEmpty()) wet++;
             lo = Math.min(lo, y);
             hi = Math.max(hi, y);
         }
+        if (wet * 6 > all) return Settlement.msg("water");
         if (hi - b.origin.getY() > 5 || b.origin.getY() - lo > 5) return Settlement.msg("steep");
         return null;
     }

@@ -25,7 +25,7 @@ public final class CharterItem extends Item {
 
     @Override public InteractionResult useOn(UseOnContext c) {
         if (!(c.getLevel() instanceof ServerLevel level) || !(c.getPlayer() instanceof ServerPlayer player)) return InteractionResult.SUCCESS;
-        Component error = WorldState.get(level.getServer()).found(level, c.getClickedPos(), c.getHorizontalDirection(), culture, player);
+        Component error = WorldState.get(level.getServer()).found(level, c.getClickedPos(), c.getHorizontalDirection(), culture, player.getUUID());
         if (error != null) {
             player.displayClientMessage(error, true);
             return InteractionResult.FAIL;

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,3 +20,27 @@ jobs:
         run: gradle build --no-configuration-cache
       - uses: actions/upload-artifact@v4
         with: {name: age-of-kingdoms, path: build/libs/*.jar}
+      - name: Перевірка на сервері
+        timeout-minutes: 14
+        run: |
+          mkdir -p run && echo eula=true > run/eula.txt
+          printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\nview-distance=8\nspawn-protection=0\n' > run/server.properties
+          gradle runServer -Pselftest --no-configuration-cache > server.log 2>&1 || true
+          grep -E "selftest|Exception|ERROR|Caused|\tat ua\." server.log | cut -c1-600 | head -220
+          grep -q "RESULT 0 failed" server.log || echo "::error::server selftest failed"
+      - name: Скриншоти
+        timeout-minutes: 20
+        run: |
+          sudo apt-get update -q > /dev/null; sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          mkdir -p run/saves && cp -r run/world run/saves/aok
+          printf 'onboardAccessibility:false\ntutorialStep:none\nrenderDistance:10\nsimulationDistance:8\nguiScale:2\nlang:uk_ua\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:1\nskipMultiplayerWarning:true\njoinedFirstServer:true\n' > run/options.txt
+          xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient -Pselftest --no-configuration-cache > client.log 2>&1 || true
+          grep -E "selftest|Exception|ERROR|Caused|\tat ua\.|[Mm]issing|[Uu]nable|Failed" client.log | cut -c1-400 | head -150
+          ls run/screenshots || true
+      - name: Результати у гілку ci
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build/libs/*.jar /tmp/out/ || true
+          cp server.log client.log /tmp/out/ || true; cp -r run/screenshots /tmp/out/ || true
+          cd /tmp/out && git init -q -b ci && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Результат ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci

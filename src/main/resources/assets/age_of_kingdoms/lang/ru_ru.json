@@ -144,5 +144,6 @@
  "msg.age_of_kingdoms.member": "%1$s теперь управляет поселением вместе с тобой",
  "msg.age_of_kingdoms.renamed": "Новое название: %1$s",
  "tooltip.age_of_kingdoms.charter": "Нажми на землю, чтобы основать поселение",
- "tooltip.age_of_kingdoms.blueprint": "Нажми на землю возле ратуши, потом ещё раз для подтверждения"
+ "tooltip.age_of_kingdoms.blueprint": "Нажми на землю возле ратуши, потом ещё раз для подтверждения",
+ "msg.age_of_kingdoms.water": "Здесь слишком много воды"
 }

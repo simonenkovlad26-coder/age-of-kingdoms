@@ -144,5 +144,6 @@
  "msg.age_of_kingdoms.member": "%1$s now manages the settlement with you",
  "msg.age_of_kingdoms.renamed": "New name: %1$s",
  "tooltip.age_of_kingdoms.charter": "Use on the ground to found a settlement",
- "tooltip.age_of_kingdoms.blueprint": "Use on the ground near your town hall, then again to confirm"
+ "tooltip.age_of_kingdoms.blueprint": "Use on the ground near your town hall, then again to confirm",
+ "msg.age_of_kingdoms.water": "Too much water here"
 }
