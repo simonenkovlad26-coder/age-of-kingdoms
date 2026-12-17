@@ -1,5 +1,5 @@
 .gradle/
-build/
-run/
+/build/
+/run/
 *.class
 __pycache__/
