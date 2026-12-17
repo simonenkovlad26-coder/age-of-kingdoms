@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[60,)"
+loaderVersion="[0,)"
 license="All Rights Reserved"
 
 [[mods]]
@@ -12,7 +12,7 @@ description='''Жива середньовічна цивілізація: по�
 [[dependencies.age_of_kingdoms]]
     modId="forge"
     mandatory=true
-    versionRange="[60,)"
+    versionRange="[0,)"
     ordering="NONE"
     side="BOTH"
 

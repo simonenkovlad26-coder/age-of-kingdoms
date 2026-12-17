@@ -41,6 +41,7 @@ final class LifeGoal extends Goal {
     private final Deque<BlockPos> tree = new ArrayDeque<>();
     private BlockPos treeFoot;
     private int searchDelay;
+    private final Set<BlockPos> unreachable = new HashSet<>();
 
     LifeGoal(CitizenEntity c) {
         this.c = c;
@@ -276,7 +277,16 @@ final class LifeGoal extends Goal {
             if (tree.isEmpty()) grow(b);
             return;
         }
-        if (!go(treeFoot, 2.6, 0.95)) return;
+        if (!go(treeFoot, 3.2, 0.95)) {
+            // До цього дерева немає дороги: забуваємо його та шукаємо інше.
+            if (stuck > 500) {
+                unreachable.add(treeFoot);
+                tree.clear();
+                stuck = 0;
+                searchDelay = 20;
+            }
+            return;
+        }
         cooldown--;
         if (cooldown > 0 && cooldown % 14 == 0 && cooldown < 90) act(treeFoot, SoundEvents.WOOD_HIT, true);
         if (cooldown > 0) return;
@@ -340,7 +350,7 @@ final class LifeGoal extends Goal {
             BlockPos foot = p;
             while (level().getBlockState(foot.below()).is(BlockTags.LOGS)) foot = foot.below();
             BlockState under = level().getBlockState(foot.below());
-            if (!under.is(BlockTags.DIRT) || inside(foot) || !leafy(p)) continue;
+            if (!under.is(BlockTags.DIRT) || inside(foot) || unreachable.contains(foot) || Math.abs(foot.getY() - o.getY()) > 14 || !leafy(p)) continue;
             d = q;
             best = foot;
         }
