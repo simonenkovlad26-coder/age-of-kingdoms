@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": "age_of_kingdoms:roman_tiles"
+ },
+ "result": {
+  "id": "age_of_kingdoms:roman_tiles_stairs",
+  "count": 4
+ }
+}

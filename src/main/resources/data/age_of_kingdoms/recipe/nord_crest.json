@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": "age_of_kingdoms:nord_shield"
+ },
+ "result": {
+  "id": "age_of_kingdoms:nord_crest",
+  "count": 1
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "values": [
+  "age_of_kingdoms:clay_tiles",
+  "age_of_kingdoms:roman_tiles",
+  "age_of_kingdoms:kawara_tiles",
+  "age_of_kingdoms:marble",
+  "age_of_kingdoms:clay_tiles_stairs",
+  "age_of_kingdoms:clay_tiles_slab",
+  "age_of_kingdoms:roman_tiles_stairs",
+  "age_of_kingdoms:roman_tiles_slab",
+  "age_of_kingdoms:kawara_tiles_stairs",
+  "age_of_kingdoms:kawara_tiles_slab",
+  "age_of_kingdoms:marble_stairs",
+  "age_of_kingdoms:marble_slab",
+  "age_of_kingdoms:marble_pillar",
+  "age_of_kingdoms:plaster"
+ ]
+}

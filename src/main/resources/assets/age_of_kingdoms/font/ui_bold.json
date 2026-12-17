@@ -1,0 +1,1 @@
+{"providers": [{"type": "ttf", "file": "age_of_kingdoms:podkova_latin_700.ttf", "size": 11.0, "oversample": 6.0, "shift": [0, 0.5]}, {"type": "ttf", "file": "age_of_kingdoms:podkova_cyrillic_700.ttf", "size": 11.0, "oversample": 6.0, "shift": [0, 0.5]}, {"type": "reference", "id": "minecraft:default"}]}

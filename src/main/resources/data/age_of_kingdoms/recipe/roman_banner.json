@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "sww",
+  "sww",
+  "s  "
+ ],
+ "key": {
+  "s": "minecraft:stick",
+  "w": "minecraft:red_wool"
+ },
+ "result": {
+  "id": "age_of_kingdoms:roman_banner",
+  "count": 1
+ }
+}

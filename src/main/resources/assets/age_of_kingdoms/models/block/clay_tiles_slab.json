@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "age_of_kingdoms:block/clay_tiles",
+  "top": "age_of_kingdoms:block/clay_tiles",
+  "side": "age_of_kingdoms:block/clay_tiles"
+ }
+}

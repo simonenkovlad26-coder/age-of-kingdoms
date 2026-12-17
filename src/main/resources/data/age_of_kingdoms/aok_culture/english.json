@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "id": "age_of_kingdoms:english",
+  "name": "Англійці",
+  "inspiration": "Англія, XIV–XV ст.",
+  "heraldry": {
+    "field": "#285C3A",
+    "background": "#285C3A",
+    "charge": "#F4F0E4",
+    "trim": "#E8DEC4",
+    "symbol": "white_rose",
+    "banner_shape": "swallowtail_standard",
+    "shield_shape": "heater"
+  },
+  "architecture": {
+    "blocks": [
+      "oak_beam",
+      "white_plaster",
+      "cut_stone",
+      "clay_tile",
+      "leaded_glass",
+      "cobblestone"
+    ],
+    "buildings": {
+      "town_hall": "Ратуша",
+      "barracks": "Гарнізон",
+      "market": "Ринкова площа",
+      "smithy": "Кузня",
+      "harbour": "Порт"
+    }
+  },
+  "units": {
+    "militia": {
+      "name": "Списник ополчення",
+      "weapons": [
+        "spear"
+      ],
+      "off_hand": "heater_shield",
+      "head": "kettle_hat",
+      "body": "padded_jack"
+    },
+    "infantry": {
+      "name": "Білмен",
+      "weapons": [
+        "bill"
+      ],
+      "off_hand": null,
+      "head": "kettle_hat",
+      "body": "padded_jack"
+    },
+    "ranged": {
+      "name": "Лучник",
+      "weapons": [
+        "longbow",
+        "short_sword"
+      ],
+      "off_hand": null,
+      "head": "kettle_hat",
+      "body": "padded_jack"
+    },
+    "elite": {
+      "name": "Латник",
+      "weapons": [
+        "poleaxe",
+        "sword"
+      ],
+      "off_hand": null,
+      "head": "bascinet",
+      "body": "plate"
+    },
+    "siege": {
+      "name": "Арбалетник",
+      "weapons": [
+        "crossbow"
+      ],
+      "off_hand": "pavise",
+      "head": "kettle_hat",
+      "body": "brigandine"
+    },
+    "commander": {
+      "name": "Барон",
+      "weapons": [
+        "sword"
+      ],
+      "off_hand": "heater_shield",
+      "head": "bascinet",
+      "body": "plate"
+    }
+  },
+  "food": {
+    "staples": [
+      "bread"
+    ],
+    "produced": [
+      "wheat",
+      "bread",
+      "ale",
+      "mutton",
+      "wool"
+    ],
+    "imported": [
+      "wine",
+      "spices"
+    ]
+  },
+  "ship": {
+    "war": "Ког з вежами",
+    "trade": "Ког"
+  },
+  "modifiers": {
+    "melee": 0,
+    "ranged": 20,
+    "fortification_defense": 10,
+    "siege": -5,
+    "cavalry": 0,
+    "mining": -5,
+    "crafts": 5,
+    "agriculture": 10,
+    "army_affordability": -15,
+    "city_affordability": -20
+  },
+  "names": {
+    "male": [
+      "Вільям",
+      "Джон",
+      "Томас",
+      "Роберт",
+      "Річард",
+      "Генрі",
+      "Едвард",
+      "Волтер",
+      "Гʼю",
+      "Роджер",
+      "Саймон",
+      "Джеффрі",
+      "Ральф",
+      "Адам"
+    ],
+    "female": [
+      "Аліса",
+      "Маргарет",
+      "Джоан",
+      "Емма",
+      "Ізабел",
+      "Матильда",
+      "Агнес",
+      "Сесілі",
+      "Елеонора",
+      "Беатріс",
+      "Едіт",
+      "Мейбл",
+      "Розамунда",
+      "Анна"
+    ]
+  },
+  "forbidden": {
+    "ids": [
+      "scutum",
+      "katana",
+      "musket"
+    ],
+    "reason": "У моді немає вогнепальної зброї."
+  }
+}

@@ -1,0 +1,118 @@
+package ua.simolab.aok.registry;
+
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import ua.simolab.aok.AgeOfKingdoms;
+import ua.simolab.aok.culture.Culture;
+import ua.simolab.aok.entity.BanditEntity;
+import ua.simolab.aok.entity.CitizenEntity;
+import ua.simolab.aok.world.BuildingType;
+
+public final class ModContent {
+    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, AgeOfKingdoms.ID);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, AgeOfKingdoms.ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, AgeOfKingdoms.ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AgeOfKingdoms.ID);
+    private static final Map<String, RegistryObject<? extends Item>> ALL_ITEMS = new LinkedHashMap<>();
+
+    public static final Map<Culture, RegistryObject<Item>> CHARTERS = new EnumMap<>(Culture.class);
+    public static final Map<BuildingType, RegistryObject<Item>> BLUEPRINTS = new EnumMap<>(BuildingType.class);
+    static {
+        for (Culture c : Culture.values()) CHARTERS.put(c, item("charter_" + c.id, p -> new CharterItem(c, p.stacksTo(1))));
+        for (BuildingType t : BuildingType.values())
+            if (t != BuildingType.TOWN_HALL) BLUEPRINTS.put(t, item("blueprint_" + t.id, p -> new BlueprintItem(t, p.stacksTo(16))));
+    }
+    public static final RegistryObject<Item> COPPER_COIN = item("copper_coin", Item::new);
+    public static final RegistryObject<Item> SILVER_COIN = item("silver_coin", Item::new);
+    public static final RegistryObject<Item> GOLD_COIN = item("gold_coin", Item::new);
+
+    public static final RegistryObject<Block> TABLE = block("settlement_table", p -> new SettlementTableBlock(p.strength(2.5f).sound(SoundType.WOOD).mapColor(MapColor.WOOD)));
+    public static final Map<Culture, RegistryObject<Block>> BANNERS = new EnumMap<>(Culture.class);
+    public static final Map<Culture, RegistryObject<Block>> SHIELDS = new EnumMap<>(Culture.class);
+    public static final Map<Culture, RegistryObject<Block>> CRESTS = new EnumMap<>(Culture.class);
+    static {
+        for (Culture c : Culture.values()) {
+            BANNERS.put(c, block(c.id + "_banner", p -> new DecorBlock(DecorBlock.Kind.BANNER, deco(p))));
+            SHIELDS.put(c, block(c.id + "_shield", p -> new DecorBlock(DecorBlock.Kind.WALL, deco(p))));
+            CRESTS.put(c, block(c.id + "_crest", p -> new DecorBlock(DecorBlock.Kind.WALL, deco(p))));
+        }
+    }
+    public static final RegistryObject<Block> CARVED_TIMBER = block("carved_timber", p -> new RotatedPillarBlock(wood(p)));
+    public static final RoofSet NORD_SHINGLES = roof("nord_shingles", ModContent::wood);
+    public static final RegistryObject<Block> TIMBER_FRAME = block("timber_frame", p -> new Block(wood(p)));
+    public static final RegistryObject<Block> PLASTER = block("plaster", p -> new Block(stone(p)));
+    public static final RoofSet CLAY_TILES = roof("clay_tiles", ModContent::stone);
+    public static final RoofSet MARBLE = roof("marble", ModContent::stone);
+    public static final RegistryObject<Block> MARBLE_PILLAR = block("marble_pillar", p -> new RotatedPillarBlock(stone(p)));
+    public static final RoofSet ROMAN_TILES = roof("roman_tiles", ModContent::stone);
+    public static final RoofSet KAWARA_TILES = roof("kawara_tiles", ModContent::stone);
+    public static final RegistryObject<Block> SHOJI = block("shoji", p -> new Block(p.strength(0.6f).sound(SoundType.BAMBOO_WOOD).lightLevel(s -> 4)));
+
+    public static final RegistryObject<EntityType<CitizenEntity>> CITIZEN = ENTITIES.register("citizen", () ->
+            EntityType.Builder.<CitizenEntity>of(CitizenEntity::new, MobCategory.MISC).sized(0.6f, 1.9f).eyeHeight(1.65f)
+                    .clientTrackingRange(8).noSave().noSummon().noLootTable().build(ENTITIES.key("citizen")));
+    public static final RegistryObject<EntityType<BanditEntity>> BANDIT = ENTITIES.register("bandit", () ->
+            EntityType.Builder.<BanditEntity>of(BanditEntity::new, MobCategory.MONSTER).sized(0.6f, 1.9f).eyeHeight(1.65f)
+                    .clientTrackingRange(8).noLootTable().build(ENTITIES.key("bandit")));
+
+    static {
+        TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup." + AgeOfKingdoms.ID))
+                .icon(() -> CHARTERS.get(Culture.NORD).get().getDefaultInstance())
+                .displayItems((params, out) -> ALL_ITEMS.values().forEach(i -> out.accept(i.get()))).build());
+    }
+
+    public record RoofSet(RegistryObject<Block> full, RegistryObject<Block> stairs, RegistryObject<Block> slab) {}
+
+    private static final class Stairs extends StairBlock {
+        Stairs(Block base, BlockBehaviour.Properties p) { super(base.defaultBlockState(), p); }
+    }
+
+    private static BlockBehaviour.Properties wood(BlockBehaviour.Properties p) { return p.strength(2f, 3f).sound(SoundType.WOOD).mapColor(MapColor.WOOD).ignitedByLava(); }
+    private static BlockBehaviour.Properties stone(BlockBehaviour.Properties p) { return p.strength(1.5f, 6f).sound(SoundType.STONE).mapColor(MapColor.STONE); }
+    private static BlockBehaviour.Properties deco(BlockBehaviour.Properties p) { return p.strength(0.8f).sound(SoundType.WOOD).noOcclusion().noCollision(); }
+
+    private static RoofSet roof(String id, Function<BlockBehaviour.Properties, BlockBehaviour.Properties> props) {
+        RegistryObject<Block> full = block(id, p -> new Block(props.apply(p)));
+        return new RoofSet(full, block(id + "_stairs", p -> new Stairs(full.get(), props.apply(p))), block(id + "_slab", p -> new SlabBlock(props.apply(p))));
+    }
+
+    private static RegistryObject<Block> block(String id, Function<BlockBehaviour.Properties, Block> make) {
+        RegistryObject<Block> b = BLOCKS.register(id, () -> make.apply(BlockBehaviour.Properties.of().setId(BLOCKS.key(id))));
+        item(id, p -> new BlockItem(b.get(), p.useBlockDescriptionPrefix()));
+        return b;
+    }
+
+    private static RegistryObject<Item> item(String id, Function<Item.Properties, Item> make) {
+        RegistryObject<Item> i = ITEMS.register(id, () -> make.apply(new Item.Properties().setId(ITEMS.key(id))));
+        ALL_ITEMS.put(id, i);
+        return i;
+    }
+
+    public static void register(BusGroup bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        TABS.register(bus);
+    }
+
+    private ModContent() {}
+}

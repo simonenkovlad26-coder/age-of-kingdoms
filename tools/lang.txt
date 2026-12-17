@@ -1,0 +1,85 @@
+itemGroup.~|Age of Kingdoms|Age of Kingdoms|Age of Kingdoms
+entity.~.citizen|Житель|Житель|Citizen
+entity.~.bandit|Розбійник|Разбойник|Bandit
+profession.~.builder|Будівельник|Строитель|Builder
+profession.~.farmer|Фермер|Фермер|Farmer
+profession.~.baker|Пекар|Пекарь|Baker
+profession.~.lumberjack|Лісоруб|Лесоруб|Lumberjack
+profession.~.miner|Шахтар|Шахтёр|Miner
+profession.~.blacksmith|Коваль|Кузнец|Blacksmith
+profession.~.trader|Торговець|Торговец|Trader
+profession.~.guard|Вартовий|Стражник|Guard
+profession.~.none|Без роботи|Без работы|Unemployed
+good.~.wheat|Пшениця|Пшеница|Wheat
+good.~.bread|Хліб|Хлеб|Bread
+good.~.log|Колоди|Брёвна|Logs
+good.~.cobblestone|Кругляк|Булыжник|Cobblestone
+good.~.raw_iron|Сире залізо|Сырое железо|Raw Iron
+good.~.coal|Вугілля|Уголь|Coal
+good.~.iron_axe|Сокири|Топоры|Axes
+stage.~.1|Мале поселення|Малое поселение|Small settlement
+stage.~.2|Село|Деревня|Village
+stage.~.3|Місто|Город|Town
+gui.~.day|%1$s, день %2$s|%1$s, день %2$s|%1$s, day %2$s
+gui.~.treasury|Скарбниця|Казна|Treasury
+gui.~.tab.overview|Огляд|Обзор|Overview
+gui.~.tab.people|Жителі|Жители|People
+gui.~.tab.economy|Економіка|Экономика|Economy
+gui.~.tab.build|Будівництво|Стройка|Building
+gui.~.population|Жителі|Жители|Residents
+gui.~.happiness|Щастя|Счастье|Happiness
+gui.~.notes|Варто знати|Стоит знать|Worth knowing
+gui.~.goods|Склад і ціни|Склад и цены|Stock and prices
+gui.~.stock|Запас|Запас|Stock
+gui.~.price|Ціна|Цена|Price
+gui.~.base|Звичайна|Обычная|Usual
+gui.~.flow|Обіг за день|Оборот за день|Daily flow
+gui.~.wage|Зарплата|Зарплата|Wage
+gui.~.tax|Податок|Налог|Tax
+gui.~.trade|Торгівля разом|Торговля всего|Trade total
+gui.~.coins|Монети|Монеты|Coins
+gui.~.put|Покласти|Положить|Deposit
+gui.~.take|Взяти|Взять|Withdraw
+gui.~.jobs|Клацни на професію, щоб змінити|Нажми на профессию, чтобы сменить|Click a job to change it
+gui.~.page|Сторінка %1$s з %2$s|Страница %1$s из %2$s|Page %1$s of %2$s
+gui.~.order|Замовити|Заказать|Order
+gui.~.cost|%1$s колод, %2$s кругляка|%1$s брёвен, %2$s булыжника|%1$s logs, %2$s cobblestone
+gui.~.built|Збудовано: %1$s|Построено: %1$s|Built: %1$s
+gui.~.building|Будується: %1$s, %2$s%%|Строится: %1$s, %2$s%%|Under construction: %1$s, %2$s%%
+gui.~.stage_locked|Потрібне село|Нужна деревня|Needs a village
+gui.~.put_tip|Покласти 16 (Shift: усе)|Положить 16 (Shift: всё)|Deposit 16 (Shift: all)
+gui.~.take_tip|Взяти 16 (Shift: 64)|Взять 16 (Shift: 64)|Withdraw 16 (Shift: 64)
+gui.~.stage_next|Для села: 10 жителів, пекарня, кузня, ринок, щастя 55|Для деревни: 10 жителей, пекарня, кузница, рынок, счастье 55|Village needs: 10 residents, bakery, smithy, market, happiness 55
+gui.~.stage_next3|Для міста: 24 жителі, 2 казарми, щастя 60|Для города: 24 жителя, 2 казармы, счастье 60|Town needs: 24 residents, 2 barracks, happiness 60
+gui.~.stage_max|Далі: столиця та королівство. Це наступні версії.|Дальше: столица и королевство. Это следующие версии.|Next: capital and kingdom, in later versions.
+note.~.ok|Усе спокійно|Всё спокойно|All is calm
+note.~.hungry|Голодних жителів: %1$s|Голодных жителей: %1$s|Hungry residents: %1$s
+note.~.food|Хліба менше ніж на 3 дні|Хлеба меньше чем на 3 дня|Less than 3 days of bread
+note.~.homeless|Бракує житла, збудуй дім|Не хватает жилья, построй дом|Not enough housing, build a house
+note.~.unpaid|Скарбниця порожня, зарплат немає|Казна пуста, зарплат нет|Treasury is empty, wages unpaid
+note.~.jobless|Без роботи: %1$s|Без работы: %1$s|Unemployed: %1$s
+note.~.no_builder|Немає будівельника|Нет строителя|No builder
+note.~.no_guard|Немає варти, можливий напад|Нет стражи, возможно нападение|No guards, a raid is possible
+msg.~.founded|Засновано поселення %1$s|Основано поселение %1$s|Settlement %1$s founded
+msg.~.too_close|Надто близько до іншого поселення|Слишком близко к другому поселению|Too close to another settlement
+msg.~.overworld|Поселення можна заснувати лише у звичайному світі|Поселение можно основать только в обычном мире|Settlements can only be founded in the Overworld
+msg.~.steep|Місце надто круте, знайди рівніше|Место слишком крутое, найди ровнее|The ground is too steep
+msg.~.overlap|Тут уже стоїть інша будівля|Тут уже стоит другое здание|Another building is in the way
+msg.~.far|Занадто далеко від ратуші|Слишком далеко от ратуши|Too far from the town hall
+msg.~.confirm|Клацни ще раз тут само, щоб почати будівництво|Нажми ещё раз там же, чтобы начать стройку|Click the same spot again to start building
+msg.~.started|Будівництво почалося: %1$s|Стройка началась: %1$s|Construction started: %1$s
+msg.~.finished|Збудовано: %1$s|Построено: %1$s|Finished: %1$s
+msg.~.no_settlement|Поруч немає твого поселення|Рядом нет твоего поселения|None of your settlements is nearby
+msg.~.no_resources|На складі бракує матеріалів|На складе не хватает материалов|Not enough materials in storage
+msg.~.no_rights|Це не твоє поселення|Это не твоё поселение|This is not your settlement
+msg.~.no_coins|Бракує монет|Не хватает монет|Not enough coins
+msg.~.arrived|%1$s тепер живе у %2$s|%1$s теперь живёт в %2$s|%1$s now lives in %2$s
+msg.~.left|%1$s залишає поселення|%1$s покидает поселение|%1$s leaves the settlement
+msg.~.died|Загинув житель: %1$s|Погиб житель: %1$s|A resident has died: %1$s
+msg.~.raid|Розбійники йдуть на %1$s!|Разбойники идут на %1$s!|Bandits are attacking %1$s!
+msg.~.stolen|Розбійники вкрали зі скарбниці: %1$s|Разбойники украли из казны: %1$s|Bandits stole from the treasury: %1$s
+msg.~.stage|%1$s: новий етап, %2$s|%1$s: новый этап, %2$s|%1$s has grown: %2$s
+msg.~.member|%1$s тепер керує поселенням разом з тобою|%1$s теперь управляет поселением вместе с тобой|%1$s now manages the settlement with you
+msg.~.renamed|Нова назва: %1$s|Новое название: %1$s|New name: %1$s
+tooltip.~.charter|Клацни по землі, щоб заснувати поселення|Нажми на землю, чтобы основать поселение|Use on the ground to found a settlement
+tooltip.~.blueprint|Клацни по землі біля ратуші, потім ще раз для підтвердження|Нажми на землю возле ратуши, потом ещё раз для подтверждения|Use on the ground near your town hall, then again to confirm

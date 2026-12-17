@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column_horizontal",
+ "textures": {
+  "end": "age_of_kingdoms:block/carved_timber_top",
+  "side": "age_of_kingdoms:block/carved_timber"
+ }
+}

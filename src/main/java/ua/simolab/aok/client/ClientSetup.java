@@ -1,0 +1,22 @@
+package ua.simolab.aok.client;
+
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import ua.simolab.aok.registry.ModContent;
+import ua.simolab.aok.test.ClientSelfTest;
+
+public final class ClientSetup {
+    public static void init(BusGroup bus) {
+        EntityRenderersEvent.RegisterRenderers.BUS.addListener(e -> {
+            e.registerEntityRenderer(ModContent.CITIZEN.get(), CitizenRenderer::new);
+            e.registerEntityRenderer(ModContent.BANDIT.get(), BanditRenderer::new);
+        });
+        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(e -> {
+            for (GearModels.Gear g : GearModels.Gear.values()) e.registerLayerDefinition(g.layer, g::bake);
+        });
+        if (ClientSelfTest.ON) TickEvent.ClientTickEvent.Post.BUS.addListener(e -> ClientSelfTest.tick());
+    }
+
+    private ClientSetup() {}
+}

@@ -1,0 +1,176 @@
+package ua.simolab.aok.entity;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import ua.simolab.aok.AgeOfKingdoms;
+import ua.simolab.aok.culture.Culture;
+import ua.simolab.aok.network.Net;
+import ua.simolab.aok.world.CitizenData;
+import ua.simolab.aok.world.Settlement;
+
+/** Фігура жителя. Не зберігається: запис живе в поселенні, тому дублювання неможливе. */
+public final class CitizenEntity extends PathfinderMob {
+    private static final Map<UUID, CitizenEntity> LIVE = new HashMap<>();
+    private static final EntityDataAccessor<Integer> CULTURE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> JOB = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.STRING);
+
+    public Settlement settlement;
+    public CitizenData data;
+
+    public CitizenEntity(EntityType<? extends CitizenEntity> type, Level level) {
+        super(type, level);
+        getNavigation().setCanOpenDoors(true);
+        setPersistenceRequired();
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
+                .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ARMOR, 0);
+    }
+
+    public static boolean isLive(UUID id) {
+        CitizenEntity e = LIVE.get(id);
+        return e != null && !e.isRemoved();
+    }
+
+    public static CitizenEntity live(UUID id) { return isLive(id) ? LIVE.get(id) : null; }
+
+    public static void clearLive() { LIVE.clear(); }
+
+    public void bind(Settlement s, CitizenData d) {
+        settlement = s;
+        data = d;
+        entityData.set(CULTURE, s.culture.ordinal());
+        entityData.set(SKIN, d.skin);
+        setCustomName(Component.literal(d.res.name));
+        refreshJob();
+        LIVE.put(d.id, this);
+    }
+
+    private void refreshJob() {
+        String job = data.res.profession.id();
+        if (job.equals(entityData.get(JOB))) return;
+        entityData.set(JOB, job);
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(tool(job)));
+        boolean guard = job.equals("guard");
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(guard ? 40 : 20);
+        getAttribute(Attributes.ARMOR).setBaseValue(guard ? 10 : 0);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(guard ? 4 * settlement.culture.factor("melee") : 2);
+        setHealth(getMaxHealth());
+    }
+
+    private Item tool(String job) {
+        return switch (job) {
+            case "farmer" -> Items.IRON_HOE;
+            case "lumberjack" -> Items.IRON_AXE;
+            case "miner" -> Items.IRON_PICKAXE;
+            case "builder" -> Items.IRON_SHOVEL;
+            case "baker" -> Items.BREAD;
+            case "blacksmith" -> Items.IRON_INGOT;
+            case "trader" -> Items.PAPER;
+            case "guard" -> settlement.culture == Culture.NORD ? Items.IRON_AXE : Items.IRON_SWORD;
+            default -> Items.AIR;
+        };
+    }
+
+    public Culture culture() { return Culture.values()[Math.floorMod(entityData.get(CULTURE), 4)]; }
+
+    public int skin() { return Math.floorMod(entityData.get(SKIN), 4); }
+
+    public String job() { return entityData.get(JOB); }
+
+    public boolean isGuard() { return job().equals("guard"); }
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(CULTURE, 0);
+        b.define(SKIN, 0);
+        b.define(JOB, "");
+    }
+
+    @Override protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true) {
+            @Override public boolean canUse() { return isGuard() && super.canUse(); }
+        });
+        goalSelector.addGoal(3, new FleeGoal(this));
+        goalSelector.addGoal(5, new LifeGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override public boolean canUse() { return isGuard() && super.canUse(); }
+        });
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> !(target instanceof Creeper)) {
+            @Override public boolean canUse() { return isGuard() && super.canUse(); }
+        });
+    }
+
+    @Override protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (data == null || settlement == null || LIVE.get(data.id) != this || settlement.citizen(data.id) != data) {
+            discard();
+            return;
+        }
+        if (tickCount % 20 == 0) {
+            refreshJob();
+            data.last = blockPosition();
+            if (tickCount % 200 == 0 && getHealth() < getMaxHealth() && data.res.hungryDays == 0) heal(2);
+        }
+    }
+
+    @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (player instanceof ServerPlayer p && data != null) {
+            if (data.res.profession.id().equals("trader")) Net.open(p, settlement);
+            else p.displayClientMessage(Component.literal(data.res.name + ", ").append(Component.translatable("profession." + AgeOfKingdoms.ID + "." + data.res.profession.id())), true);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel l && data != null && settlement.citizen(data.id) == data) {
+            settlement.died(l, data);
+            LIVE.remove(data.id);
+        }
+    }
+
+    @Override public boolean removeWhenFarAway(double distance) { return false; }
+
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.PLAYER_HURT; }
+
+    @Override protected SoundEvent getDeathSound() { return SoundEvents.PLAYER_DEATH; }
+
+    @Override protected void dropCustomDeathLoot(ServerLevel level, DamageSource s, boolean byPlayer) {}
+}

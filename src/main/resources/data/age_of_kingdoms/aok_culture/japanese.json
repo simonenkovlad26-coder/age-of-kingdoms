@@ -1,0 +1,165 @@
+{
+  "format": 1,
+  "id": "age_of_kingdoms:japanese",
+  "name": "Японці",
+  "inspiration": "Японія, XV–XVI ст.",
+  "heraldry": {
+    "field": "#ECE6D6",
+    "background": "#ECE6D6",
+    "charge": "#1E1C22",
+    "trim": "#1E1C22",
+    "symbol": "plum_mon",
+    "banner_shape": "tall_nobori",
+    "shield_shape": "tate_pavise"
+  },
+  "architecture": {
+    "blocks": [
+      "white_plaster",
+      "dark_timber",
+      "kawara_tile",
+      "battered_stone",
+      "shoji",
+      "tatami"
+    ],
+    "buildings": {
+      "town_hall": "Тенсю",
+      "barracks": "Яґура",
+      "market": "Ітіба",
+      "smithy": "Кузня мечів",
+      "harbour": "Мінато"
+    }
+  },
+  "units": {
+    "militia": {
+      "name": "Селянин зі списом",
+      "weapons": [
+        "yari"
+      ],
+      "off_hand": null,
+      "head": "hachimaki",
+      "body": "cotton_coat"
+    },
+    "infantry": {
+      "name": "Асіґару зі списом",
+      "weapons": [
+        "yari"
+      ],
+      "off_hand": null,
+      "head": "jingasa",
+      "body": "okegawa_do"
+    },
+    "ranged": {
+      "name": "Асіґару-лучник",
+      "weapons": [
+        "yumi"
+      ],
+      "off_hand": null,
+      "head": "jingasa",
+      "body": "okegawa_do"
+    },
+    "elite": {
+      "name": "Самурай",
+      "weapons": [
+        "katana",
+        "naginata"
+      ],
+      "off_hand": null,
+      "head": "kabuto",
+      "body": "lamellar_do"
+    },
+    "siege": {
+      "name": "Штурмовий загін",
+      "weapons": [
+        "ram",
+        "tate"
+      ],
+      "off_hand": null,
+      "head": "jingasa",
+      "body": "okegawa_do"
+    },
+    "commander": {
+      "name": "Тайсьо",
+      "weapons": [
+        "katana",
+        "war_fan"
+      ],
+      "off_hand": null,
+      "head": "maedate_kabuto",
+      "body": "lamellar_do"
+    }
+  },
+  "food": {
+    "staples": [
+      "rice",
+      "fish"
+    ],
+    "produced": [
+      "rice",
+      "fish",
+      "tea",
+      "vegetables"
+    ],
+    "imported": [
+      "sugar"
+    ]
+  },
+  "ship": {
+    "war": "Секібуне",
+    "trade": "Коме-буне"
+  },
+  "modifiers": {
+    "melee": 15,
+    "ranged": 0,
+    "fortification_defense": -5,
+    "siege": -15,
+    "cavalry": 0,
+    "mining": -5,
+    "crafts": 20,
+    "agriculture": 10,
+    "army_affordability": -20,
+    "city_affordability": 0
+  },
+  "names": {
+    "male": [
+      "Акіра",
+      "Такеші",
+      "Норіо",
+      "Ієясу",
+      "Кендзі",
+      "Хіросі",
+      "Масару",
+      "Нобору",
+      "Садао",
+      "Тадаші",
+      "Йосіро",
+      "Кацуро",
+      "Дзіро",
+      "Хаято"
+    ],
+    "female": [
+      "Акіко",
+      "Хана",
+      "Юкі",
+      "Аяме",
+      "Чійо",
+      "Кіку",
+      "Ґін",
+      "Саєко",
+      "Томое",
+      "Умеко",
+      "Фумі",
+      "Нацу",
+      "Шізу",
+      "Міцу"
+    ]
+  },
+  "forbidden": {
+    "ids": [
+      "heater_shield",
+      "round_shield",
+      "crossbow",
+      "musket"
+    ],
+    "reason": "Ручних щитів немає: піхоту прикривають переносні щити тате."
+  }
+}

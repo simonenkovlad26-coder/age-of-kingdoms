@@ -1,0 +1,362 @@
+package ua.simolab.aok.client;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import ua.simolab.aok.AgeOfKingdoms;
+import ua.simolab.aok.core.economy.Money;
+import ua.simolab.aok.network.Net;
+import ua.simolab.aok.world.BuildingType;
+import ua.simolab.aok.world.Goods;
+
+/** Меню поселення: різьблена рамка, знамено культури та чотири вкладки. Показує лише дані, що надіслав сервер. */
+public final class SettlementScreen extends Screen {
+    private static final int W = 400;
+    private static final int H = 225;
+    private static final ResourceLocation FRAME = AgeOfKingdoms.id("textures/gui/settlement_frame.png");
+    private static final FontDescription UI = new FontDescription.Resource(AgeOfKingdoms.id("ui"));
+    private static final FontDescription BOLD = new FontDescription.Resource(AgeOfKingdoms.id("ui_bold"));
+    private static final FontDescription TITLE = new FontDescription.Resource(AgeOfKingdoms.id("title"));
+    private static final int TEXT = 0xFFF0E2C4;
+    private static final int BRIGHT = 0xFFFFF0D2;
+    private static final int DIM = 0xFFC2AA86;
+    private static final int GOLD = 0xFFEEBF5E;
+    private static final int GREEN = 0xFFA9CF74;
+    private static final int RED = 0xFFE58A6C;
+    private static final String[] TABS = {"overview", "people", "economy", "build"};
+
+    private CompoundTag data;
+    private int tab;
+    private int page;
+    private int left;
+    private int top;
+    private int refresh;
+
+    public SettlementScreen(CompoundTag data) {
+        super(Component.literal(data.getStringOr("name", "")));
+        this.data = data;
+    }
+
+    public void update(CompoundTag fresh) {
+        data = fresh;
+        rebuildWidgets();
+    }
+
+    public void show(int which) {
+        tab = which;
+        page = 0;
+        rebuildWidgets();
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override public void tick() {
+        if (++refresh % 40 == 0) ask("refresh", "", 0);
+    }
+
+    private void ask(String what, String arg, int amount) { Net.ask(data.getStringOr("id", ""), what, arg, amount); }
+
+    private static Component gui(String key, Object... args) { return Component.translatable("gui." + AgeOfKingdoms.ID + "." + key, args); }
+
+    private boolean manage() { return data.getBooleanOr("manage", false); }
+
+    private int color() {
+        return switch (data.getStringOr("culture", "nord")) {
+            case "english" -> 0xFF2A6040;
+            case "roman" -> 0xFF96221E;
+            case "japanese" -> 0xFF34323E;
+            default -> 0xFF26487A;
+        };
+    }
+
+    // ---- кнопки
+
+    private final class Board extends AbstractWidget {
+        private final boolean active;
+        private final FontDescription face;
+        private final Runnable action;
+
+        Board(int x, int y, int w, int h, Component text, boolean selected, FontDescription face, Runnable action) {
+            super(left + x, top + y, w, h, text);
+            this.active = selected;
+            this.face = face;
+            this.action = action;
+        }
+
+        @Override protected void renderWidget(GuiGraphics g, int mx, int my, float dt) {
+            int x = getX(), y = getY(), r = x + width, b = y + height;
+            g.fill(x, y, r, b, 0xFF1E120C);
+            g.fill(x + 1, y + 1, r - 1, b - 1, active ? 0xFFDCAA42 : isHovered() ? 0xFFA67A4C : 0xFF7E5A3A);
+            g.fill(x + (active ? 2 : 1), y + 2, r - (active ? 2 : 1), b - (active ? 2 : 1), active ? color() : isHovered() ? 0xFF6E4C30 : 0xFF583C26);
+            Component t = font(getMessage(), face);
+            int w = font.width(t);
+            SettlementScreen.this.text(g, t, x + (width - w) / 2, y + (height - 9) / 2, active ? BRIGHT : 0xFFE4D0AC);
+        }
+
+        @Override public void onClick(MouseButtonEvent e, boolean twice) { action.run(); }
+
+        @Override protected void updateWidgetNarration(NarrationElementOutput out) { defaultButtonNarrationText(out); }
+    }
+
+    private void board(int x, int y, int w, int h, Component text, boolean on, Runnable r) { addRenderableWidget(new Board(x, y, w, h, text, on, UI, r)); }
+
+    private static boolean shift() { return Minecraft.getInstance().hasShiftDown(); }
+
+    @Override protected void init() {
+        left = (width - W) / 2;
+        top = Math.max(0, (height - H) / 2);
+        int x = 97;
+        for (int i = 0; i < TABS.length; i++) {
+            Component t = gui("tab." + TABS[i]);
+            int w = Math.max(52, font.width(font(t, BOLD)) + 14), n = i;
+            addRenderableWidget(new Board(x, 66, w, 16, t, tab == i, tab == i ? BOLD : UI, () -> show(n)));
+            x += w + 4;
+        }
+        switch (TABS[tab]) {
+            case "people" -> {
+                ListTag l = data.getListOrEmpty("citizens");
+                int pages = Math.max(1, (l.size() + 7) / 8);
+                page = Math.min(page, pages - 1);
+                for (int i = 0; i < 8 && page * 8 + i < l.size(); i++) {
+                    CompoundTag c = l.getCompoundOrEmpty(page * 8 + i);
+                    Component job = Component.translatable("profession." + AgeOfKingdoms.ID + "." + c.getStringOr("job", "none"));
+                    board(196, 88 + i * 13, 78, 12, job, false, () -> { if (manage()) ask("job", c.getStringOr("id", ""), 0); });
+                }
+                if (pages > 1) {
+                    board(290, 192, 16, 13, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
+                    board(360, 192, 16, 13, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });
+                }
+            }
+            case "economy" -> {
+                for (int i = 0; i < Goods.ORDER.size(); i++) {
+                    String good = Goods.ORDER.get(i);
+                    board(242, 105 + i * 14, 13, 12, Component.literal("+"), false, () -> ask("put", good, shift() ? 2304 : 16));
+                    board(257, 105 + i * 14, 13, 12, Component.literal("−"), false, () -> ask("take", good, shift() ? 64 : 16));
+                }
+                if (manage()) {
+                    int wage = data.getIntOr("wage", 10), tax = data.getIntOr("tax", 10);
+                    board(324, 104, 12, 12, Component.literal("−"), false, () -> ask("wage", "", wage - 1));
+                    board(364, 104, 12, 12, Component.literal("+"), false, () -> ask("wage", "", wage + 1));
+                    board(324, 120, 12, 12, Component.literal("−"), false, () -> ask("tax", "", Math.max(0, tax - 5)));
+                    board(364, 120, 12, 12, Component.literal("+"), false, () -> ask("tax", "", tax + 5));
+                }
+                board(288, 176, 88, 13, gui("put"), false, () -> ask("coins_in", "", shift() ? 2304 : 100));
+                if (manage()) board(288, 191, 88, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
+            }
+            case "build" -> {
+                int i = 0;
+                for (BuildingType t : BuildingType.values()) {
+                    if (t == BuildingType.TOWN_HALL) continue;
+                    int col = i % 2, row = i / 2;
+                    if (manage()) board(97 + col * 142 + 88, 92 + row * 28, 46, 14, gui("order"), false, () -> ask("order", t.id, 1));
+                    i++;
+                }
+            }
+            default -> {}
+        }
+    }
+
+    // ---- малювання
+
+    private static MutableComponent font(Component c, FontDescription f) { return c.copy().withStyle(s -> s.withFont(f)); }
+
+    private void text(GuiGraphics g, Component c, int x, int y, int color) { g.drawString(font, c, x, y, color, true); }
+
+    private void at(GuiGraphics g, Component c, FontDescription f, int x, int y, int color) { text(g, font(c, f), left + x, top + y, color); }
+
+    private void right(GuiGraphics g, Component c, FontDescription f, int x, int y, int color) {
+        Component t = font(c, f);
+        text(g, t, left + x - font.width(t), top + y, color);
+    }
+
+    private static Component n(Object o) { return Component.literal(String.valueOf(o)); }
+
+    /** Сума монетами справа наліво. */
+    private void money(GuiGraphics g, long sum, int x, int y, int color) {
+        long a = Math.abs(sum);
+        long[] parts = {a % Money.SILVER, a % Money.GOLD / Money.SILVER, a / Money.GOLD};
+        int[] tone = {0xFFC9764A, 0xFFC3CAD0, 0xFFE6B23F};
+        boolean any = false;
+        for (int i = 0; i < 3; i++) {
+            if (parts[i] == 0 && !(i == 0 && a == 0)) continue;
+            any = true;
+            g.fill(left + x - 5, top + y + 2, left + x, top + y + 7, 0xFF20140C);
+            g.fill(left + x - 5, top + y + 1, left + x - 1, top + y + 6, tone[i]);
+            Component t = font(n(parts[i]), BOLD);
+            x -= 7 + font.width(t);
+            text(g, t, left + x, top + y, color);
+            x -= 4;
+        }
+        if (any && sum < 0) at(g, n("−"), BOLD, x - 5, y, color);
+    }
+
+    private void line(GuiGraphics g, int x0, int x1, int y) {
+        g.fill(left + x0, top + y, left + x1, top + y + 1, 0xFF26190F);
+        g.fill(left + x0, top + y + 1, left + x1, top + y + 2, 0xFF503928);
+    }
+
+    @Override public void renderBackground(GuiGraphics g, int mx, int my, float dt) {
+        g.fill(0, 0, width, height, 0x70100A06);
+        g.blit(RenderPipelines.GUI_TEXTURED, FRAME, left, top, 0, 0, W, H, W, H);
+        String culture = data.getStringOr("culture", "nord");
+        g.blit(RenderPipelines.GUI_TEXTURED, AgeOfKingdoms.id("textures/gui/" + culture + "_flag.png"), left + 15, top + 41, 0, 0, 64, 64, 48, 48, 48, 48);
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float dt) {
+        super.render(g, mx, my, dt);
+        Component people = font(Component.translatable("culture." + AgeOfKingdoms.ID + "." + data.getStringOr("culture", "nord")), BOLD);
+        text(g, people, left + 44 - font.width(people) / 2, top + 122, BRIGHT);
+        at(g, Component.literal(data.getStringOr("name", "")), TITLE, 98, 39, BRIGHT);
+        at(g, gui("day", Component.translatable("stage." + AgeOfKingdoms.ID + "." + data.getIntOr("stage", 1)), data.getIntOr("day", 1)), UI, 98, 54, DIM);
+        right(g, gui("treasury"), UI, 376, 40, DIM);
+        money(g, data.getLongOr("treasury", 0), 376, 52, BRIGHT);
+        switch (TABS[tab]) {
+            case "people" -> people(g);
+            case "economy" -> economy(g);
+            case "build" -> build(g);
+            default -> overview(g);
+        }
+    }
+
+    private void happiness(GuiGraphics g, int x, int y) {
+        double h = data.getDoubleOr("happiness", 0);
+        at(g, gui("happiness"), BOLD, x, y, GOLD);
+        right(g, n(Math.round(h)), BOLD, x + 88, y, BRIGHT);
+        int on = (int) Math.round(h / 100 * 12);
+        for (int i = 0; i < 12; i++) {
+            int px = left + x + i * 7 + 2, py = top + y + 12;
+            g.fill(px, py, px + 6, py + 5, i < on ? h < 40 ? 0xFFB65A42 : 0xFF7EA04A : 0xFF22180F);
+            if (i < on) g.fill(px, py, px + 6, py + 1, h < 40 ? 0xFFD07A60 : 0xFF98BA64);
+        }
+    }
+
+    private void overview(GuiGraphics g) {
+        int pop = data.getListOrEmpty("citizens").size();
+        at(g, gui("population"), BOLD, 98, 92, GOLD);
+        right(g, n(pop + " / " + data.getIntOr("beds", 0)), BOLD, 186, 92, BRIGHT);
+        happiness(g, 98, 108);
+        int y = 134;
+        String now = data.getStringOr("now", "");
+        if (!now.isEmpty()) {
+            at(g, gui("building", BuildingType.byId(now).title(), data.getIntOr("now_percent", 0)), UI, 98, y, TEXT);
+            g.fill(left + 98, top + y + 12, left + 270, top + y + 16, 0xFF22180F);
+            g.fill(left + 98, top + y + 12, left + 98 + 172 * data.getIntOr("now_percent", 0) / 100, top + y + 16, 0xFFDCAA42);
+        }
+        int stage = data.getIntOr("stage", 1);
+        Component next = font(gui(stage == 1 ? "stage_next" : stage == 2 ? "stage_next3" : "stage_max"), UI);
+        g.drawWordWrap(font, next, left + 98, top + 166, 172, DIM);
+        at(g, gui("notes"), BOLD, 286, 92, GOLD);
+        ListTag notes = data.getListOrEmpty("notes");
+        int ny = top + 106;
+        for (int i = 0; i < notes.size() && i < 6; i++) {
+            CompoundTag e = notes.getCompoundOrEmpty(i);
+            String key = e.getStringOr("key", "ok");
+            Component t = font(Component.translatable("note." + AgeOfKingdoms.ID + "." + key, e.getIntOr("arg", 0)), UI);
+            g.drawWordWrap(font, t, left + 286, ny, 92, key.equals("ok") ? GREEN : TEXT);
+            ny += font.split(t, 92).size() * 9 + 5;
+        }
+    }
+
+    private void people(GuiGraphics g) {
+        ListTag l = data.getListOrEmpty("citizens");
+        for (int i = 0; i < 8 && page * 8 + i < l.size(); i++) {
+            CompoundTag c = l.getCompoundOrEmpty(page * 8 + i);
+            int y = 90 + i * 13;
+            boolean hungry = c.getBooleanOr("hungry", false);
+            at(g, Component.literal(c.getStringOr("name", "")), UI, 98, y, hungry ? RED : TEXT);
+            money(g, c.getLongOr("wallet", 0), 190, y, DIM);
+        }
+        Component tip = font(gui("jobs"), UI);
+        if (manage()) g.drawWordWrap(font, tip, left + 288, top + 92, 88, DIM);
+        int pages = Math.max(1, (l.size() + 7) / 8);
+        if (pages > 1) {
+            Component p = font(n((page + 1) + " / " + pages), BOLD);
+            text(g, p, left + 333 - font.width(p) / 2, top + 194, BRIGHT);
+        }
+        happiness(g, 288, 150);
+    }
+
+    private void economy(GuiGraphics g) {
+        at(g, gui("goods"), BOLD, 98, 88, GOLD);
+        right(g, gui("stock"), UI, 196, 96, DIM);
+        right(g, gui("price"), UI, 236, 96, DIM);
+        ListTag goods = data.getListOrEmpty("goods");
+        for (int i = 0; i < goods.size(); i++) {
+            CompoundTag e = goods.getCompoundOrEmpty(i);
+            String id = e.getStringOr("id", "bread");
+            int y = 105 + i * 14, price = e.getIntOr("price", 0), base = e.getIntOr("base", 0);
+            g.pose().pushMatrix();
+            g.pose().translate(left + 98, top + y);
+            g.pose().scale(0.75f, 0.75f);
+            g.renderItem(new ItemStack(Goods.item(id)), 0, 0);
+            g.pose().popMatrix();
+            at(g, Component.translatable("good." + AgeOfKingdoms.ID + "." + id), UI, 113, y + 2, TEXT);
+            right(g, n(e.getIntOr("stock", 0)), BOLD, 196, y + 2, BRIGHT);
+            money(g, price, 236, y + 2, price > base ? RED : price < base ? GREEN : BRIGHT);
+            if (i < goods.size() - 1) line(g, 98, 238, y + 12);
+        }
+        g.fill(left + 276, top + 90, left + 278, top + 204, 0xFF8A6C40);
+        at(g, gui("flow"), BOLD, 286, 88, GOLD);
+        at(g, gui("wage"), UI, 286, 106, TEXT);
+        middle(g, n(data.getIntOr("wage", 0)), 350, 106);
+        at(g, gui("tax"), UI, 286, 122, TEXT);
+        middle(g, n(data.getIntOr("tax", 0) + "%"), 350, 122);
+        at(g, gui("trade"), UI, 286, 138, TEXT);
+        money(g, data.getLongOr("trade", 0), 376, 150, data.getLongOr("trade", 0) < 0 ? RED : GREEN);
+        at(g, gui("coins"), BOLD, 286, 164, GOLD);
+    }
+
+    private void middle(GuiGraphics g, Component c, int x, int y) {
+        Component t = font(c, BOLD);
+        text(g, t, left + x - font.width(t) / 2, top + y, BRIGHT);
+    }
+
+    private void build(GuiGraphics g) {
+        CompoundTag built = data.getCompoundOrEmpty("built");
+        int logs = 0, cobble = 0;
+        ListTag goods = data.getListOrEmpty("goods");
+        for (int i = 0; i < goods.size(); i++) {
+            CompoundTag e = goods.getCompoundOrEmpty(i);
+            if (e.getStringOr("id", "").equals("log")) logs = e.getIntOr("stock", 0);
+            if (e.getStringOr("id", "").equals("cobblestone")) cobble = e.getIntOr("stock", 0);
+        }
+        int i = 0;
+        for (BuildingType t : BuildingType.values()) {
+            if (t == BuildingType.TOWN_HALL) continue;
+            int x = 98 + i % 2 * 142, y = 90 + i / 2 * 28;
+            at(g, t.title(), BOLD, x, y, BRIGHT);
+            int have = built.getIntOr(t.id, 0);
+            if (have > 0) at(g, n("×" + have), UI, x + font.width(font(t.title(), BOLD)) + 4, y, GREEN);
+            boolean ok = logs >= t.logs && cobble >= t.cobble;
+            cost(g, x, y + 10, t.logs, t.cobble, ok ? DIM : RED);
+            i++;
+        }
+    }
+
+    private void cost(GuiGraphics g, int x, int y, int logs, int cobble, int color) {
+        x = price(g, x, y, "log", logs, color);
+        if (cobble > 0) price(g, x + 5, y, "cobblestone", cobble, color);
+    }
+
+    private int price(GuiGraphics g, int x, int y, String good, int count, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(left + x, top + y);
+        g.pose().scale(0.65f, 0.65f);
+        g.renderItem(new ItemStack(Goods.item(good)), 0, 0);
+        g.pose().popMatrix();
+        Component t = n(count);
+        at(g, t, UI, x + 13, y + 1, color);
+        return x + 13 + font.width(font(t, UI));
+    }
+}

@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:paper",
+  "#minecraft:coals",
+  "minecraft:spruce_log",
+  "minecraft:bread"
+ ],
+ "result": {
+  "id": "age_of_kingdoms:charter_nord",
+  "count": 1
+ }
+}

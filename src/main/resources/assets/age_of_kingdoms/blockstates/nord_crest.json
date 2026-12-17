@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "age_of_kingdoms:block/nord_crest"
+  },
+  "facing=east": {
+   "model": "age_of_kingdoms:block/nord_crest",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "age_of_kingdoms:block/nord_crest",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "age_of_kingdoms:block/nord_crest",
+   "y": 270
+  }
+ }
+}

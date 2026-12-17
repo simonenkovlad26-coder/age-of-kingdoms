@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "age_of_kingdoms:block/nord_shingles_slab"
+  },
+  "type=top": {
+   "model": "age_of_kingdoms:block/nord_shingles_slab_top"
+  },
+  "type=double": {
+   "model": "age_of_kingdoms:block/nord_shingles"
+  }
+ }
+}

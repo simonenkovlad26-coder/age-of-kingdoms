@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "age_of_kingdoms:block/roman_tiles",
+  "top": "age_of_kingdoms:block/roman_tiles",
+  "side": "age_of_kingdoms:block/roman_tiles"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "cs",
+  "sc"
+ ],
+ "key": {
+  "c": "minecraft:clay_ball",
+  "s": "minecraft:sand"
+ },
+ "result": {
+  "id": "age_of_kingdoms:plaster",
+  "count": 4
+ }
+}

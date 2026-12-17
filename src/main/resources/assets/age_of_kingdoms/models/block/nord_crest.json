@@ -1,0 +1,42 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "front": "age_of_kingdoms:block/nord_shield",
+  "particle": "minecraft:block/spruce_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    -8,
+    -8,
+    14.6
+   ],
+   "to": [
+    24,
+    24,
+    14.65
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#front"
+    }
+   }
+  }
+ ]
+}

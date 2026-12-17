@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": "minecraft:spruce_slab"
+ },
+ "result": {
+  "id": "age_of_kingdoms:nord_shingles",
+  "count": 4
+ }
+}

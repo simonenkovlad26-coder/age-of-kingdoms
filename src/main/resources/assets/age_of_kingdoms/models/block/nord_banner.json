@@ -1,0 +1,112 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "pole": "minecraft:block/stripped_spruce_log",
+  "flag": "age_of_kingdoms:block/nord_flag",
+  "particle": "minecraft:block/spruce_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    0,
+    7
+   ],
+   "to": [
+    9,
+    32,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#pole"
+    },
+    "south": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#pole"
+    },
+    "east": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#pole"
+    },
+    "west": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#pole"
+    },
+    "up": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#pole"
+    },
+    "down": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#pole"
+    }
+   }
+  },
+  {
+   "from": [
+    9,
+    8,
+    8
+   ],
+   "to": [
+    32,
+    31,
+    8.05
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#flag"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#flag"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": "minecraft:calcite"
+ },
+ "result": {
+  "id": "age_of_kingdoms:plaster",
+  "count": 4
+ }
+}

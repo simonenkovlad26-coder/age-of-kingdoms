@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": "age_of_kingdoms:nord_shingles"
+ },
+ "result": {
+  "id": "age_of_kingdoms:nord_shingles_slab",
+  "count": 6
+ }
+}

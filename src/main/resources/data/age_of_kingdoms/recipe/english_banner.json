@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "sww",
+  "sww",
+  "s  "
+ ],
+ "key": {
+  "s": "minecraft:stick",
+  "w": "minecraft:green_wool"
+ },
+ "result": {
+  "id": "age_of_kingdoms:english_banner",
+  "count": 1
+ }
+}

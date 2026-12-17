@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "id": "age_of_kingdoms:roman",
+  "name": "Римляни",
+  "inspiration": "Рим, I–II ст.",
+  "heraldry": {
+    "field": "#96221E",
+    "background": "#96221E",
+    "charge": "#E8BA4E",
+    "trim": "#DEB046",
+    "symbol": "eagle",
+    "banner_shape": "square_vexillum",
+    "shield_shape": "scutum"
+  },
+  "architecture": {
+    "blocks": [
+      "marble",
+      "travertine",
+      "roman_concrete",
+      "red_roof_tile",
+      "mosaic",
+      "brick"
+    ],
+    "buildings": {
+      "town_hall": "Курія",
+      "barracks": "Каструм",
+      "market": "Форум",
+      "smithy": "Фабрика",
+      "harbour": "Навалія"
+    }
+  },
+  "units": {
+    "militia": {
+      "name": "Новобранець",
+      "weapons": [
+        "gladius"
+      ],
+      "off_hand": "scutum",
+      "head": "galea",
+      "body": "tunic"
+    },
+    "infantry": {
+      "name": "Легіонер",
+      "weapons": [
+        "pilum",
+        "gladius"
+      ],
+      "off_hand": "scutum",
+      "head": "galea",
+      "body": "lorica_segmentata"
+    },
+    "ranged": {
+      "name": "Сагітарій",
+      "weapons": [
+        "composite_bow"
+      ],
+      "off_hand": null,
+      "head": "conical_helm",
+      "body": "mail"
+    },
+    "elite": {
+      "name": "Преторіанець",
+      "weapons": [
+        "pilum",
+        "gladius"
+      ],
+      "off_hand": "scutum",
+      "head": "crested_galea",
+      "body": "lorica_segmentata"
+    },
+    "siege": {
+      "name": "Балістарій",
+      "weapons": [
+        "ballista"
+      ],
+      "off_hand": null,
+      "head": "galea",
+      "body": "mail"
+    },
+    "commander": {
+      "name": "Центуріон",
+      "weapons": [
+        "gladius",
+        "vine_staff"
+      ],
+      "off_hand": null,
+      "head": "transverse_crest_galea",
+      "body": "mail"
+    }
+  },
+  "food": {
+    "staples": [
+      "bread",
+      "olives"
+    ],
+    "produced": [
+      "wheat",
+      "bread",
+      "olives",
+      "wine"
+    ],
+    "imported": [
+      "fish_sauce",
+      "spices"
+    ]
+  },
+  "ship": {
+    "war": "Лібурна",
+    "trade": "Корбіта"
+  },
+  "modifiers": {
+    "melee": 5,
+    "ranged": -5,
+    "fortification_defense": 10,
+    "siege": 15,
+    "cavalry": -10,
+    "mining": 5,
+    "crafts": 0,
+    "agriculture": -5,
+    "army_affordability": -15,
+    "city_affordability": 0
+  },
+  "names": {
+    "male": [
+      "Марк",
+      "Луцій",
+      "Гай",
+      "Публій",
+      "Квінт",
+      "Тіт",
+      "Авл",
+      "Секст",
+      "Децим",
+      "Гней",
+      "Сервій",
+      "Спурій",
+      "Маній",
+      "Нумерій"
+    ],
+    "female": [
+      "Юлія",
+      "Клавдія",
+      "Корнелія",
+      "Лівія",
+      "Аврелія",
+      "Валерія",
+      "Фульвія",
+      "Октавія",
+      "Туллія",
+      "Фавста",
+      "Емілія",
+      "Флавія",
+      "Домітія",
+      "Антонія"
+    ]
+  },
+  "forbidden": {
+    "ids": [
+      "crossbow",
+      "katana",
+      "longbow",
+      "plate"
+    ],
+    "reason": "Англійські лати та довгий лук не належать Риму."
+  }
+}

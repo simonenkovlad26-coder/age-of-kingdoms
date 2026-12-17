@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[60,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="age_of_kingdoms"
+version="${mod_version}"
+displayName="Age of Kingdoms"
+authors="SIMO.LAB"
+description='''Жива середньовічна цивілізація: поселення, жителі, економіка та чотири культури.'''
+
+[[dependencies.age_of_kingdoms]]
+    modId="forge"
+    mandatory=true
+    versionRange="[60,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.age_of_kingdoms]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21.10]"
+    ordering="NONE"
+    side="BOTH"

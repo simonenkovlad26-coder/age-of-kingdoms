@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "#s",
+  "s#"
+ ],
+ "key": {
+  "#": "minecraft:terracotta",
+  "s": "minecraft:brick"
+ },
+ "result": {
+  "id": "age_of_kingdoms:roman_tiles",
+  "count": 4
+ }
+}

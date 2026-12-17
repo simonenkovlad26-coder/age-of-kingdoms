@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "age_of_kingdoms:block/nord_banner"
+  },
+  "facing=east": {
+   "model": "age_of_kingdoms:block/nord_banner",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "age_of_kingdoms:block/nord_banner",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "age_of_kingdoms:block/nord_banner",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "id": "age_of_kingdoms:nord",
+  "name": "Норди",
+  "inspiration": "Скандинавія, VIII–XI ст.",
+  "heraldry": {
+    "field": "#264878",
+    "background": "#E6DECA",
+    "charge": "#181A24",
+    "trim": "#DCAA42",
+    "symbol": "raven",
+    "banner_shape": "triangular_tasselled",
+    "shield_shape": "round"
+  },
+  "architecture": {
+    "blocks": [
+      "spruce_log",
+      "spruce_planks",
+      "wood_shingle",
+      "turf_roof",
+      "fieldstone",
+      "carved_gable"
+    ],
+    "buildings": {
+      "town_hall": "Довгий дім ярла",
+      "barracks": "Дім хірду",
+      "market": "Торжище",
+      "smithy": "Кузня",
+      "harbour": "Корабельня"
+    }
+  },
+  "units": {
+    "militia": {
+      "name": "Бонд-ополченець",
+      "weapons": [
+        "spear",
+        "seax"
+      ],
+      "off_hand": "round_shield",
+      "head": "leather_cap",
+      "body": "wool_tunic"
+    },
+    "infantry": {
+      "name": "Вояк зі стіни щитів",
+      "weapons": [
+        "bearded_axe"
+      ],
+      "off_hand": "round_shield",
+      "head": "conical_helm",
+      "body": "gambeson"
+    },
+    "ranged": {
+      "name": "Мисливець",
+      "weapons": [
+        "hunting_bow"
+      ],
+      "off_hand": null,
+      "head": "hood",
+      "body": "wool_tunic"
+    },
+    "elite": {
+      "name": "Хірдман",
+      "weapons": [
+        "dane_axe",
+        "sword"
+      ],
+      "off_hand": "round_shield",
+      "head": "nasal_helm",
+      "body": "mail"
+    },
+    "siege": {
+      "name": "Штурмовик",
+      "weapons": [
+        "ram"
+      ],
+      "off_hand": "round_shield",
+      "head": "conical_helm",
+      "body": "gambeson"
+    },
+    "commander": {
+      "name": "Ярл",
+      "weapons": [
+        "sword"
+      ],
+      "off_hand": "round_shield",
+      "head": "spectacle_helm",
+      "body": "mail"
+    }
+  },
+  "food": {
+    "staples": [
+      "bread",
+      "fish"
+    ],
+    "produced": [
+      "barley",
+      "bread",
+      "fish",
+      "meat"
+    ],
+    "imported": [
+      "wine"
+    ]
+  },
+  "ship": {
+    "war": "Драккар",
+    "trade": "Кнорр"
+  },
+  "modifiers": {
+    "melee": 15,
+    "ranged": -15,
+    "fortification_defense": 0,
+    "siege": 10,
+    "cavalry": -10,
+    "mining": 15,
+    "crafts": 0,
+    "agriculture": -5,
+    "army_affordability": 0,
+    "city_affordability": -10
+  },
+  "names": {
+    "male": [
+      "Бйорн",
+      "Ейрік",
+      "Лейв",
+      "Гаральд",
+      "Гакон",
+      "Івар",
+      "Рагнар",
+      "Сіґурд",
+      "Торстейн",
+      "Ульв",
+      "Фроді",
+      "Ерлінґ",
+      "Свейн",
+      "Кнут"
+    ],
+    "female": [
+      "Астрід",
+      "Ґудрун",
+      "Інґрід",
+      "Сіґрід",
+      "Гельґа",
+      "Фрейдіс",
+      "Рагнгільд",
+      "Тора",
+      "Гільда",
+      "Ауд",
+      "Ґунгільд",
+      "Ірса",
+      "Рунгільд",
+      "Ейдіс"
+    ]
+  },
+  "forbidden": {
+    "ids": [
+      "horned_helm",
+      "crossbow",
+      "katana",
+      "scutum"
+    ],
+    "reason": "Рогатих шоломів у добу вікінгів не носили."
+  }
+}

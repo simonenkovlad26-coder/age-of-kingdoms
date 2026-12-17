@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "age_of_kingdoms:block/settlement_table_top",
+  "bottom": "age_of_kingdoms:block/settlement_table_side",
+  "side": "age_of_kingdoms:block/settlement_table_side"
+ }
+}

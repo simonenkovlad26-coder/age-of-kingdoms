@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "#p#",
+  "ppp",
+  "#p#"
+ ],
+ "key": {
+  "#": "minecraft:stick",
+  "p": "minecraft:paper"
+ },
+ "result": {
+  "id": "age_of_kingdoms:shoji",
+  "count": 4
+ }
+}

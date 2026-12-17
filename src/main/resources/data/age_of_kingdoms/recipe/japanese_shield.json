@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "pwp",
+  "ppp",
+  " p "
+ ],
+ "key": {
+  "p": "minecraft:oak_planks",
+  "w": "minecraft:white_wool"
+ },
+ "result": {
+  "id": "age_of_kingdoms:japanese_shield",
+  "count": 1
+ }
+}

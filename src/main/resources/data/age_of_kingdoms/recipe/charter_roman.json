@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:paper",
+  "#minecraft:coals",
+  "minecraft:stone_bricks",
+  "minecraft:bread"
+ ],
+ "result": {
+  "id": "age_of_kingdoms:charter_roman",
+  "count": 1
+ }
+}

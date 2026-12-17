@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " # ",
+  "#p#",
+  " # "
+ ],
+ "key": {
+  "#": "minecraft:stick",
+  "p": "age_of_kingdoms:plaster"
+ },
+ "result": {
+  "id": "age_of_kingdoms:timber_frame",
+  "count": 1
+ }
+}
