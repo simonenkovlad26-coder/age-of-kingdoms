@@ -145,5 +145,6 @@
  "msg.age_of_kingdoms.renamed": "Новое название: %1$s",
  "tooltip.age_of_kingdoms.charter": "Нажми на землю, чтобы основать поселение",
  "tooltip.age_of_kingdoms.blueprint": "Нажми на землю возле ратуши, потом ещё раз для подтверждения",
- "msg.age_of_kingdoms.water": "Здесь слишком много воды"
+ "msg.age_of_kingdoms.water": "Здесь слишком много воды",
+ "msg.age_of_kingdoms.welcome": "Age of Kingdoms: создай Грамоту основателя (бумага, уголь, хлеб и материал культуры: еловое или дубовое бревно, каменный кирпич либо бамбук) и нажми ею на ровную землю. Меню: стол старосты в ратуше или /aok menu"
 }

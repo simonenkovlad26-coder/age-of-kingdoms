@@ -145,5 +145,6 @@
  "msg.age_of_kingdoms.renamed": "Нова назва: %1$s",
  "tooltip.age_of_kingdoms.charter": "Клацни по землі, щоб заснувати поселення",
  "tooltip.age_of_kingdoms.blueprint": "Клацни по землі біля ратуші, потім ще раз для підтвердження",
- "msg.age_of_kingdoms.water": "Тут забагато води"
+ "msg.age_of_kingdoms.water": "Тут забагато води",
+ "msg.age_of_kingdoms.welcome": "Age of Kingdoms: створи Грамоту засновника (папір, вугілля, хліб і матеріал культури: ялинова або дубова колода, кам'яна цегла чи бамбук) і клацни нею по рівній землі. Меню: стіл старости в ратуші або /aok menu"
 }

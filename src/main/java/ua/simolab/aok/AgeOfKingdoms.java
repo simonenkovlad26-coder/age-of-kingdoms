@@ -1,11 +1,13 @@
 package ua.simolab.aok;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -38,6 +40,9 @@ public final class AgeOfKingdoms {
         TickEvent.ServerTickEvent.Post.BUS.addListener(e -> {
             WorldState.get(e.server()).tick(e.server());
             SelfTest.serverTick(e.server());
+        });
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(e -> {
+            if (e.getEntity().addTag("aok_welcome")) e.getEntity().displayClientMessage(Component.translatable("msg." + ID + ".welcome"), false);
         });
         ServerStoppedEvent.BUS.addListener(e -> CitizenEntity.clearLive());
         if (FMLEnvironment.dist == Dist.CLIENT) ClientSetup.init(bus);

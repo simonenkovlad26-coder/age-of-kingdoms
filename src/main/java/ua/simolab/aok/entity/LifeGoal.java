@@ -127,12 +127,18 @@ final class LifeGoal extends Goal {
         if (go(bed, 1.8, 0.95) && s.getBlock() instanceof BedBlock) c.startSleeping(bed);
     }
 
+    /** Точка біля входу, але не на даху сусідньої будівлі. */
+    private BlockPos near(BlockPos entrance, int dx, int dz) {
+        BlockPos p = Settlement.surface(level(), entrance.offset(dx, 0, dz));
+        return Math.abs(p.getY() - entrance.getY()) <= 2 && !inside(p) ? p : entrance;
+    }
+
     private void leisure() {
         if (idleAt == null || --cooldown <= 0) {
             List<Building> spots = new ArrayList<>();
             for (Building b : c.settlement.buildings) if (b.done() && (b.type == BuildingType.TOWN_HALL || b.type == BuildingType.MARKET)) spots.add(b);
             BlockPos e = spots.isEmpty() ? c.settlement.center : spots.get(c.getRandom().nextInt(spots.size())).entrance();
-            idleAt = Settlement.surface(level(), e.offset(c.getRandom().nextInt(9) - 4, 0, -c.getRandom().nextInt(3)));
+            idleAt = near(e, c.getRandom().nextInt(9) - 4, c.getRandom().nextInt(5) - 2);
             cooldown = 200 + c.getRandom().nextInt(300);
         }
         if (go(idleAt, 2, 0.75) && c.getRandom().nextInt(60) == 0) {
@@ -153,7 +159,7 @@ final class LifeGoal extends Goal {
         if (idleAt == null || go(idleAt, 3, 0.8) && --cooldown <= 0) {
             List<Building> all = c.settlement.buildings;
             Building b = all.get(c.getRandom().nextInt(all.size()));
-            idleAt = Settlement.surface(level(), b.entrance().offset(c.getRandom().nextInt(7) - 3, 0, c.getRandom().nextInt(7) - 3));
+            idleAt = near(b.entrance(), c.getRandom().nextInt(7) - 3, c.getRandom().nextInt(7) - 3);
             cooldown = 60 + c.getRandom().nextInt(100);
         }
     }
@@ -297,14 +303,14 @@ final class LifeGoal extends Goal {
             default -> Blocks.OAK_SAPLING;
         };
         int have = 0;
-        for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6;
-            BlockPos p = Settlement.surface(level(), o.offset((int) Math.round(Math.cos(a) * 14), 0, (int) Math.round(Math.sin(a) * 14)));
+        for (int i = 0; i < 36; i++) {
+            double a = i * Math.PI / 6 + i / 12 * 0.26, r = 12 + i / 12 * 7;
+            BlockPos p = Settlement.surface(level(), o.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
             BlockState s = level().getBlockState(p);
             if (s.getBlock() instanceof SaplingBlock sapling) {
                 have++;
-                if (c.getRandom().nextInt(3) == 0) sapling.advanceTree(level(), p, s, c.getRandom());
-            } else if (have < 8 && s.canBeReplaced() && s.getFluidState().isEmpty() && level().getBlockState(p.below()).is(BlockTags.DIRT) && !inside(p)) {
+                if (c.getRandom().nextInt(2) == 0) sapling.advanceTree(level(), p, s, c.getRandom());
+            } else if (have < 12 && s.canBeReplaced() && s.getFluidState().isEmpty() && level().getBlockState(p.below()).is(BlockTags.DIRT) && !inside(p)) {
                 level().setBlock(p, kind.defaultBlockState(), Block.UPDATE_ALL);
                 have++;
             }

@@ -226,8 +226,8 @@ public final class Blueprint {
             }
         }
         for (int sx = -1; sx <= 1; sx += 2) {
-            put(sx * x0, y + 1, a0, slab(s.roof().slab().get(), false));
-            put(sx * x0, y + 1, a1, slab(s.roof().slab().get(), false));
+            put(sx * x0, y, a0, s.roof().full().get());
+            put(sx * x0, y, a1, s.roof().full().get());
         }
     }
 
@@ -356,7 +356,7 @@ public final class Blueprint {
         basicHouse(3, 7, 3);
         put(-2, 0, 5, Blocks.SMOKER); put(0, 0, 5, Blocks.FURNACE); put(2, 0, 5, Blocks.SMOKER);
         put(-2, 0, 2, Blocks.HAY_BLOCK); barrel(2, 0, 2);
-        work(0, 4);
+        work(0, 4); work(-1, 4);
         shield(2, 1, -1);
     }
 

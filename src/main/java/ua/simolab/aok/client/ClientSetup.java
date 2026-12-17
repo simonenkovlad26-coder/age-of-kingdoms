@@ -8,11 +8,11 @@ import ua.simolab.aok.test.ClientSelfTest;
 
 public final class ClientSetup {
     public static void init(BusGroup bus) {
-        EntityRenderersEvent.RegisterRenderers.BUS.addListener(e -> {
+        EntityRenderersEvent.RegisterRenderers.getBus(bus).addListener(e -> {
             e.registerEntityRenderer(ModContent.CITIZEN.get(), CitizenRenderer::new);
             e.registerEntityRenderer(ModContent.BANDIT.get(), BanditRenderer::new);
         });
-        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(e -> {
+        EntityRenderersEvent.RegisterLayerDefinitions.getBus(bus).addListener(e -> {
             for (GearModels.Gear g : GearModels.Gear.values()) e.registerLayerDefinition(g.layer, g::bake);
         });
         if (ClientSelfTest.ON) TickEvent.ClientTickEvent.Post.BUS.addListener(e -> ClientSelfTest.tick());

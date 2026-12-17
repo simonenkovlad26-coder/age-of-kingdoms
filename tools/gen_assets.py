@@ -102,7 +102,8 @@ cube('nord_shingles','axe',('Нордський гонт','Нордский го
 for n,tool,a,b,c in(('nord_shingles','axe','нордського гонту','нордского гонта','Norse Shingle'),('clay_tiles','pickaxe','англійської черепиці','английской черепицы','English Tile'),('roman_tiles','pickaxe','римської черепиці','римской черепицы','Roman Tile'),('kawara_tiles','pickaxe','черепиці кавара','черепицы кавара','Kawara'),('marble','pickaxe','мармуру','мрамора','Marble')):
     stairs_slab(n,tool,(f'Сходи з {a}',f'Ступени из {b}',f'{c} Stairs'),(f'Плита з {a}',f'Плита из {b}',f'{c} Slab'))
 pillar('carved_timber','axe',('Різьблений брус','Резной брус','Carved Timber')); pillar('marble_pillar','pickaxe',('Мармурова колона','Мраморная колонна','Marble Column'))
-cube('plaster','pickaxe',('Білий тиньк','Белая штукатурка','White Plaster')); cube('timber_frame','axe',('Фахверк','Фахверк','Timber Frame')); for q in('left','right'): js(A/f'models/block/timber_frame_{q}.json',{'parent':'minecraft:block/cube_all','textures':{'all':M('timber_frame_'+q)}})
+cube('plaster','pickaxe',('Білий тиньк','Белая штукатурка','White Plaster')); cube('timber_frame','axe',('Фахверк','Фахверк','Timber Frame'))
+for q in('left','right'): js(A/f'models/block/timber_frame_{q}.json',{'parent':'minecraft:block/cube_all','textures':{'all':M('timber_frame_'+q)}})
 js(A/'blockstates/timber_frame.json',{'variants':{'':[{'model':M('timber_frame'),'weight':6},{'model':M('timber_frame_left')},{'model':M('timber_frame_right')}]}})
 cube('shoji','axe',('Сьодзі','Сёдзи','Shoji Panel'))
 shaped('nord_shingles',['##','##'],{'#':'minecraft:spruce_slab'},4); shaped('clay_tiles',['##','##'],{'#':'minecraft:brick'},4); shaped('roman_tiles',['#s','s#'],{'#':'minecraft:terracotta','s':'minecraft:brick'},4); shaped('kawara_tiles',['##','##'],{'#':'minecraft:deepslate_tile_slab'},4)

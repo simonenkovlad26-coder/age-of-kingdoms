@@ -1,7 +1,16 @@
 {
  "variants": {
-  "": {
-   "model": "age_of_kingdoms:block/timber_frame"
-  }
+  "": [
+   {
+    "model": "age_of_kingdoms:block/timber_frame",
+    "weight": 6
+   },
+   {
+    "model": "age_of_kingdoms:block/timber_frame_left"
+   },
+   {
+    "model": "age_of_kingdoms:block/timber_frame_right"
+   }
+  ]
  }
 }
