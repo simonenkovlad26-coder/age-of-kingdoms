@@ -289,7 +289,7 @@ final class LifeGoal extends Goal {
         Building b = c.settlement.building(c.data.job);
         if (b == null) {
             // Безробітних немає: вільний житель стає підсобником на будові або носієм між ринком і майстернями.
-            if (c.child()) wander(c.settlement.buildings.getFirst().entrance());
+            if (c.data.child()) wander(c.settlement.buildings.getFirst().entrance());
             else build(true);
             return;
         }
