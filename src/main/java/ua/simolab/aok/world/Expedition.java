@@ -68,7 +68,7 @@ public final class Expedition {
 
     private record Yield(Map<String, Double> perHead, double risk, double treasure, String land) {}
 
-    private static Yield yield(Holder<Biome> b) {
+    private static Yield yieldOf(Holder<Biome> b) {
         if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_BEACH) || b.is(BiomeTags.IS_RIVER)) return new Yield(Map.of("fish", 3.0), 0.01, 0.01, "coast");
         if (b.is(BiomeTags.IS_JUNGLE)) return new Yield(Map.of("meat", 1.0, "fish", 0.5, "log", 4.0), 0.06, 0.06, "jungle");
         if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL)) return new Yield(Map.of("cobblestone", 8.0, "raw_iron", 1.2, "coal", 1.0), 0.05, 0.03, "mountains");
@@ -88,7 +88,7 @@ public final class Expedition {
         // Біом з генератора: без завантаження далеких чанків.
         var gen = level.getChunkSource().getGenerator();
         Holder<Biome> biome = gen.getBiomeSource().getNoiseBiome(at.getX() >> 2, 16, at.getZ() >> 2, level.getChunkSource().randomState().sampler());
-        Yield y = yield(biome);
+        Yield y = yieldOf(biome);
         List<CitizenData> back = new ArrayList<>();
         for (UUID id : away) {
             CitizenData c = s.citizen(id);
