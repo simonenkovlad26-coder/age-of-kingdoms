@@ -24,7 +24,7 @@ jobs:
         timeout-minutes: 25
         run: |
           mkdir -p run && echo eula=true > run/eula.txt
-          printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\nview-distance=8\nspawn-protection=0\n' > run/server.properties
+          printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\npause-when-empty-seconds=-1\nview-distance=8\nspawn-protection=0\n' > run/server.properties
           gradle runServer -Pselftest --no-configuration-cache > server.log 2>&1 || true
           grep -E "selftest|Exception|ERROR|Caused|\tat ua\." server.log | cut -c1-600 | head -220
           grep -q "RESULT 0 failed" server.log || echo "::error::server selftest failed"
@@ -62,7 +62,7 @@ jobs:
         run: |
           curl -sSfo i.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.10-${{ matrix.forge }}/forge-1.21.10-${{ matrix.forge }}-installer.jar
           java -jar i.jar --installServer > install.log 2>&1 || tail -20 install.log
-          echo eula=true > eula.txt; printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\n' > server.properties
+          echo eula=true > eula.txt; printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\npause-when-empty-seconds=-1\nspawn-protection=0\n' > server.properties
           echo "-Xmx4G -Daok.selftest=server" > user_jvm_args.txt; ls; ls mods
           if [ -f run.sh ]; then timeout 1500 sh run.sh --nogui > s.log 2>&1 || true; else timeout 1500 java -Xmx4G -Daok.selftest=server -jar forge-*-shim.jar --nogui > s.log 2>&1 || true; fi
           grep -E "chopped|FAIL|RESULT|Exception|Caused|Error|\tat ua" s.log | cut -c1-300 | head -40
