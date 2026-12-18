@@ -254,9 +254,20 @@ final class LifeGoal extends Goal {
             wander(c.settlement.buildings.getFirst().entrance());
             return;
         }
-        // Мур довгий: будівельник іде вздовж нього до наступного блока.
-        BlockPos e = b.type == BuildingType.WALL ? Settlement.surface(level(), b.nextPos()) : Settlement.surface(level(), b.entrance());
-        if (!go(e, b.type == BuildingType.WALL ? 6 : 5, 1.0)) return;
+        // Мур довгий: будівельник іде вздовж нього до наступного блока, а куди не пройти (вода, урвище), туди перебирається.
+        if (b.type == BuildingType.WALL) {
+            BlockPos np = b.nextPos();
+            if (c.blockPosition().distSqr(np) > 100) {
+                BlockPos e = Settlement.surface(level(), np);
+                if (!go(e, 6, 1.0)) {
+                    if (stuck > 160) {
+                        c.teleportTo(e.getX() + 0.5, e.getY(), e.getZ() + 0.5);
+                        stuck = 0;
+                    }
+                    return;
+                }
+            }
+        } else if (!go(Settlement.surface(level(), b.entrance()), 5, 1.0)) return;
         if (--cooldown > 0) return;
         cooldown = 5;
         if (!b.pay(c.settlement.economy.market)) {
@@ -266,7 +277,7 @@ final class LifeGoal extends Goal {
         }
         BlockPos placed = b.buildNext(level());
         // На мурі кладе по кілька блоків за раз, інакше кільце будувалося б тижнями.
-        if (b.type == BuildingType.WALL) for (int k = 0; k < 7 && placed != null && !b.done() && b.nextPos().closerThan(c.blockPosition(), 7); k++) {
+        if (b.type == BuildingType.WALL) for (int k = 0; k < 7 && placed != null && !b.done() && b.nextPos().closerThan(c.blockPosition(), 10); k++) {
             if (!b.pay(c.settlement.economy.market)) break;
             b.buildNext(level());
         }
@@ -477,7 +488,14 @@ final class LifeGoal extends Goal {
             BlockPos p = b.toWorld(new BlockPos(x, y, z));
             BlockState s = level().getBlockState(p);
             if (!s.getFluidState().isEmpty()) {
-                // Воду, що натекла в кар'єр, вичерпують.
+                // Воду, що натекла в кар'єр, вичерпують, а щілину в стінці закладають кругляком.
+                int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] d : side) {
+                    int nx = x + d[0], nz = z + d[1];
+                    if (Math.abs(nx) <= 2 && nz >= z0 && nz <= z0 + 4) continue;
+                    BlockPos q = b.toWorld(new BlockPos(nx, y, nz));
+                    if (!level().getFluidState(q).isEmpty()) level().setBlock(q, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+                }
                 level().setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 continue;
             }
