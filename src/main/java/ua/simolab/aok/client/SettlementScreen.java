@@ -421,7 +421,7 @@ public final class SettlementScreen extends Screen {
                 boolean ok = logs >= c[0] && cobble >= c[1];
                 int nx = c[0] > 0 ? price(g, 192, y, "log", c[0], ok ? DIM : RED) + 3 : 192;
                 if (c[1] > 0) nx = price(g, nx, y, "cobblestone", c[1], ok ? DIM : RED) + 3;
-                money(g, c.length > 2 ? c[2] : 0, Math.max(nx + 22, 272), y + 1, DIM);
+                money(g, c.length > 2 ? c[2] : 0, Math.max(nx + 28, 284), y + 1, DIM);
             }
             String tag = t == BuildingType.WALL ? (data.getIntOr("wall_r", 0) > 0 ? "⌂" + data.getIntOr("wall_r", 0) * 2 : "")
                     : t == BuildingType.TOWN_HALL ? "★" + lv : have > 0 ? "×" + have + (lv > 1 ? " ★" + lv : "") : "";

@@ -136,7 +136,7 @@
  "gui.age_of_kingdoms.take_tip": "Взяти 16 (Shift: 64)",
  "gui.age_of_kingdoms.stage_next": "Для села: 10 жителів, пекарня, кузня, ринок, щастя 55",
  "gui.age_of_kingdoms.stage_next3": "Для міста: 24 жителі, 2 казарми, щастя 60",
- "gui.age_of_kingdoms.stage_max": "Далі: столиця та королівство. Це наступні версії.",
+ "gui.age_of_kingdoms.stage_max": "Найвищий ступінь. Далі — підкорюй держави: /aok states",
  "note.age_of_kingdoms.ok": "Усе спокійно",
  "note.age_of_kingdoms.hungry": "Голодних жителів: %1$s",
  "note.age_of_kingdoms.food": "Хліба менше ніж на 3 дні",

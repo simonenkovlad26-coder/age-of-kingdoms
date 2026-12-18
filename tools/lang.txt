@@ -51,7 +51,7 @@ gui.~.put_tip|Покласти 16 (Shift: усе)|Положить 16 (Shift: в
 gui.~.take_tip|Взяти 16 (Shift: 64)|Взять 16 (Shift: 64)|Withdraw 16 (Shift: 64)
 gui.~.stage_next|Для села: 10 жителів, пекарня, кузня, ринок, щастя 55|Для деревни: 10 жителей, пекарня, кузница, рынок, счастье 55|Village needs: 10 residents, bakery, smithy, market, happiness 55
 gui.~.stage_next3|Для міста: 24 жителі, 2 казарми, щастя 60|Для города: 24 жителя, 2 казармы, счастье 60|Town needs: 24 residents, 2 barracks, happiness 60
-gui.~.stage_max|Далі: столиця та королівство. Це наступні версії.|Дальше: столица и королевство. Это следующие версии.|Next: capital and kingdom, in later versions.
+gui.~.stage_max|Найвищий ступінь. Далі — підкорюй держави: /aok states|Высшая ступень. Дальше — покоряй государства: /aok states|Highest stage. Next: conquer the states, see /aok states
 note.~.ok|Усе спокійно|Всё спокойно|All is calm
 note.~.hungry|Голодних жителів: %1$s|Голодных жителей: %1$s|Hungry residents: %1$s
 note.~.food|Хліба менше ніж на 3 дні|Хлеба меньше чем на 3 дня|Less than 3 days of bread

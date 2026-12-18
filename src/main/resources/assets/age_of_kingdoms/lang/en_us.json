@@ -136,7 +136,7 @@
  "gui.age_of_kingdoms.take_tip": "Withdraw 16 (Shift: 64)",
  "gui.age_of_kingdoms.stage_next": "Village needs: 10 residents, bakery, smithy, market, happiness 55",
  "gui.age_of_kingdoms.stage_next3": "Town needs: 24 residents, 2 barracks, happiness 60",
- "gui.age_of_kingdoms.stage_max": "Next: capital and kingdom, in later versions.",
+ "gui.age_of_kingdoms.stage_max": "Highest stage. Next: conquer the states, see /aok states",
  "note.age_of_kingdoms.ok": "All is calm",
  "note.age_of_kingdoms.hungry": "Hungry residents: %1$s",
  "note.age_of_kingdoms.food": "Less than 3 days of bread",

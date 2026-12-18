@@ -136,7 +136,7 @@
  "gui.age_of_kingdoms.take_tip": "Взять 16 (Shift: 64)",
  "gui.age_of_kingdoms.stage_next": "Для деревни: 10 жителей, пекарня, кузница, рынок, счастье 55",
  "gui.age_of_kingdoms.stage_next3": "Для города: 24 жителя, 2 казармы, счастье 60",
- "gui.age_of_kingdoms.stage_max": "Дальше: столица и королевство. Это следующие версии.",
+ "gui.age_of_kingdoms.stage_max": "Высшая ступень. Дальше — покоряй государства: /aok states",
  "note.age_of_kingdoms.ok": "Всё спокойно",
  "note.age_of_kingdoms.hungry": "Голодных жителей: %1$s",
  "note.age_of_kingdoms.food": "Хлеба меньше чем на 3 дня",
