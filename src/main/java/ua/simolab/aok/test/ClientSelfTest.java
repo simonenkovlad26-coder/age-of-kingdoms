@@ -141,6 +141,20 @@ public final class ClientSelfTest {
             AgeOfKingdoms.LOG.info("[selftest] client army: live {} fps {} server mspt {}", live, mc.getFps(), server.getAverageTickTimeNanos() / 1e6);
         });
         shot(mc, "army_200");
+        // Чотири кораблі культур поруч.
+        later(10, () -> server.execute(() -> {
+            BlockPos base = c.relative(first.buildings.getFirst().front, 30);
+            for (ua.simolab.aok.culture.Culture cu : ua.simolab.aok.culture.Culture.values()) {
+                ua.simolab.aok.entity.ShipEntity sh = ua.simolab.aok.registry.ModContent.SHIP.get().create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                sh.setup(cu, null);
+                BlockPos at = ua.simolab.aok.world.Settlement.surface(server.overworld(), base.offset(cu.ordinal() * 7 - 10, 0, 0));
+                sh.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90, 0);
+                server.overworld().addFreshEntity(sh);
+            }
+            look(p, base.getX() + 4, base.getY() + 9, base.getZ() + 16, base.getX() - 1, base.getY() + 1, base.getZ());
+        }));
+        later(60, () -> {});
+        shot(mc, "ships");
     }
 
     private static void view(MinecraftServer server, ServerPlayer p, double x, double y, double z, double tx, double ty, double tz, int wait) {

@@ -186,7 +186,8 @@ public final class SettlementScreen extends Screen {
                 board(288, 105, 88, 13, gui("dismiss"), false, () -> ask("dismiss", "", 1));
                 board(288, 124, 88, 13, gui("army.follow"), false, () -> ask("army", "follow", 1));
                 board(288, 139, 88, 13, gui("army.home"), false, () -> ask("army", "home", 1));
-                board(288, 158, 88, 13, gui("horn"), false, () -> ask("horn", "", 1));
+                board(288, 158, 43, 13, gui("horn"), false, () -> ask("horn", "", 1));
+                board(333, 158, 43, 13, gui("ship"), false, () -> ask("ship", "", 1));
                 if (data.getIntOr("exp_left", -1) < 0) {
                     String[] dirs = {"n", "e", "s", "w"};
                     board(288, 188, 28, 13, gui("dir_short." + dirs[Math.floorMod(data.getIntOr("exp_dir", 0), 4)]), false, () -> ask("exp_dir", "", 1));

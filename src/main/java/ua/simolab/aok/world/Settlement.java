@@ -322,7 +322,7 @@ public final class Settlement {
         }
         BuildingType[] order = {BuildingType.TOWN_HALL, BuildingType.FARM, BuildingType.BAKERY, BuildingType.LUMBER_CAMP, BuildingType.MARKET,
                 BuildingType.MINE, BuildingType.SMITHY, BuildingType.HUNTER_LODGE, BuildingType.FISHERY, BuildingType.BARRACKS, BuildingType.WATCHTOWER,
-                BuildingType.TAVERN, BuildingType.TEMPLE};
+                BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.SHIPYARD};
         for (int round = 0; round < 5; round++) for (BuildingType t : order) for (Building b : buildings) {
             if (b.type != t || !(b.done() || t == BuildingType.TOWN_HALL) || workers(b) >= Math.min(jobs(b), round + 1)) continue;
             for (CitizenData c : citizens) if (c.job == null && !c.warrior() && !c.child() && !c.away) {

@@ -180,7 +180,7 @@ public final class WorldState extends SavedData {
             hi = Math.max(hi, y);
         }
         // Рибальській хатині вода поруч якраз потрібна.
-        if (b.type == BuildingType.FISHERY ? wet * 2 > all : wet * 6 > all) return Settlement.msg("water");
+        if (b.type == BuildingType.FISHERY || b.type == BuildingType.SHIPYARD ? wet * 2 > all : wet * 6 > all) return Settlement.msg("water");
         if (hi - b.origin.getY() > 5 || b.origin.getY() - lo > 5) return Settlement.msg("steep");
         if (s != null && Walls.crosses(s, box)) return Settlement.msg("on_wall");
         return null;

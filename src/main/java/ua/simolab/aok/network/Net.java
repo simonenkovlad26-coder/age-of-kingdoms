@@ -121,6 +121,18 @@ public final class Net {
             }
             case "recruit" -> error = manage ? s.recruit() : msg("no_rights");
             case "dismiss" -> error = manage ? s.dismiss() : msg("no_rights");
+            case "ship" -> {
+                if (!manage) error = msg("no_rights");
+                else if (s.count(BuildingType.SHIPYARD) == 0) error = msg("need_shipyard");
+                else if (s.economy.market.stock("log") < 48 || s.economy.market.stock("leather") < 6 || s.economy.treasury < 120) error = msg("ship_cost", 48, 6, 120);
+                else {
+                    s.economy.market.take("log", 48);
+                    s.economy.market.take("leather", 6);
+                    s.economy.spend("build", 120);
+                    Goods.give(p, ModContent.SHIPS.get(s.culture).get(), 1);
+                    error = msg("ship_ready");
+                }
+            }
             case "horn" -> {
                 if (manage) Goods.give(p, ModContent.WAR_HORN.get(), 1);
             }

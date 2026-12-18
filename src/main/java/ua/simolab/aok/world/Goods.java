@@ -47,6 +47,7 @@ public final class Goods {
         job("fisher", Map.of(), Map.of(), 0);
         job("innkeeper", Map.of(), Map.of(), 0);
         job("priest", Map.of(), Map.of(), 0);
+        job("shipwright", Map.of(), Map.of(), 0);
         job("guard", Map.of(), Map.of(), 0);
         job(NONE, Map.of(), Map.of(), 0);
     }

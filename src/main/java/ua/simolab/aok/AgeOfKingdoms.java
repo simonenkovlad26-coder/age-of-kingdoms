@@ -35,6 +35,7 @@ public final class AgeOfKingdoms {
         EntityAttributeCreationEvent.getBus(bus).addListener(e -> {
             e.put(ModContent.CITIZEN.get(), CitizenEntity.createAttributes().build());
             e.put(ModContent.BANDIT.get(), BanditEntity.createAttributes().build());
+            e.put(ModContent.SHIP.get(), ua.simolab.aok.entity.ShipEntity.createAttributes().build());
         });
         RegisterCommandsEvent.BUS.addListener(e -> AokCommand.register(e.getDispatcher()));
         TickEvent.ServerTickEvent.Post.BUS.addListener(e -> {

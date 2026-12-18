@@ -109,6 +109,14 @@ public final class ModContent {
     public static final RegistryObject<EntityType<CitizenEntity>> CITIZEN = ENTITIES.register("citizen", () ->
             EntityType.Builder.<CitizenEntity>of(CitizenEntity::new, MobCategory.MISC).sized(0.6f, 1.9f).eyeHeight(1.65f)
                     .clientTrackingRange(8).noSave().noSummon().noLootTable().build(ENTITIES.key("citizen")));
+    public static final RegistryObject<EntityType<ua.simolab.aok.entity.ShipEntity>> SHIP = ENTITIES.register("ship", () ->
+            EntityType.Builder.<ua.simolab.aok.entity.ShipEntity>of(ua.simolab.aok.entity.ShipEntity::new, MobCategory.MISC).sized(3.5f, 1.2f).eyeHeight(1f)
+                    .clientTrackingRange(10).noLootTable().build(ENTITIES.key("ship")));
+    /** Кораблі культур: довгий корабель, ког, галера, атакебуне. */
+    public static final Map<Culture, RegistryObject<Item>> SHIPS = new EnumMap<>(Culture.class);
+    static {
+        for (Culture c : Culture.values()) SHIPS.put(c, item(c.id + "_ship", p -> new ShipItem(c, p.stacksTo(1))));
+    }
     public static final RegistryObject<EntityType<BanditEntity>> BANDIT = ENTITIES.register("bandit", () ->
             EntityType.Builder.<BanditEntity>of(BanditEntity::new, MobCategory.MONSTER).sized(0.6f, 1.9f).eyeHeight(1.65f)
                     .clientTrackingRange(8).noLootTable().build(ENTITIES.key("bandit")));

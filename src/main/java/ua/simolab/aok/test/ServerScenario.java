@@ -18,6 +18,7 @@ import ua.simolab.aok.world.Building;
 import ua.simolab.aok.world.BuildingType;
 import ua.simolab.aok.world.CitizenData;
 import ua.simolab.aok.world.Goods;
+import ua.simolab.aok.registry.ModContent;
 import ua.simolab.aok.world.Settlement;
 import ua.simolab.aok.world.States;
 import ua.simolab.aok.world.Walls;
@@ -286,13 +287,45 @@ final class ServerScenario {
             e.expedition.dayPassed(level, e);
             int after = e.economy.market.stockCopy().values().stream().mapToInt(Integer::intValue).sum();
             check(!e.expedition.active() && e.citizens.stream().noneMatch(c -> c.away) && after > before, "expedition came back with loot " + (after - before));
+            // 0.8: корабель на найближчій воді біля котрогось поселення.
+            for (Settlement x : w.settlements) {
+                if (SHIP != null) break;
+                for (BlockPos q : BlockPos.betweenClosed(x.center.offset(-70, -12, -70), x.center.offset(70, 8, 70))) {
+                    if (!level.getFluidState(q).is(net.minecraft.tags.FluidTags.WATER) || !level.getBlockState(q.above()).isAir() || !level.getFluidState(q.below()).is(net.minecraft.tags.FluidTags.WATER)) continue;
+                    ua.simolab.aok.entity.ShipEntity sh = ModContent.SHIP.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    sh.setup(x.culture, x.owner);
+                    sh.snapTo(q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 0, 0);
+                    if (!level.noCollision(sh, sh.getBoundingBox())) continue;
+                    level.addFreshEntity(sh);
+                    SHIP = sh;
+                    SHIP_Y = q.getY();
+                    for (CitizenData c : x.citizens) {
+                        CitizenEntity ce = CitizenEntity.live(c.id);
+                        if (ce != null && SHIP.getPassengers().size() < 3) {
+                            ce.teleportTo(sh.getX(), sh.getY() + 1, sh.getZ());
+                            ce.startRiding(sh);
+                        }
+                    }
+                    break;
+                }
+            }
+            log("ship launched: {}", SHIP == null ? "no water found" : SHIP.culture().id + " at " + SHIP.blockPosition());
+            next(14, 200);
+        } else if (phase == 14 && ticks > until) {
+            if (SHIP != null) {
+                log("ship after 200 ticks: alive {} in water {} y {} (water {}) passengers {}", SHIP.isAlive(), SHIP.isInWater(), SHIP.getY(), SHIP_Y, SHIP.getPassengers().size());
+                check(SHIP.isAlive() && Math.abs(SHIP.getY() - SHIP_Y) < 1.5, "ship floats");
+                check(SHIP.getPassengers().size() >= 1, "ship carries passengers");
+            }
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
-            phase = 13;
+            phase = 15;
             server.halt(false);
         }
     }
 
     private static Settlement CAPITAL;
+    private static ua.simolab.aok.entity.ShipEntity SHIP;
+    private static int SHIP_Y;
 
     private static void next(int p, int wait) {
         phase = p;

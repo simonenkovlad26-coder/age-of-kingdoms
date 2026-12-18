@@ -186,7 +186,8 @@ B={'house':(('..##..','.####.','######','.#..#.','.#..#.','.####.'),('Дім','�
 'granary':(('..##..','.####.','######','yyyyyy','yyyyyy','######'),('Комора','Амбар','Granary')),'hunter_lodge':(('#....#','.#..#.','..##..','.####.','.#..#.','......'),('Мисливська хижа','Охотничий домик','Hunter Lodge')),
 'fishery':(('...#..','...##.','...#.#','...#..','bbbbbb','.bbbb.'),('Рибальська хижа','Рыбацкая хижина','Fishery')),'watchtower':(('#.##.#','######','.#..#.','.#..#.','.#..#.','.####.'),('Сторожова вежа','Сторожевая башня','Watchtower')),
 'tavern':(('..##..','.####.','######','.#yy#.','.#yy#.','.####.'),('Таверна','Таверна','Tavern')),'temple':(('..yy..','..yy..','.####.','######','#.##.#','######'),('Храм','Храм','Temple')),
-'bathhouse':(('..##..','.####.','######','#bbbb#','#bbbb#','######'),('Лазня','Баня','Bathhouse')),'wall':(('#.#.#.','######','######','######','######','######'),('Мур','Стена','Wall'))}
+'bathhouse':(('..##..','.####.','######','#bbbb#','#bbbb#','######'),('Лазня','Баня','Bathhouse')),'wall':(('#.#.#.','######','######','######','######','######'),('Мур','Стена','Wall')),
+'shipyard':(('...#..','...##.','...###','...#..','######','.####.'),('Верф','Верфь','Shipyard'))}
 for n,(mk,nm) in B.items():
     lang(f'building.{NS}.{n}',*nm)
     if n in('town_hall','wall'): continue
@@ -338,6 +339,46 @@ for k,(metal,cloth,trim) in ARM.items():
         js(A/f'models/item/{n}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{n}'}}); item_def(n,f'{NS}:item/{n}')
     shaped(f'{k}_helmet',['ili','i i'],{'i':'minecraft:iron_ingot','l':'minecraft:leather'})
     shaped(f'{k}_armor',['i i','ili','iii'],{'i':'minecraft:iron_ingot','l':'minecraft:leather'})
+
+
+# ---- 0.8: кораблі
+from PIL import Image as _I
+HULL={'nord':((74,52,36),(110,80,52)),'english':((120,86,52),(160,122,80)),'roman':((96,46,30),(150,96,60)),'japanese':((52,40,34),(96,76,58))}
+SAIL={'nord':((40,70,140),(235,230,215)),'english':((236,232,220),(178,34,34)),'roman':((160,30,28),(214,170,60)),'japanese':((238,234,224),(30,30,30))}
+for k in HULL:
+    t=np.zeros((512,512,4)); r=np.random.default_rng(len(k)*7)
+    dark,light=HULL[k]
+    for y in range(512):
+        f=0.82 if y%8==0 else 1.0
+        for x in range(0,512,1):
+            c=dark if (y//8)%2 else light
+            t[y,x]=(*[min(255,ch*f*(0.94+0.08*r.random())) for ch in c],255)
+    # Палуба світліша.
+    for y in range(240,382):
+        for x in range(0,348): t[y,x,:3]=np.minimum(255,t[y,x,:3]*1.12)
+    bg,fg=SAIL[k]
+    def sailrect(u0,v0):
+        for y in range(56):
+            for x in range(64):
+                c=bg
+                if k=='nord' and (x//8)%2==1: c=fg
+                if k=='english' and (abs(x-32)<4 or abs(y-28)<4): c=fg
+                t[v0+y,u0+x]=(*c,255)
+        emb=_I.open(A/f'textures/item/{k}_war_shield.png').convert('RGBA').resize((34,34),_I.NEAREST)
+        e=np.array(emb).astype(float)
+        if k!='english':
+            for y in range(34):
+                for x in range(34):
+                    if e[y,x,3]>128: t[v0+11+y,u0+15+x]=(*e[y,x,:3],255)
+    sailrect(1,385); sailrect(66,385)
+    # Щити вздовж бортів (норди): кольори культури.
+    for y in range(320,340):
+        for x in range(360,382): t[y,x]=(*(fg if (x+y)%6<3 else bg),255)
+    for y in range(260,290):
+        for x in range(360,412): t[y,x]=(150,150,156,255)
+    png(f'entity/ship/{k}',t)
+    icon=px(['................','.......#........','.......#ss......','.......#sss.....','.......#ssss....','.......#sssss...','.......#ssss....','.......#........','..hhhhhhhhhhhh..','.hhhhhhhhhhhhhh.','..hhhhhhhhhhhh..','...hhhhhhhhhh...','..wwwwwwwwwwwww.','.wwwwwwwwwwwwwww','................','................'],{'#':dark,'s':fg if k!='english' else (178,34,34),'h':light,'w':(60,110,190)})
+    png(f'item/{k}_ship',icon); js(A/f'models/item/{k}_ship.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{k}_ship'}}); item_def(f'{k}_ship',f'{NS}:item/{k}_ship')
 
 for l in (R.parents[2]/'tools/lang.txt').read_text('utf8').splitlines():
     if l.strip() and not l.startswith('#'):

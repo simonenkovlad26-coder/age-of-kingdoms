@@ -22,6 +22,7 @@ public enum BuildingType {
     TAVERN("tavern", 36, 24, 2, 2, "innkeeper", 1),
     TEMPLE("temple", 32, 64, 2, 0, "priest", 1),
     BATHHOUSE("bathhouse", 24, 40, 2, 0, "", 0),
+    SHIPYARD("shipyard", 40, 24, 2, 0, "shipwright", 1),
     /** Мур навколо поселення. Вартість рахується від довжини, див. Walls. */
     WALL("wall", 0, 0, 1, 0, "", 0);
 

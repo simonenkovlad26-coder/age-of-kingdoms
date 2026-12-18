@@ -11,9 +11,11 @@ public final class ClientSetup {
         EntityRenderersEvent.RegisterRenderers.getBus(bus).addListener(e -> {
             e.registerEntityRenderer(ModContent.CITIZEN.get(), CitizenRenderer::new);
             e.registerEntityRenderer(ModContent.BANDIT.get(), BanditRenderer::new);
+            e.registerEntityRenderer(ModContent.SHIP.get(), ShipRenderer::new);
         });
         EntityRenderersEvent.RegisterLayerDefinitions.getBus(bus).addListener(e -> {
             for (GearModels.Gear g : GearModels.Gear.values()) e.registerLayerDefinition(g.layer, g::bake);
+            e.registerLayerDefinition(ShipRenderer.LAYER, ShipRenderer.Model::layer);
         });
         if (ClientSelfTest.ON) TickEvent.ClientTickEvent.Post.BUS.addListener(e -> ClientSelfTest.tick());
     }

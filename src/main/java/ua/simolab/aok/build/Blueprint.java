@@ -84,6 +84,7 @@ public final class Blueprint {
             case TAVERN -> b.tavern();
             case TEMPLE -> b.temple();
             case BATHHOUSE -> b.bathhouse();
+            case SHIPYARD -> b.shipyard();
             case WALL -> {}
         }
         if (type != BuildingType.TOWN_HALL && type != BuildingType.WALL) b.improve(type);
@@ -802,6 +803,25 @@ public final class Blueprint {
         }
         work(0, 5);
         crest(0, 3, -1);
+    }
+
+    /** Верф: майстерня, стапель із ребрами недобудованого корпусу та пірс. */
+    private void shipyard() {
+        shed(4, 6, 4);
+        barrel(-3, 0, 2); barrel(-3, 1, 2); put(3, 0, 2, Blocks.CRAFTING_TABLE); put(3, 0, 4, Blocks.LOOM);
+        for (int z = -12; z <= -1; z++) for (int x = -3; x <= 3; x++) {
+            put(x, -1, z, Math.abs(x) == 3 ? s.post() : s.planks());
+            if (Math.abs(x) == 3 && z % 3 == 0) put(x, 0, z, s.fence());
+        }
+        // Ребра корпусу на стапелі.
+        for (int z = -10; z <= -3; z += 2) {
+            put(-2, 0, z, Blocks.STRIPPED_SPRUCE_LOG); put(2, 0, z, Blocks.STRIPPED_SPRUCE_LOG);
+            put(-1, 1, z, Blocks.STRIPPED_SPRUCE_LOG); put(1, 1, z, Blocks.STRIPPED_SPRUCE_LOG);
+        }
+        for (int z = -11; z <= -2; z++) put(0, 0, z, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.Z));
+        lantern(-3, 1, -12, false); lantern(3, 1, -12, false);
+        banner(-5, -2);
+        work(0, 1);
     }
 
     private void bathhouse() {

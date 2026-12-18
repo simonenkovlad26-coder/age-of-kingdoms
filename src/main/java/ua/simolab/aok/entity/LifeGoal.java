@@ -220,7 +220,7 @@ final class LifeGoal extends Goal {
             case MINE -> dig(b);
             case HUNTER_LODGE -> hunt(b);
             case FISHERY -> fish(b);
-            case TAVERN, TEMPLE -> wander(post(b));
+            case TAVERN, TEMPLE, SHIPYARD -> wander(post(b));
             case SMITHY -> station(b, SoundEvents.ANVIL_PLACE, false);
             case BAKERY -> station(b, SoundEvents.FIRE_EXTINGUISH, false);
             default -> station(b, null, false);
@@ -298,6 +298,14 @@ final class LifeGoal extends Goal {
         switch (a.mode) {
             case FOLLOW -> {
                 if (leader == null) { train(day); return; }
+                // Ватажок на кораблі: дружина сідає на вільні місця; зійшов на берег — і вона сходить.
+                if (leader.getVehicle() instanceof ShipEntity ship) {
+                    if (c.getVehicle() != ship && ship.free() && c.distanceToSqr(ship) < 40 * 40) {
+                        if (c.isPassenger()) c.stopRiding();
+                        c.startRiding(ship);
+                    }
+                    if (c.getVehicle() == ship) return;
+                } else if (c.getVehicle() instanceof ShipEntity) c.stopRiding();
                 if (c.getTarget() == null) {
                     // Б'ємо того, хто напав на ватажка або на кого напав він.
                     net.minecraft.world.entity.LivingEntity foe = leader.getLastHurtByMob() != null ? leader.getLastHurtByMob() : leader.getLastHurtMob();
@@ -342,6 +350,7 @@ final class LifeGoal extends Goal {
 
     private void raid(ua.simolab.aok.world.Army a, net.minecraft.server.level.ServerPlayer leader) {
         Settlement enemy = byId(a.target);
+        if (c.getVehicle() instanceof ShipEntity) return;
         if (enemy == null) { a.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null); return; }
         if (c.getTarget() != null) return;
         BlockPos hall = enemy.buildings.getFirst().entrance();
