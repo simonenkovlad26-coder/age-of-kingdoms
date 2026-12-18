@@ -266,7 +266,7 @@ final class LifeGoal extends Goal {
         }
         BlockPos placed = b.buildNext(level());
         // На мурі кладе по кілька блоків за раз, інакше кільце будувалося б тижнями.
-        if (b.type == BuildingType.WALL) for (int k = 0; k < 2 && placed != null && !b.done() && b.nextPos().closerThan(c.blockPosition(), 7); k++) {
+        if (b.type == BuildingType.WALL) for (int k = 0; k < 7 && placed != null && !b.done() && b.nextPos().closerThan(c.blockPosition(), 7); k++) {
             if (!b.pay(c.settlement.economy.market)) break;
             b.buildNext(level());
         }
@@ -473,13 +473,21 @@ final class LifeGoal extends Goal {
     private BlockPos nextInQuarry(Building b) {
         int z0 = ua.simolab.aok.build.Blueprint.QUARRY_Z0;
         int bottom = level().getMinY() + 6;
-        for (int y = -1; b.origin.getY() + y > bottom && y > -48; y--) for (int z = z0; z <= z0 + 4; z++) for (int x = -2; x <= 2; x++) {
+        for (int y = -1; b.origin.getY() + y > bottom && y > -120; y--) for (int z = z0; z <= z0 + 4; z++) for (int x = -2; x <= 2; x++) {
             BlockPos p = b.toWorld(new BlockPos(x, y, z));
             BlockState s = level().getBlockState(p);
-            if (s.isAir() || !s.getFluidState().isEmpty() || s.getDestroySpeed(level(), p) < 0 || s.hasBlockEntity()) continue;
-            boolean wet = false;
-            for (Direction d : Direction.values()) if (!level().getFluidState(p.relative(d)).isEmpty()) wet = true;
-            if (!wet) return p;
+            if (!s.getFluidState().isEmpty()) {
+                // Воду, що натекла в кар'єр, вичерпують.
+                level().setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                continue;
+            }
+            if (s.isAir() || s.getDestroySpeed(level(), p) < 0 || s.hasBlockEntity()) continue;
+            // Вода чи лава поруч: шахтар закладає її кругляком, як справжні гірники, і копає далі.
+            for (Direction d : Direction.values()) {
+                BlockPos q = p.relative(d);
+                if (!level().getFluidState(q).isEmpty() && d != Direction.UP) level().setBlock(q, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            if (level().getFluidState(p.above()).isEmpty()) return p;
         }
         return null;
     }

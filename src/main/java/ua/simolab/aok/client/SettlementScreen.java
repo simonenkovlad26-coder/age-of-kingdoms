@@ -39,7 +39,7 @@ public final class SettlementScreen extends Screen {
     private CompoundTag data;
     private int tab;
     private int page;
-    private static final int GOODS = 7;
+    private static final int GOODS = 7, ROWS = 6;
     private int left;
     private int top;
     private int refresh;
@@ -163,16 +163,16 @@ public final class SettlementScreen extends Screen {
             }
             case "build" -> {
                 BuildingType[] all = BuildingType.values();
-                int pages = (all.length + 7) / 8;
+                int pages = (all.length + ROWS - 1) / ROWS;
                 page = Math.min(page, pages - 1);
                 int stage = data.getIntOr("stage", 1);
-                for (int i = 0; i < 8 && page * 8 + i < all.length; i++) {
-                    BuildingType t = all[page * 8 + i];
-                    int col = i % 2, row = i / 2, bx = 98 + col * 142, by = 98 + row * 26;
+                for (int i = 0; i < ROWS && page * ROWS + i < all.length; i++) {
+                    BuildingType t = all[page * ROWS + i];
+                    int by = 88 + i * 17;
                     if (!manage()) continue;
-                    if (t != BuildingType.TOWN_HALL && t.stage <= stage) board(bx + 79, by, 41, 13, gui(t == BuildingType.WALL ? "raise" : "order"), false, () -> ask("order", t.id, 1));
+                    if (t != BuildingType.TOWN_HALL && t.stage <= stage) board(306, by, 52, 13, gui(t == BuildingType.WALL ? "raise" : "order"), false, () -> ask("order", t.id, 1));
                     int lv = data.getCompoundOrEmpty("levels").getIntOr(t.id, 0);
-                    if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(bx + 122, by, 14, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
+                    if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(361, by, 15, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
                 }
                 if (pages > 1) {
                     board(290, 200, 16, 12, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
@@ -366,25 +366,27 @@ public final class SettlementScreen extends Screen {
         BuildingType[] all = BuildingType.values();
         CompoundTag costs = data.getCompoundOrEmpty("costs"), levels = data.getCompoundOrEmpty("levels");
         int stage = data.getIntOr("stage", 1);
-        for (int i = 0; i < 8 && page * 8 + i < all.length; i++) {
-            BuildingType t = all[page * 8 + i];
-            int x = 98 + i % 2 * 142, y = 90 + i / 2 * 26;
+        // Один рядок на будівлю: назва, ціна (колоди, кругляк, монети), скільки є й рівень, кнопки.
+        for (int i = 0; i < ROWS && page * ROWS + i < all.length; i++) {
+            BuildingType t = all[page * ROWS + i];
+            int y = 90 + i * 17;
             boolean locked = t.stage > stage;
-            at(g, t.title(), BOLD, x, y, locked ? DIM : BRIGHT);
+            at(g, t.title(), BOLD, 98, y, locked ? DIM : BRIGHT);
             int have = built.getIntOr(t.id, 0), lv = levels.getIntOr(t.id, 0);
             int[] c = costs.getIntArray(t.id).orElse(new int[] {t.logs, t.cobble, 0});
-            if (locked) at(g, gui("needs_village"), UI, x, y + 10, DIM);
-            else if (t == BuildingType.TOWN_HALL) at(g, gui("level", lv), UI, x, y + 10, DIM);
-            else {
+            if (locked) at(g, gui("needs_village"), UI, 192, y + 1, DIM);
+            else if (t != BuildingType.TOWN_HALL) {
                 boolean ok = logs >= c[0] && cobble >= c[1];
-                int nx = c[0] > 0 ? price(g, x, y + 10, "log", c[0], ok ? DIM : RED) + 4 : x;
-                if (c[1] > 0) nx = price(g, nx, y + 10, "cobblestone", c[1], ok ? DIM : RED) + 4;
-                money(g, c.length > 2 ? c[2] : 0, nx + 18, y + 11, DIM);
+                int nx = c[0] > 0 ? price(g, 192, y, "log", c[0], ok ? DIM : RED) + 3 : 192;
+                if (c[1] > 0) nx = price(g, nx, y, "cobblestone", c[1], ok ? DIM : RED) + 3;
+                money(g, c.length > 2 ? c[2] : 0, Math.max(nx + 22, 272), y + 1, DIM);
             }
-            String tag = t == BuildingType.WALL ? (data.getIntOr("wall_r", 0) > 0 ? "r" + data.getIntOr("wall_r", 0) : "") : have > 0 ? "×" + have + (lv > 1 ? " ★" + lv : "") : "";
-            if (!tag.isEmpty()) right(g, n(tag), BOLD, x + 136, y, GREEN);
+            String tag = t == BuildingType.WALL ? (data.getIntOr("wall_r", 0) > 0 ? "⌂" + data.getIntOr("wall_r", 0) * 2 : "")
+                    : t == BuildingType.TOWN_HALL ? "★" + lv : have > 0 ? "×" + have + (lv > 1 ? " ★" + lv : "") : "";
+            if (!tag.isEmpty()) right(g, n(tag), BOLD, 303, y, GREEN);
+            if (i < ROWS - 1) line(g, 98, 376, y + 13);
         }
-        int pages = (all.length + 7) / 8;
+        int pages = (all.length + ROWS - 1) / ROWS;
         if (pages > 1) middle(g, n((page + 1) + " / " + pages), 333, 202);
     }
 
