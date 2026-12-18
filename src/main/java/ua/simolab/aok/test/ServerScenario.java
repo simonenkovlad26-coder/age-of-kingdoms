@@ -261,6 +261,7 @@ final class ServerScenario {
         } else if (phase == 12 && ticks > until) {
             if (CAPITAL != null) {
                 Settlement a = w.settlements.getFirst();
+                CAPITAL.citizens.stream().filter(d -> d.warrior() && CitizenEntity.live(d.id) != null).limit(12).forEach(d -> log("raider {} at {}", d.res.name, CitizenEntity.live(d.id).blockPosition()));
                 long near = CAPITAL.citizens.stream().filter(d -> d.warrior() && CitizenEntity.live(d.id) != null && CitizenEntity.live(d.id).blockPosition().distSqr(a.center) < 150 * 150).count();
                 log("campaign: {} raiders near {}, {} warriors left in the capital, {} treasury", near, a.name, CAPITAL.warriors(), a.economy.treasury);
                 check(near > 0 || CAPITAL.warriors() < 40, "raiders reached the realm or fell fighting");

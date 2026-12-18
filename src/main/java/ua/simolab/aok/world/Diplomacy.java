@@ -234,6 +234,7 @@ public final class Diplomacy {
             level.addFreshEntity(e);
             n++;
         }
+        if (!ua.simolab.aok.test.SelfTest.MODE.isEmpty()) ua.simolab.aok.AgeOfKingdoms.LOG.info("[selftest] campaign spawned {} at {} towards {}", n, camp, target.name);
         if (n == 0) return;
         r.lastRaid = dayCount;
         from.army.set(Army.Mode.RAID, null, null, target.id);
@@ -253,6 +254,7 @@ public final class Diplomacy {
 
     /** Похід закінчився: уцілілі повертаються додому (зникають з поля). */
     private void endCampaign(ServerLevel level, WorldState w, Culture c) {
+        if (!ua.simolab.aok.test.SelfTest.MODE.isEmpty()) ua.simolab.aok.AgeOfKingdoms.LOG.info("[selftest] campaign of {} ended, army {}", c.id, seat(w, c) == null ? "?" : seat(w, c).army.mode);
         campaign.remove(c);
         Settlement from = seat(w, c);
         if (from == null) return;
