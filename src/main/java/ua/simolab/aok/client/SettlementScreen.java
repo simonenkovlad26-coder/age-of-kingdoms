@@ -168,11 +168,11 @@ public final class SettlementScreen extends Screen {
                 int stage = data.getIntOr("stage", 1);
                 for (int i = 0; i < 8 && page * 8 + i < all.length; i++) {
                     BuildingType t = all[page * 8 + i];
-                    int col = i % 2, row = i / 2, x = 98 + col * 142, y = 98 + row * 26;
+                    int col = i % 2, row = i / 2, bx = 98 + col * 142, by = 98 + row * 26;
                     if (!manage()) continue;
-                    if (t != BuildingType.TOWN_HALL && t.stage <= stage) board(x + 79, y, 41, 13, gui(t == BuildingType.WALL ? "raise" : "order"), false, () -> ask("order", t.id, 1));
+                    if (t != BuildingType.TOWN_HALL && t.stage <= stage) board(bx + 79, by, 41, 13, gui(t == BuildingType.WALL ? "raise" : "order"), false, () -> ask("order", t.id, 1));
                     int lv = data.getCompoundOrEmpty("levels").getIntOr(t.id, 0);
-                    if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(x + 122, y, 14, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
+                    if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(bx + 122, by, 14, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
                 }
                 if (pages > 1) {
                     board(290, 200, 16, 12, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
