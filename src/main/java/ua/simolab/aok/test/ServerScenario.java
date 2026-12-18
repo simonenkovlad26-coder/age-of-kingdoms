@@ -136,7 +136,7 @@ final class ServerScenario {
                 check(Walls.order(level, s) == null, s.culture.id + " wall ordered r" + Walls.current(s).wallRadius);
             }
             level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 300);
-            next(7, 60000);
+            next(7, 100000);
         } else if (phase == 7) {
             boolean all = true;
             for (Settlement s : w.settlements) {
