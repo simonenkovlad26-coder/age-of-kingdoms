@@ -23,6 +23,10 @@ public final class Building {
     public final BlockPos origin;
     public final Direction front;
     public int progress;
+    /** Скільки матеріалу вже взято зі складу на цю будову. */
+    public int paidLogs, paidCobble;
+    /** Товар, якого бракує будові просто зараз, або null. */
+    public String waiting;
     private final Culture culture;
     private Blueprint print;
     private List<Blueprint.Step> steps;
@@ -84,11 +88,12 @@ public final class Building {
     }
 
     /** Розчищає місце: вирубує дерева поруч, рівняє основу та робить пологі схили замість обривів. */
-    public void prepareGround(ServerLevel level, List<Building> others) {
+    /** @return скільки колод дали зрубані дерева */
+    public int prepareGround(ServerLevel level, List<Building> others) {
         BoundingBox b = bounds();
         int ground = origin.getY() - 1, quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         BlockState air = Blocks.AIR.defaultBlockState();
-        fellTrees(level, b, type == BuildingType.TOWN_HALL ? 10 : 5, others);
+        int logs = fellTrees(level, b, type == BuildingType.TOWN_HALL ? 10 : 5, others);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int slope = 6;
         for (int x = b.minX() - 1 - slope; x <= b.maxX() + 1 + slope; x++) for (int z = b.minZ() - 1 - slope; z <= b.maxZ() + 1 + slope; z++) {
@@ -110,9 +115,10 @@ public final class Building {
             } else if (top > high && isEarth(level.getBlockState(p.set(x, high, z))) && !level.getBlockState(p).is(BlockTags.SAND))
                 level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         }
+        return logs;
     }
 
-    private void fellTrees(ServerLevel level, BoundingBox b, int grow, List<Building> others) {
+    private int fellTrees(ServerLevel level, BoundingBox b, int grow, List<Building> others) {
         BlockState air = Blocks.AIR.defaultBlockState();
         int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -123,7 +129,7 @@ public final class Building {
             if (s.is(BlockTags.LOGS) || s.is(Blocks.MUSHROOM_STEM)) open.add(q.immutable());
             else level.setBlock(q, air, quiet);
         }
-        int limit = 6000;
+        int limit = 6000, logs = 0;
         while (!open.isEmpty() && limit-- > 0) {
             BlockPos q = open.poll();
             if (!level.isLoaded(q) || covered(q.getX(), q.getZ(), others, 1)) continue;
@@ -132,12 +138,41 @@ public final class Building {
             boolean trunk = s.is(BlockTags.LOGS) || s.is(Blocks.MUSHROOM_STEM);
             level.setBlock(q, air, quiet);
             if (!trunk) continue;
+            if (s.is(BlockTags.LOGS)) logs++;
             for (BlockPos n : BlockPos.betweenClosed(q.offset(-3, -1, -3), q.offset(3, 2, 3))) {
                 BlockState t = level.getBlockState(n);
                 boolean next = n.distManhattan(q) <= 3 && (t.is(BlockTags.LOGS) || t.is(Blocks.MUSHROOM_STEM)) && Math.abs(n.getX() - q.getX()) <= 1 && Math.abs(n.getZ() - q.getZ()) <= 1;
                 if (next || isTree(t) && !t.is(BlockTags.LOGS)) open.add(n.immutable());
             }
         }
+        return logs;
+    }
+
+    /**
+     * Бере зі складу матеріал на наступний блок: витрата рівномірно розкладена на всю будову.
+     * @return false, якщо на складі бракує, і тоді будова чекає
+     */
+    public boolean pay(ua.simolab.aok.core.economy.Market m) {
+        if (type == BuildingType.TOWN_HALL || done()) return true;
+        int step = progress + 1;
+        int logs = (int) Math.ceil(type.logs * (double) step / total()) - paidLogs;
+        int cobble = (int) Math.ceil(type.cobble * (double) step / total()) - paidCobble;
+        if (logs > 0 && m.stock("log") < logs) {
+            if (!"log".equals(waiting)) m.request("log", logs);
+            waiting = "log";
+            return false;
+        }
+        if (cobble > 0 && m.stock("cobblestone") < cobble) {
+            if (!"cobblestone".equals(waiting)) m.request("cobblestone", cobble);
+            waiting = "cobblestone";
+            return false;
+        }
+        if (logs > 0) m.take("log", logs);
+        if (cobble > 0) m.take("cobblestone", cobble);
+        paidLogs += Math.max(0, logs);
+        paidCobble += Math.max(0, cobble);
+        waiting = null;
+        return true;
     }
 
     /** Ставить наступний блок. Порожні кроки не витрачають часу будівельника. */
@@ -167,6 +202,8 @@ public final class Building {
         t.putLong("origin", origin.asLong());
         t.putInt("front", front.get2DDataValue());
         t.putInt("progress", progress);
+        t.putInt("paid_logs", paidLogs);
+        t.putInt("paid_cobble", paidCobble);
         return t;
     }
 
@@ -174,6 +211,9 @@ public final class Building {
         Building b = new Building(UUID.fromString(t.getStringOr("id", "")), BuildingType.byId(t.getStringOr("type", "")), culture,
                 BlockPos.of(t.getLongOr("origin", 0)), Direction.from2DDataValue(t.getIntOr("front", 0)));
         b.progress = t.getIntOr("progress", 0);
+        // Старі збереження: будову оплачували наперед.
+        b.paidLogs = t.getIntOr("paid_logs", b.type.logs);
+        b.paidCobble = t.getIntOr("paid_cobble", b.type.cobble);
         return b;
     }
 }

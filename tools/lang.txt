@@ -85,3 +85,64 @@ tooltip.~.charter|Клацни по землі, щоб заснувати пос
 tooltip.~.blueprint|Клацни по землі біля ратуші, потім ще раз для підтвердження|Нажми на землю возле ратуши, потом ещё раз для подтверждения|Use on the ground near your town hall, then again to confirm
 msg.~.water|Тут забагато води|Здесь слишком много воды|Too much water here
 msg.~.welcome|Age of Kingdoms: створи Грамоту засновника (папір, вугілля, хліб і матеріал культури: ялинова або дубова колода, кам'яна цегла чи бамбук) і клацни нею по рівній землі. Меню: стіл старости в ратуші або /aok menu|Age of Kingdoms: создай Грамоту основателя (бумага, уголь, хлеб и материал культуры: еловое или дубовое бревно, каменный кирпич либо бамбук) и нажми ею на ровную землю. Меню: стол старосты в ратуше или /aok menu|Age of Kingdoms: craft a Founding Charter (paper, coal, bread and a culture material: spruce or oak log, stone bricks or bamboo) and use it on flat ground. Menu: the Steward's Table in the town hall or /aok menu
+good.~.stone_axe|Кам'яні сокири|Каменные топоры|Stone Axes
+note.~.wait_logs|Будова чекає: бракує колод на складі|Стройка ждёт: на складе не хватает брёвен|Construction is waiting for logs
+note.~.wait_cobble|Будова чекає: бракує кругляку на складі|Стройка ждёт: на складе не хватает булыжника|Construction is waiting for cobblestone
+msg.~.near_own|Ти у своїх землях: %1$s|Ты в своих землях: %1$s|You are in your lands: %1$s
+msg.~.near_other|Неподалік поселення %1$s (%2$s)|Неподалёку поселение %1$s (%2$s)|A settlement is nearby: %1$s (%2$s)
+talk.~.built|Збудували %1$s|Построили: %1$s|They finished the %1$s
+talk.~.arrived|До нас переїхав %1$s|К нам переехал %1$s|%1$s moved in with us
+talk.~.raid|Розбійники нападали|На нас нападали разбойники|Bandits attacked us
+talk.~.died|Загинув %1$s, царство йому небесне|Погиб %1$s, земля ему пухом|%1$s died, rest his soul
+talk.~.stage|Ми тепер %1$s|Мы теперь %1$s|We are a %1$s now
+talk.~.felled|%1$s звалив ще одне дерево|%1$s повалил ещё одно дерево|%1$s felled another tree
+talk.~.ore|%1$s знайшов залізну руду|%1$s нашёл железную руду|%1$s struck iron ore
+talk.~.heard|Чув? %1$s.|Слыхал? %1$s.|Heard? %1$s.
+talk.~.storm|Ну й гроза, аж лячно|Ну и гроза, аж страшно|What a storm, frightening
+talk.~.rain|Знову дощ, поле хоч полиється|Опять дождь, хоть поле польёт|Rain again, at least the field gets water
+talk.~.sun0|Гарний сьогодні день|Хороший сегодня денёк|Lovely day today
+talk.~.sun1|Сонце світить, працювати в радість|Солнце светит, работать в радость|Sunshine makes work a joy
+talk.~.hungry|Хліба не всім вистачає|Хлеба не всем хватает|There is not enough bread for everyone
+talk.~.unhappy|Важко нам живеться|Тяжко нам живётся|Life is hard for us
+talk.~.happy|Добре нам тут живеться|Хорошо нам тут живётся|Life is good here
+talk.~.taxes|Податки задерли, ледве зводжу кінці|Налоги задрали, еле свожу концы|Taxes are high, I barely get by
+talk.~.no_materials|Будова стоїть, матеріалу нема|Стройка стоит, материала нет|The building site is idle, no materials
+talk.~.idle0|Як твої справи?|Как твои дела?|How are you?
+talk.~.idle1|Ввечері зайдеш на вогонь?|Вечером зайдёшь к огню?|Joining us by the fire tonight?
+talk.~.idle2|Кажуть, за лісом бачили вовків|Говорят, за лесом видели волков|They say wolves were seen past the woods
+talk.~.idle3|Треба б полагодити дах|Надо бы крышу починить|I should fix the roof
+talk.~.idle4|Ярмарок би сюди|Ярмарку бы сюда|We could use a fair here
+talk.~.reply0|Ото ж бо|Вот-вот|Right?
+talk.~.reply1|Та невже!|Да неужели!|No way!
+talk.~.reply2|Добре, що сказав|Хорошо, что сказал|Good to know
+talk.~.reply3|Таке життя|Такова жизнь|Such is life
+talk.~.reply4|Побачимо|Поглядим|We'll see
+talk.~.reply5|Згоден з тобою|Согласен с тобой|I agree
+talk.~.danger0|Рятуйтеся, ховайтеся!|Спасайтесь, прячьтесь!|Run, hide!
+talk.~.danger1|Чудисько! Додому!|Чудище! Домой!|A monster! Get home!
+talk.~.danger2|Варто, допоможіть!|Стража, на помощь!|Guards, help!
+talk.~.job.builder|Ще трохи, і стіну зведемо|Ещё чуть-чуть, и стену возведём|A bit more and the wall is up
+talk.~.job.farmer|Добрий колос цього року|Добрый колос в этом году|Good ears of wheat this year
+talk.~.job.lumberjack|Бережись, падає!|Берегись, падает!|Timber!
+talk.~.job.miner|Камінь міцний, але й я не слабкий|Камень крепкий, да и я не слабак|Tough rock, but so am I
+talk.~.job.baker|Свіжий хліб, ще гарячий|Свежий хлеб, ещё горячий|Fresh bread, still warm
+talk.~.job.blacksmith|Куй залізо, поки гаряче|Куй железо, пока горячо|Strike while the iron is hot
+talk.~.job.trader|Купуйте, не пожалкуєте|Покупайте, не пожалеете|Buy now, you won't regret it
+talk.~.job.guard|Усе спокійно|Всё спокойно|All quiet
+talk.~.job.none|Шукаю, до чого руки докласти|Ищу, к чему руки приложить|Looking for something to do
+talk.~.title.nord|ярле|ярл|jarl
+talk.~.title.nord_king|конунгу|конунг|my king
+talk.~.title.english|мілорде|милорд|my lord
+talk.~.title.english_king|ваша величносте|ваше величество|Your Majesty
+talk.~.title.roman|доміне|доминус|dominus
+talk.~.title.roman_king|цезарю|цезарь|Caesar
+talk.~.title.japanese|тоно|тоно|tono
+talk.~.title.japanese_king|сьоґуне|сёгун|shōgun
+talk.~.greet_morning|Доброго ранку, %1$s|Доброе утро, %1$s|Good morning, %1$s
+talk.~.greet_day|Доброго дня, %1$s|Добрый день, %1$s|Good day, %1$s
+talk.~.greet_evening|Доброго вечора, %1$s|Добрый вечер, %1$s|Good evening, %1$s
+talk.~.greet_night|Не спиться, %1$s?|Не спится, %1$s?|Can't sleep, %1$s?
+talk.~.guard_morning|Доброго ранку, %1$s! Варта на посту|Доброе утро, %1$s! Стража на посту|Good morning, %1$s! The watch stands ready
+talk.~.guard_day|Слава, %1$s! Усе спокійно|Слава, %1$s! Всё спокойно|Hail, %1$s! All is quiet
+talk.~.guard_evening|Доброго вечора, %1$s|Добрый вечер, %1$s|Good evening, %1$s
+talk.~.guard_night|Тиха ніч, %1$s. Ми пильнуємо|Тихая ночь, %1$s. Мы бдим|A quiet night, %1$s. We keep watch

@@ -90,6 +90,28 @@ public final class ClientSelfTest {
                 later(5, () -> mc.setScreen(null));
             }
         }
+        // Бойовий щит у руці: від першої та третьої особи, у спокої та в блоці.
+        Settlement first = WorldState.get(server).settlements.getFirst();
+        BlockPos c = first.buildings.getFirst().center();
+        later(20, () -> server.execute(() -> {
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(ua.simolab.aok.registry.ModContent.WAR_SHIELDS.get(first.culture).get()));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+            look(p, c.getX() + 12, c.getY() + 6, c.getZ() + 12, c.getX(), c.getY() + 3, c.getZ());
+        }));
+        later(30, () -> mc.options.hideGui = false);
+        shot(mc, "shield_1_hand");
+        later(10, () -> mc.player.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND));
+        shot(mc, "shield_2_block");
+        later(10, () -> {
+            mc.player.stopUsingItem();
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        shot(mc, "shield_3_front");
+        later(10, () -> mc.player.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND));
+        shot(mc, "shield_4_front_block");
     }
 
     private static void view(MinecraftServer server, ServerPlayer p, double x, double y, double z, double tx, double ty, double tz, int wait) {

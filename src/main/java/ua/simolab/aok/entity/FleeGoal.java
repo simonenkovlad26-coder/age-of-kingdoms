@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Monster;
 
-/** Беззбройні тікають до ратуші, коли поруч ворог. */
+/** Беззбройні ховаються вдома, коли поруч ворог, і сидять там, поки небезпека не мине. */
 final class FleeGoal extends Goal {
     private final CitizenEntity c;
     private int check;
@@ -18,7 +18,7 @@ final class FleeGoal extends Goal {
     }
 
     private boolean danger() {
-        List<Monster> near = c.level().getEntitiesOfClass(Monster.class, c.getBoundingBox().inflate(9, 4, 9), m -> m.isAlive() && c.hasLineOfSight(m));
+        List<Monster> near = c.level().getEntitiesOfClass(Monster.class, c.getBoundingBox().inflate(14, 5, 14), m -> m.isAlive() && (c.distanceToSqr(m) < 64 || c.hasLineOfSight(m)));
         return !near.isEmpty();
     }
 
@@ -33,10 +33,20 @@ final class FleeGoal extends Goal {
     @Override public boolean canContinueToUse() { return left > 0; }
 
     @Override public void tick() {
+        if (left == 120) c.scream();
         if (--left % 20 != 0) return;
         if (danger()) left = 100;
-        BlockPos p = c.settlement.buildings.getFirst().center();
-        if (!c.blockPosition().closerThan(p, 4)) c.getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 1.45);
+        BlockPos p = shelter();
+        if (!c.blockPosition().closerThan(p, 1.5)) c.getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 1.45);
+        else c.getNavigation().stop();
+    }
+
+    private BlockPos shelter() {
+        ua.simolab.aok.world.Building home = c.settlement.building(c.data.home);
+        if (home == null) home = c.settlement.buildings.getFirst();
+        List<BlockPos> beds = home.toWorld(home.print().beds);
+        if (!beds.isEmpty()) return beds.get(Math.floorMod(c.data.id.hashCode(), beds.size()));
+        return home.center();
     }
 
     @Override public void stop() { c.getNavigation().stop(); }

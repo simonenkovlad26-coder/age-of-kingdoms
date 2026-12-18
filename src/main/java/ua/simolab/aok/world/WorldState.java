@@ -63,6 +63,26 @@ public final class WorldState extends SavedData {
         boolean dirty = false;
         for (Settlement s : settlements) dirty |= s.tick(level);
         if (dirty) setDirty();
+        if (level.getGameTime() % 20 == 0) announce(level);
+    }
+
+    private final java.util.Map<UUID, UUID> where = new java.util.HashMap<>();
+
+    /** Повідомляє гравцеві, що він підійшов до поселення: свого чи чужого. */
+    private void announce(ServerLevel level) {
+        for (net.minecraft.server.level.ServerPlayer p : level.players()) {
+            Settlement s = nearest(level, p.blockPosition(), Settlement.RADIUS + 48);
+            UUID now = s == null ? null : s.id, was = where.get(p.getUUID());
+            if (java.util.Objects.equals(now, was)) continue;
+            if (now == null) where.remove(p.getUUID());
+            else where.put(p.getUUID(), now);
+            if (s == null) continue;
+            Component m = p.getUUID().equals(s.owner) || s.members.contains(p.getUUID())
+                    ? Settlement.msg("near_own", s.name).withStyle(net.minecraft.ChatFormatting.GOLD)
+                    : Settlement.msg("near_other", s.name, s.culture.title()).withStyle(net.minecraft.ChatFormatting.YELLOW);
+            p.sendSystemMessage(m);
+            p.displayClientMessage(m, true);
+        }
     }
 
     public Settlement byId(UUID id) {
@@ -94,7 +114,7 @@ public final class WorldState extends SavedData {
         Settlement s = new Settlement(UUID.randomUUID(), culture, hall.center(), culture.townName(level.random), owner);
         s.buildings.add(hall);
         s.start(level.random);
-        hall.prepareGround(level, List.of());
+        s.economy.market.add("log", hall.prepareGround(level, List.of()));
         settlements.add(s);
         setDirty();
         s.tell(level, Settlement.msg("founded", s.name));
@@ -113,7 +133,9 @@ public final class WorldState extends SavedData {
             outline(level, b);
             return null;
         }
-        b.prepareGround(level, List.copyOf(s.buildings));
+        // Дерева з будмайданчика йдуть на склад, а не зникають.
+        int logs = b.prepareGround(level, List.copyOf(s.buildings));
+        if (logs > 0) s.economy.market.add("log", logs);
         s.buildings.add(b);
         setDirty();
         s.tell(level, Settlement.msg("started", type.title()));

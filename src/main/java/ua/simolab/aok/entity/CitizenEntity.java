@@ -1,6 +1,7 @@
 package ua.simolab.aok.entity;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -27,7 +28,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -49,6 +49,14 @@ public final class CitizenEntity extends PathfinderMob {
 
     public Settlement settlement;
     public CitizenData data;
+    private int speech;
+    private int talkIn = 20 + (int) (Math.random() * 60);
+    private CitizenEntity replyTo;
+    private Component reply;
+    private int replyIn;
+    private Player greeting;
+    private int greetLook;
+    private final Map<UUID, Integer> greeted = new HashMap<>();
 
     public CitizenEntity(EntityType<? extends CitizenEntity> type, Level level) {
         super(type, level);
@@ -132,9 +140,66 @@ public final class CitizenEntity extends PathfinderMob {
         targetSelector.addGoal(1, new HurtByTargetGoal(this) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }
         });
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> !(target instanceof Creeper)) {
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> true) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }
         });
+    }
+
+    /** Особистий зсув розпорядку дня, щоб жителі не рухалися натовпом. */
+    public long shift() { return data == null ? 0 : Math.floorMod(data.id.getLeastSignificantBits(), 1400L); }
+
+    /** Фраза над головою на кілька секунд. */
+    public void say(Component text) {
+        if (data == null) return;
+        setCustomName(Component.literal(data.res.name + ": ").withStyle(net.minecraft.ChatFormatting.GRAY).append(text.copy().withStyle(net.minecraft.ChatFormatting.WHITE)));
+        setCustomNameVisible(true);
+        speech = 90;
+    }
+
+    void scream() { if (getRandom().nextInt(2) == 0) say(Talk.danger(getRandom())); }
+
+    /** Розмови між жителями та вітання господаря. Викликається щотіку з розпорядку. */
+    void chatter(boolean working) {
+        if (replyTo != null && --replyIn <= 0) {
+            if (replyTo.isAlive()) {
+                replyTo.say(reply);
+                replyTo.getLookControl().setLookAt(this);
+            }
+            replyTo = null;
+        }
+        if (tickCount % 20 != 0 || isSleeping()) return;
+        greet();
+        if (--talkIn > 0 || speech > 0) return;
+        talkIn = 25 + getRandom().nextInt(50);
+        List<CitizenEntity> near = level().getEntitiesOfClass(CitizenEntity.class, getBoundingBox().inflate(4, 2, 4),
+                o -> o != this && o.settlement == settlement && !o.isSleeping() && o.speech == 0);
+        if (near.isEmpty()) {
+            if (working && getRandom().nextInt(3) == 0) say(Talk.job(this));
+            return;
+        }
+        CitizenEntity o = near.get(getRandom().nextInt(near.size()));
+        say(Talk.topic(this));
+        replyTo = o;
+        reply = Talk.reply(getRandom());
+        replyIn = 45;
+        o.talkIn = Math.max(o.talkIn, 20);
+    }
+
+    private void greet() {
+        for (Player p : level().players()) {
+            if (!(p instanceof ServerPlayer sp) || !settlement.mayManage(sp) || p.isSpectator() || distanceToSqr(p) > (isGuard() ? 49 : 16)) continue;
+            Integer last = greeted.get(p.getUUID());
+            if (last != null && tickCount - last < 3600) continue;
+            if (!isGuard() && getRandom().nextInt(3) != 0) {
+                greeted.put(p.getUUID(), tickCount);
+                continue;
+            }
+            greeted.put(p.getUUID(), tickCount);
+            greeting = p;
+            greetLook = 60;
+            say(Talk.greet(this));
+            return;
+        }
     }
 
     @Override protected void customServerAiStep(ServerLevel level) {
@@ -142,6 +207,16 @@ public final class CitizenEntity extends PathfinderMob {
         if (data == null || settlement == null || LIVE.get(data.id) != this || settlement.citizen(data.id) != data) {
             discard();
             return;
+        }
+        if (speech > 0 && --speech == 0) {
+            setCustomName(Component.literal(data.res.name));
+            setCustomNameVisible(false);
+        }
+        if (greetLook > 0 && greeting != null) {
+            // Вартовий зупиняється й дивиться на господаря, поки вітається.
+            greetLook--;
+            getLookControl().setLookAt(greeting, 30, 30);
+            if (isGuard() && getTarget() == null) getNavigation().stop();
         }
         if (tickCount % 20 == 0) {
             refreshJob();

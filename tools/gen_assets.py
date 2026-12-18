@@ -136,7 +136,19 @@ for k in KS:
     for suf in('banner','shield','crest'):
         js(A/f'models/item/{k}_{suf}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{k}_{suf}'}}); item_def(f'{k}_{suf}',f'{NS}:item/{k}_{suf}')
     g,r=CN[k][3:]
-    lang(f'block.{NS}.{k}_banner',f'Знамено {g}',f'Знамя {r}',f'{CN[k][2]} Banner'); lang(f'block.{NS}.{k}_shield',f'Щит {g}',f'Щит {r}',f'{CN[k][2]} Wall Shield'); lang(f'block.{NS}.{k}_crest',f'Великий щит {g}',f'Большой щит {r}',f'{CN[k][2]} Great Crest')
+    # Бойовий щит: та сама емблема, тримається в руці й справді блокує удари.
+    rest={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,1,-1],'scale':[1.1,1.1,1.1]},
+          'firstperson_righthand':{'rotation':[0,-25,0],'translation':[-2,-1,-2],'scale':[1.1,1.1,1.1]}}
+    block={'thirdperson_righthand':{'rotation':[0,-30,0],'translation':[-3,3,1],'scale':[1.1,1.1,1.1]},
+           'firstperson_righthand':{'rotation':[0,0,0],'translation':[-7,1,-3],'scale':[1.1,1.1,1.1]}}
+    for suf,d in(('',rest),('_blocking',block)):
+        js(A/f'models/item/{k}_war_shield{suf}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{k}_war_shield'},'display':d})
+    png(f'item/{k}_war_shield',shield(k))
+    js(A/f'items/{k}_war_shield.json',{'model':{'type':'minecraft:condition','property':'minecraft:using_item',
+        'on_false':{'type':'minecraft:model','model':f'{NS}:item/{k}_war_shield'},'on_true':{'type':'minecraft:model','model':f'{NS}:item/{k}_war_shield_blocking'}}})
+    lang(f'item.{NS}.{k}_war_shield',f'Бойовий щит {g}',f'Боевой щит {r}',f'{CN[k][2]} Shield')
+    shaped(f'{k}_war_shield',['pwp','pip',' p '],{'p':'#minecraft:planks','w':'minecraft:leather','i':'minecraft:iron_ingot'})
+    lang(f'block.{NS}.{k}_banner',f'Знамено {g}',f'Знамя {r}',f'{CN[k][2]} Banner'); lang(f'block.{NS}.{k}_shield',f'Настінний щит {g}',f'Настенный щит {r}',f'{CN[k][2]} Wall Shield'); lang(f'block.{NS}.{k}_crest',f'Великий щит {g}',f'Большой щит {r}',f'{CN[k][2]} Great Crest')
     wool={'nord':'blue','english':'green','roman':'red','japanese':'white'}[k]
     shaped(f'{k}_banner',['sww','sww','s  '],{'s':'minecraft:stick','w':f'minecraft:{wool}_wool'}); shaped(f'{k}_shield',['pwp','ppp',' p '],{'p':'minecraft:oak_planks','w':f'minecraft:{wool}_wool'}); shaped(f'{k}_crest',['##','##'],{'#':f'{NS}:{k}_shield'})
 # items

@@ -85,13 +85,37 @@ public final class SettlementEconomy {
     /** Караван ходить лише тоді, коли в поселенні працює ринок. */
     public boolean hasMarket = true;
 
+    /** У грі вимкнено: добувні товари з'являються лише з реальних блоків світу. */
+    public boolean simulateWork = true;
+
+    /** Реальна здобич (зрубане дерево, викопаний блок). @return скільки прийняв склад */
+    public int gather(String good, int n) {
+        int room = Math.max(0, productionCap(good) - market.stock(good));
+        int got = Math.min(n, room);
+        if (got > 0) market.add(good, got);
+        return got;
+    }
+
+    public boolean full(String good) { return market.stock(good) >= productionCap(good); }
+
+    /** Цикл за іншим рецептом тієї ж майстерні (кам'яні сокири, поки немає заліза). */
+    public boolean liveCycle(Resident r, Profession recipe) {
+        Profession was = r.profession;
+        r.profession = recipe;
+        try {
+            return liveCycle(r);
+        } finally {
+            r.profession = was;
+        }
+    }
+
     public void tickDay() { tickDay(1.0); }
 
     /** @param offline частка дня, коли поселення було вивантажене й жителі не працювали у світі */
     public void tickDay(double offline) {
         day++;
         for (Resident r : residents) {
-            work(r, offline);
+            if (simulateWork) work(r, offline);
             r.cyclesToday = 0;
         }
         payWages();

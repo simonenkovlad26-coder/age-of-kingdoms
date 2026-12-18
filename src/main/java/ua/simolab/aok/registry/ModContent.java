@@ -49,6 +49,13 @@ public final class ModContent {
     public static final Map<Culture, RegistryObject<Block>> BANNERS = new EnumMap<>(Culture.class);
     public static final Map<Culture, RegistryObject<Block>> SHIELDS = new EnumMap<>(Culture.class);
     public static final Map<Culture, RegistryObject<Block>> CRESTS = new EnumMap<>(Culture.class);
+    /** Справжні щити з гербом культури: блокують удари так само, як звичайний щит. */
+    public static final Map<Culture, RegistryObject<Item>> WAR_SHIELDS = new EnumMap<>(Culture.class);
+    static {
+        for (Culture c : Culture.values()) WAR_SHIELDS.put(c, item(c.id + "_war_shield", p -> new net.minecraft.world.item.ShieldItem(p.durability(c == Culture.ROMAN ? 420 : 336)
+                .component(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS, net.minecraft.world.item.Items.SHIELD.components().get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS))
+                .repairable(net.minecraft.tags.ItemTags.PLANKS).equippableUnswappable(net.minecraft.world.entity.EquipmentSlot.OFFHAND))));
+    }
     static {
         for (Culture c : Culture.values()) {
             BANNERS.put(c, block(c.id + "_banner", p -> new DecorBlock(DecorBlock.Kind.BANNER, deco(p))));

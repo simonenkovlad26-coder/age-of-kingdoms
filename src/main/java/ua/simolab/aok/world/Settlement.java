@@ -42,6 +42,9 @@ public final class Settlement {
     public final List<CitizenData> citizens = new ArrayList<>();
     public int stage = 1;
     private long lastDay = -1;
+    private long lastTime = -1;
+    /** Свіжі події, про які жителі розмовляють між собою. */
+    public final java.util.ArrayDeque<Component> news = new java.util.ArrayDeque<>();
     private int liveTicks;
     private int newcomerDays;
     private int daysSinceRaid;
@@ -55,14 +58,20 @@ public final class Settlement {
         this.owner = owner;
         this.economy = new SettlementEconomy(Goods.newMarket(), "bread", "log", Goods.EXPORTS, 500, 10, 10);
         this.economy.hasMarket = false;
+        this.economy.simulateWork = false;
+    }
+
+    public void news(Component c) {
+        news.addFirst(c);
+        while (news.size() > 6) news.removeLast();
     }
 
     /** Стартові запаси та перші чотири жителі. */
     void start(RandomSource random) {
-        economy.market.add("bread", 40);
-        economy.market.add("wheat", 24);
-        economy.market.add("log", 96);
-        economy.market.add("cobblestone", 64);
+        // Невеликий запас з дому: хліб на кілька днів і трохи матеріалу. Далі все добувають самі.
+        economy.market.add("bread", 16);
+        economy.market.add("log", 32);
+        economy.market.add("cobblestone", 16);
         for (int i = 0; i < 4; i++) addCitizen(random);
         assign();
     }
@@ -158,7 +167,7 @@ public final class Settlement {
             if (p.getUUID().equals(owner) || members.contains(p.getUUID())) p.sendSystemMessage(message);
     }
 
-    static Component msg(String key, Object... args) { return Component.translatable("msg." + AgeOfKingdoms.ID + "." + key, args); }
+    static net.minecraft.network.chat.MutableComponent msg(String key, Object... args) { return Component.translatable("msg." + AgeOfKingdoms.ID + "." + key, args); }
 
     /** @return true, якщо стан змінився і його треба зберегти */
     boolean tick(ServerLevel level) {
@@ -168,14 +177,20 @@ public final class Settlement {
         boolean dirty = false;
         if (live) liveTicks++;
         if (lastDay < 0) lastDay = day;
-        if (day > lastDay) {
+        if (lastTime < 0) lastTime = time;
+        // Новий ранок: годинник перейшов на наступну добу, гравці проспали ніч
+        // або хтось перевів час назад на ранок (/time set day).
+        int days = 0;
+        if (day > lastDay) days = (int) Math.min(30, day - lastDay);
+        else if (time < lastTime - 1000 && Math.floorMod(time, 24000L) < 3000) days = 1;
+        lastDay = day;
+        lastTime = time;
+        if (days > 0) {
             double offline = Mth.clamp(1 - liveTicks / 20000.0, 0, 1);
-            int days = (int) Math.min(30, day - lastDay);
             for (int i = 0; i < days; i++) newDay(level, i == 0 ? offline : 1);
-            lastDay = day;
             liveTicks = 0;
             dirty = true;
-        } else if (day < lastDay) lastDay = day;
+        }
         if (!live) return dirty;
 
         // Ратуша зводиться сама: засновники прийшли з готовим планом.
@@ -220,6 +235,8 @@ public final class Settlement {
     public void finished(ServerLevel level, Building b) {
         assign();
         tell(level, msg("finished", b.type.title()));
+        news(Component.translatable("talk.age_of_kingdoms.built", b.type.title()));
+        if (b.type != BuildingType.TOWN_HALL) Roads.pave(level, this, b);
         level.playSound(null, b.center(), SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 1f);
     }
 
@@ -230,7 +247,11 @@ public final class Settlement {
             if (++newcomerDays >= 1) {
                 newcomerDays = 0;
                 int come = economy.happiness > 70 && n + 2 <= beds() ? 2 : 1;
-                for (int i = 0; i < come; i++) tell(level, msg("arrived", addCitizen(level.random).res.name, name));
+                for (int i = 0; i < come; i++) {
+                    String who = addCitizen(level.random).res.name;
+                    tell(level, msg("arrived", who, name));
+                    news(Component.translatable("talk.age_of_kingdoms.arrived", who));
+                }
                 assign();
             }
         } else if (economy.happiness < 35 && n > 2) {
@@ -253,6 +274,7 @@ public final class Settlement {
         if (s > stage) {
             stage = s;
             tell(level, msg("stage", name, Component.translatable("stage." + AgeOfKingdoms.ID + "." + s)));
+            news(Component.translatable("talk.age_of_kingdoms.stage", Component.translatable("stage." + AgeOfKingdoms.ID + "." + s)));
         }
     }
 
@@ -269,12 +291,14 @@ public final class Settlement {
             level.addFreshEntity(b);
         }
         tell(level, msg("raid", name));
+        news(Component.translatable("talk.age_of_kingdoms.raid"));
         level.playSound(null, center, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 8f, 1f);
         return n;
     }
 
     public void died(ServerLevel level, CitizenData c) {
         tell(level, msg("died", c.res.name));
+        news(Component.translatable("talk.age_of_kingdoms.died", c.res.name));
         economy.happiness = Math.max(0, economy.happiness - 6);
         removeCitizen(c);
     }
@@ -297,6 +321,7 @@ public final class Settlement {
         t.put("members", m);
         t.putInt("stage", stage);
         t.putLong("last_day", lastDay);
+        t.putLong("last_time", lastTime);
         t.putInt("live_ticks", liveTicks);
         t.putInt("raid_days", daysSinceRaid);
         t.putBoolean("raid_today", raidToday);
@@ -331,6 +356,7 @@ public final class Settlement {
         for (int i = 0; i < m.size(); i++) s.members.add(UUID.fromString(m.getCompoundOrEmpty(i).getStringOr("id", "")));
         s.stage = t.getIntOr("stage", 1);
         s.lastDay = t.getLongOr("last_day", -1);
+        s.lastTime = t.getLongOr("last_time", -1);
         s.liveTicks = t.getIntOr("live_ticks", 0);
         s.daysSinceRaid = t.getIntOr("raid_days", 0);
         s.raidToday = t.getBooleanOr("raid_today", false);
@@ -397,10 +423,12 @@ public final class Settlement {
         t.put("built", built);
         Building u = unfinished();
         if (u != null) {
+            if (u.waiting != null) t.putString("waiting", u.waiting);
             t.putString("now", u.type.id);
             t.putInt("now_percent", u.progress * 100 / u.total());
         }
         ListTag notes = new ListTag();
+        note(notes, u != null && u.waiting != null, u != null && "cobblestone".equals(u.waiting) ? "wait_cobble" : "wait_logs", 0);
         note(notes, economy.unfed() > 0, "hungry", economy.unfed());
         note(notes, economy.market.stock("bread") < citizens.size() * 3, "food", 0);
         note(notes, economy.unpaid() > 0, "unpaid", 0);

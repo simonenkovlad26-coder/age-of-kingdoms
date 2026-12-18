@@ -16,11 +16,13 @@ import ua.simolab.aok.registry.ModContent;
 
 /** Товари та професії гри. Числа ті самі, що перевіряє tests/core. */
 public final class Goods {
-    public static final Map<String, Integer> PRICES = Map.of("wheat", 2, "bread", 8, "log", 3, "cobblestone", 1, "raw_iron", 10, "coal", 4, "iron_axe", 50);
-    public static final List<String> ORDER = List.of("bread", "wheat", "log", "cobblestone", "raw_iron", "coal", "iron_axe");
-    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "log", 32, "cobblestone", 32);
+    public static final Map<String, Integer> PRICES = Map.of("wheat", 2, "bread", 8, "log", 3, "cobblestone", 1, "raw_iron", 10, "coal", 4, "stone_axe", 12, "iron_axe", 50);
+    public static final List<String> ORDER = List.of("bread", "wheat", "log", "cobblestone", "raw_iron", "coal", "stone_axe", "iron_axe");
+    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32);
     public static final Map<String, Profession> PROFESSIONS = new LinkedHashMap<>();
     public static final String NONE = "none";
+    /** Запасний рецепт кузні: кам'яні сокири, поки немає заліза. */
+    public static final String STONE_SMITH = "stone_smith";
 
     static {
         job("builder", Map.of(), Map.of(), 0);
@@ -29,6 +31,7 @@ public final class Goods {
         job("lumberjack", Map.of(), Map.of("log", 1), 16);
         job("miner", Map.of(), Map.of("raw_iron", 2, "coal", 1, "cobblestone", 6), 4);
         job("blacksmith", Map.of("raw_iron", 3, "coal", 1, "log", 1), Map.of("iron_axe", 1), 4);
+        job(STONE_SMITH, Map.of("cobblestone", 3, "log", 1), Map.of("stone_axe", 1), 6);
         job("trader", Map.of(), Map.of(), 0);
         job("guard", Map.of(), Map.of(), 0);
         job(NONE, Map.of(), Map.of(), 0);
@@ -48,6 +51,7 @@ public final class Goods {
             case "cobblestone" -> Items.COBBLESTONE;
             case "raw_iron" -> Items.RAW_IRON;
             case "coal" -> Items.COAL;
+            case "stone_axe" -> Items.STONE_AXE;
             default -> Items.IRON_AXE;
         };
     }

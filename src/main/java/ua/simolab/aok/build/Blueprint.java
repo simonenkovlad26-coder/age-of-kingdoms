@@ -133,6 +133,27 @@ public final class Blueprint {
         deco(x, 2, z, wall(ModContent.BANNERS.get(culture).get(), Direction.NORTH));
     }
 
+    /** Високий стяг біля ратуші: поселення видно здалеку. Візерунок як на гербі культури. */
+    private void flag() {
+        int px = -10, pz = -3;
+        put(px, -1, pz, s.foundation());
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) put(px + dx, -1, pz + dz, s.foundation());
+        put(px, 0, pz, Blocks.STONE_BRICK_WALL);
+        for (int y = 1; y <= 16; y++) put(px, y, pz, s.fence());
+        put(px, 17, pz, Blocks.LANTERN);
+        for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) {
+            int x = px + 1 + i, y = 12 + j;
+            boolean core = i >= 1 && i <= 4 && j >= 1 && j <= 2, heart = (i == 2 || i == 3) && j >= 1 && j <= 2;
+            Block w = switch (culture) {
+                case NORD -> heart ? Blocks.BLACK_WOOL : core ? Blocks.WHITE_WOOL : Blocks.BLUE_WOOL;
+                case ENGLISH -> i == 2 || j == 2 ? Blocks.RED_WOOL : Blocks.WHITE_WOOL;
+                case ROMAN -> heart ? Blocks.ORANGE_WOOL : core ? Blocks.YELLOW_WOOL : Blocks.RED_WOOL;
+                case JAPANESE -> heart ? Blocks.BLACK_WOOL : Blocks.WHITE_WOOL;
+            };
+            put(x, y, pz, w);
+        }
+    }
+
     private void door(int x, int z) {
         BlockState d = s.door().defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
         deco(x, 0, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
@@ -262,6 +283,7 @@ public final class Blueprint {
     // ---- будівлі
 
     private void townHall() {
+        flag();
         switch (culture) {
             case NORD -> {
                 floor(5, 17);
@@ -424,8 +446,20 @@ public final class Blueprint {
         for (int z = 0; z < 6; z++) deco(0, 0, z, Blocks.RAIL.defaultBlockState());
         put(3, 0, 0, Blocks.COBBLESTONE); put(4, 0, 0, Blocks.RAW_IRON_BLOCK); barrel(-4, 0, 0);
         crest(0, 4, 1);
-        work(-1, 5); work(1, 5);
+        // Кар'єр за шахтою: шахтар справді вибирає з нього камінь і руду, шар за шаром.
+        for (int x = -3; x <= 3; x++) for (int z = QUARRY_Z0 - 1; z <= QUARRY_Z0 + 5; z++) {
+            boolean rim = x == -3 || x == 3 || z == QUARRY_Z0 - 1 || z == QUARRY_Z0 + 5;
+            if (!rim) continue;
+            put(x, -1, z, Blocks.COBBLESTONE);
+            if (x == -3 && z == QUARRY_Z0 + 2) continue;
+            put(x, 0, z, s.fence());
+        }
+        lantern(3, 1, QUARRY_Z0 - 1, false);
+        work(-3, QUARRY_Z0 + 2);
     }
+
+    /** Кар'єр: x від -2 до 2, z від QUARRY_Z0 до QUARRY_Z0 + 4. */
+    public static final int QUARRY_Z0 = 10;
 
     private void smithy() {
         shed(3, 6, culture == Culture.JAPANESE ? 5 : 4);

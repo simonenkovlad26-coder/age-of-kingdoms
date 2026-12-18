@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "pwp",
+  "pip",
+  " p "
+ ],
+ "key": {
+  "p": "#minecraft:planks",
+  "w": "minecraft:leather",
+  "i": "minecraft:iron_ingot"
+ },
+ "result": {
+  "id": "age_of_kingdoms:nord_war_shield",
+  "count": 1
+ }
+}

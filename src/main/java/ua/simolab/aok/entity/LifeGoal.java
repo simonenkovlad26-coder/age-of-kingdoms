@@ -32,6 +32,7 @@ import ua.simolab.aok.culture.Culture;
 import ua.simolab.aok.test.SelfTest;
 import ua.simolab.aok.world.Building;
 import ua.simolab.aok.world.BuildingType;
+import ua.simolab.aok.world.Goods;
 import ua.simolab.aok.world.Settlement;
 
 /** Розпорядок дня: робота, вечір біля ратуші, сон. Рішення раз на кілька тіків, шлях перераховується рідко. */
@@ -63,7 +64,8 @@ final class LifeGoal extends Goal {
     private ServerLevel level() { return (ServerLevel) c.level(); }
 
     @Override public void tick() {
-        long t = level().getDayTime() % 24000;
+        // Кожен живе за своїм годинником: прокидаються й ідуть на роботу не всі разом.
+        long t = Math.floorMod(level().getDayTime() - c.shift(), 24000L);
         boolean guard = c.isGuard();
         boolean night = t >= 13500 && t < 23300;
         if (night && !guard) {
@@ -71,6 +73,7 @@ final class LifeGoal extends Goal {
             return;
         }
         if (c.isSleeping()) c.stopSleeping();
+        c.chatter(t < 11000 && !guard);
         if (guard) patrol();
         else if (t < 11000) work();
         else leisure();
@@ -184,7 +187,7 @@ final class LifeGoal extends Goal {
             case TOWN_HALL -> build();
             case FARM -> farm(b);
             case LUMBER_CAMP -> chop(b);
-            case MINE -> station(b, SoundEvents.STONE_HIT, true);
+            case MINE -> dig(b);
             case SMITHY -> station(b, SoundEvents.ANVIL_PLACE, false);
             case BAKERY -> station(b, SoundEvents.FIRE_EXTINGUISH, false);
             default -> station(b, null, false);
@@ -211,7 +214,7 @@ final class LifeGoal extends Goal {
         cooldown--;
         if (cooldown > 0 && cooldown < 60 && cooldown % 12 == 0) act(face, sound == SoundEvents.ANVIL_PLACE ? SoundEvents.CHAIN_HIT : sound == SoundEvents.FIRE_EXTINGUISH ? SoundEvents.WOOL_HIT : sound, dust);
         if (cooldown <= 0) {
-            produce();
+            if (!produce() && b.type == BuildingType.SMITHY) c.settlement.economy.liveCycle(c.data.res, Goods.PROFESSIONS.get(Goods.STONE_SMITH));
             cooldown = pace();
         }
     }
@@ -226,6 +229,11 @@ final class LifeGoal extends Goal {
         if (!go(e, 5, 1.0)) return;
         if (--cooldown > 0) return;
         cooldown = 5;
+        if (!b.pay(c.settlement.economy.market)) {
+            // Чекає на матеріал біля будови, поки його хтось не привезе.
+            cooldown = 60;
+            return;
+        }
         BlockPos placed = b.buildNext(level());
         if (placed != null) act(placed, level().getBlockState(placed).getSoundType().getPlaceSound(), true);
         if (b.done()) c.settlement.finished(level(), b);
@@ -264,23 +272,32 @@ final class LifeGoal extends Goal {
         act(p, SoundEvents.CROP_BREAK, true);
         if (s.getBlock() instanceof CropBlock crop && crop.isMaxAge(s)) {
             // Урожай понад денну норму лишається рости: нічого не зникає.
-            if (produce()) level().setBlock(p, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_ALL);
+            if (c.settlement.economy.gather("wheat", 1 + c.getRandom().nextInt(2)) > 0) {
+                level().setBlock(p, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_ALL);
+                c.data.res.cyclesToday++;
+            }
         } else if (s.isAir()) level().setBlock(p, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_ALL);
-        cooldown = Math.min(120, pace() / 2);
+        cooldown = 30;
     }
 
     private void chop(Building b) {
+        if (c.settlement.economy.full("log")) {
+            // Склад повний: ліс не рубають на смітник.
+            go(post(b), 2, 0.8);
+            return;
+        }
         if (tree.isEmpty()) {
             if (--searchDelay > 0) {
                 go(post(b), 2, 0.8);
                 return;
             }
-            searchDelay = 300;
+            searchDelay = 60;
             findTree(b);
             if (tree.isEmpty()) {
                 unreachable.clear();
                 grow(b);
-            }
+                searchDelay = 300;
+            } else cooldown = 100;
             return;
         }
         if (!go(treeFoot, 5.5, 0.95)) {
@@ -293,21 +310,74 @@ final class LifeGoal extends Goal {
             }
             return;
         }
-        cooldown--;
-        if (cooldown > 0 && cooldown % 14 == 0 && cooldown < 90) act(treeFoot, SoundEvents.WOOD_HIT, true);
-        if (cooldown > 0) return;
-        cooldown = Math.min(240, pace() / 2);
-        BlockPos log = tree.peek();
-        if (!level().getBlockState(log).is(BlockTags.LOGS)) {
-            tree.poll();
+        look(treeFoot.above());
+        if (--cooldown > 0) {
+            if (cooldown % 15 == 0) act(treeFoot.above(), SoundEvents.WOOD_HIT, true);
             return;
         }
-        if (!produce()) return;
-        tree.poll();
-        BlockState was = level().getBlockState(log);
-        act(log, SoundEvents.WOOD_BREAK, true);
-        level().removeBlock(log, false);
-        if (tree.isEmpty() && level().getBlockState(treeFoot.below()).is(BlockTags.DIRT)) level().setBlock(treeFoot, sapling(was).defaultBlockState(), Block.UPDATE_ALL);
+        // Дерево падає цілком: усі колоди йдуть на склад, листя опадає саме.
+        BlockState was = level().getBlockState(treeFoot);
+        int logs = 0;
+        while (!tree.isEmpty()) {
+            BlockPos log = tree.poll();
+            BlockState s = level().getBlockState(log);
+            if (!s.is(BlockTags.LOGS)) continue;
+            if (logs % 3 == 0) level().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), log.getX() + 0.5, log.getY() + 0.5, log.getZ() + 0.5, 8, 0.4, 0.4, 0.4, 0.05);
+            level().removeBlock(log, false);
+            logs++;
+        }
+        level().playSound(null, treeFoot, SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1f, 0.7f);
+        if (c.settlement.economy.gather("log", logs) > 0) c.data.res.cyclesToday++;
+        if (was.is(BlockTags.LOGS) && level().getBlockState(treeFoot.below()).is(BlockTags.DIRT)) level().setBlock(treeFoot, sapling(was).defaultBlockState(), Block.UPDATE_ALL);
+        if (logs >= 4) c.settlement.news(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.felled", c.data.res.name));
+        searchDelay = 40;
+    }
+
+    // ---- шахта
+
+    private final BlockPos.MutableBlockPos digAt = new BlockPos.MutableBlockPos();
+
+    /** Наступний блок кар'єру: зверху вниз, шар за шаром. Блоки біля води чи лави лишаються стінкою. */
+    private BlockPos nextInQuarry(Building b) {
+        int z0 = ua.simolab.aok.build.Blueprint.QUARRY_Z0;
+        int bottom = level().getMinY() + 6;
+        for (int y = -1; b.origin.getY() + y > bottom && y > -48; y--) for (int z = z0; z <= z0 + 4; z++) for (int x = -2; x <= 2; x++) {
+            BlockPos p = b.toWorld(new BlockPos(x, y, z));
+            BlockState s = level().getBlockState(p);
+            if (s.isAir() || !s.getFluidState().isEmpty() || s.getDestroySpeed(level(), p) < 0 || s.hasBlockEntity()) continue;
+            boolean wet = false;
+            for (Direction d : Direction.values()) if (!level().getFluidState(p.relative(d)).isEmpty()) wet = true;
+            if (!wet) return p;
+        }
+        return null;
+    }
+
+    private void dig(Building b) {
+        BlockPos at = post(b);
+        if (!go(at, 1.4, 0.9)) return;
+        BlockPos target = nextInQuarry(b);
+        if (target == null) {
+            wander(at);
+            return;
+        }
+        look(target);
+        if (--cooldown > 0) {
+            if (cooldown % 12 == 0) act(target, SoundEvents.STONE_HIT, true);
+            return;
+        }
+        cooldown = Math.max(30, (int) (60 / c.settlement.economy.productivity()));
+        BlockState s = level().getBlockState(target);
+        String good = null;
+        int n = 1;
+        if (s.is(BlockTags.IRON_ORES)) { good = "raw_iron"; n = 1 + c.getRandom().nextInt(2); }
+        else if (s.is(BlockTags.COAL_ORES)) { good = "coal"; n = 1 + c.getRandom().nextInt(2); }
+        else if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.COBBLESTONE) || s.is(BlockTags.COPPER_ORES)) good = "cobblestone";
+        // Коли склад каменю повний, шахтар зрідка все одно копає глибше до руди, а зайвий камінь іде у відвал.
+        if (good != null && good.equals("cobblestone") && c.settlement.economy.full(good) && c.getRandom().nextInt(3) != 0) return;
+        act(target, s.getSoundType().getBreakSound(), true);
+        level().removeBlock(target, false);
+        if (good != null && c.settlement.economy.gather(good, n) > 0) c.data.res.cyclesToday++;
+        if ("raw_iron".equals(good)) c.settlement.news(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.ore", c.data.res.name));
     }
 
     /** Навколо немає лісу: лісоруб садить власний гай і доглядає його. */

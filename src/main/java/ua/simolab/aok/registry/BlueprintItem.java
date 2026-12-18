@@ -41,7 +41,8 @@ public final class BlueprintItem extends Item {
         }
         if (confirm) {
             PREVIEW.remove(player.getUUID());
-            c.getItemInHand().consume(1, player);
+            // Чертіж іде в роботу навіть у творчому режимі, щоб не засмічувати інвентар.
+            c.getItemInHand().shrink(1);
         } else {
             PREVIEW.put(player.getUUID(), pos);
             player.displayClientMessage(Component.translatable("msg." + AgeOfKingdoms.ID + ".confirm"), true);

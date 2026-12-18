@@ -106,12 +106,8 @@ public final class Net {
                 BuildingType t = BuildingType.byId(a.arg);
                 if (!manage) error = msg("no_rights");
                 else if (t == BuildingType.TOWN_HALL || t.stage > s.stage) return;
-                else if (s.economy.market.stock("log") < t.logs || s.economy.market.stock("cobblestone") < t.cobble) error = msg("no_resources");
-                else {
-                    s.economy.market.export("log", t.logs);
-                    s.economy.market.export("cobblestone", t.cobble);
-                    Goods.give(p, ModContent.BLUEPRINTS.get(t).get(), 1);
-                }
+                // Матеріал списується під час будівництва, блок за блоком.
+                else Goods.give(p, ModContent.BLUEPRINTS.get(t).get(), 1);
             }
             default -> {
                 return;

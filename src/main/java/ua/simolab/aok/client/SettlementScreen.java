@@ -295,7 +295,7 @@ public final class SettlementScreen extends Screen {
         for (int i = 0; i < goods.size(); i++) {
             CompoundTag e = goods.getCompoundOrEmpty(i);
             String id = e.getStringOr("id", "bread");
-            int y = 105 + i * 14, price = e.getIntOr("price", 0), base = e.getIntOr("base", 0);
+            int y = 105 + i * 13, price = e.getIntOr("price", 0), base = e.getIntOr("base", 0);
             g.pose().pushMatrix();
             g.pose().translate(left + 98, top + y);
             g.pose().scale(0.75f, 0.75f);
@@ -304,7 +304,7 @@ public final class SettlementScreen extends Screen {
             at(g, Component.translatable("good." + AgeOfKingdoms.ID + "." + id), UI, 113, y + 2, TEXT);
             right(g, n(e.getIntOr("stock", 0)), BOLD, 196, y + 2, BRIGHT);
             money(g, price, 236, y + 2, price > base ? RED : price < base ? GREEN : BRIGHT);
-            if (i < goods.size() - 1) line(g, 98, 238, y + 12);
+            if (i < goods.size() - 1) line(g, 98, 238, y + 11);
         }
         g.fill(left + 276, top + 90, left + 278, top + 204, 0xFF8A6C40);
         at(g, gui("flow"), BOLD, 286, 88, GOLD);

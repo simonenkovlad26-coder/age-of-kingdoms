@@ -25,6 +25,7 @@ import ua.simolab.aok.world.WorldState;
 final class ServerScenario {
     private static int ticks;
     private static int phase;
+    private static final java.util.Map<java.util.UUID, Integer> DAYS = new java.util.HashMap<>();
     private static int until;
     private static final List<BuildingType> QUEUE = new ArrayList<>();
     private static final List<String> FAILED = new ArrayList<>();
@@ -78,7 +79,7 @@ final class ServerScenario {
             long t = level.getDayTime() % 24000;
             boolean all = true;
             for (Settlement s : w.settlements) all &= s.unfinished() == null;
-            if (t > 10500 && !all && t < 11000) level.setDayTime(level.getDayTime() - 9000);
+            if (t > 10500 && !all && t < 11000) level.setDayTime(level.getDayTime() - 6000);
             if (all || ticks > until) {
                 for (Settlement s : w.settlements) {
                     Building u = s.unfinished();
@@ -129,8 +130,17 @@ final class ServerScenario {
             level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 3000);
             next(7, 200);
         } else if (phase == 7 && ticks > until) {
+            // Перевірка лічильника днів: вечір, а потім /time set day.
+            for (Settlement s : w.settlements) DAYS.put(s.id, s.economy.day());
+            level.setDayTime(level.getDayTime() / 24000 * 24000 + 20000);
+            next(8, 40);
+        } else if (phase == 8 && ticks > until) {
+            level.setDayTime(1000);
+            next(9, 40);
+        } else if (phase == 9 && ticks > until) {
+            for (Settlement s : w.settlements) check(s.economy.day() == DAYS.get(s.id) + 1, s.culture.id + " day counted after time set day: " + DAYS.get(s.id) + " -> " + s.economy.day());
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
-            phase = 8;
+            phase = 10;
             server.halt(false);
         }
     }
