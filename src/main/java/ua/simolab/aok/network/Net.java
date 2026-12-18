@@ -72,7 +72,7 @@ public final class Net {
         channel.send(new Action(settlement, what, arg, amount), PacketDistributor.SERVER.noArg());
     }
 
-    private static Component msg(String key) { return Component.translatable("msg." + AgeOfKingdoms.ID + "." + key); }
+    private static Component msg(String key, Object... args) { return Component.translatable("msg." + AgeOfKingdoms.ID + "." + key, args); }
 
     private static void handle(Action a, CustomPayloadEvent.Context c) {
         ServerPlayer p = c.getSender();
