@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " i ",
+  " i ",
+  "lsl"
+ ],
+ "key": {
+  "i": "minecraft:iron_ingot",
+  "s": "minecraft:stick",
+  "l": "minecraft:leather"
+ },
+ "result": {
+  "id": "age_of_kingdoms:arming_sword",
+  "count": 1
+ }
+}

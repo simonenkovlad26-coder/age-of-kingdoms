@@ -19,6 +19,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -38,6 +39,7 @@ import ua.simolab.aok.AgeOfKingdoms;
 import ua.simolab.aok.culture.Culture;
 import ua.simolab.aok.network.Net;
 import ua.simolab.aok.world.CitizenData;
+import ua.simolab.aok.registry.ModContent;
 import ua.simolab.aok.world.Settlement;
 
 /** Фігура жителя. Не зберігається: запис живе в поселенні, тому дублювання неможливе. */
@@ -46,6 +48,7 @@ public final class CitizenEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> CULTURE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> JOB = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BOOLEAN);
 
     public Settlement settlement;
     public CitizenData data;
@@ -88,17 +91,57 @@ public final class CitizenEntity extends PathfinderMob {
         LIVE.put(d.id, this);
     }
 
+    private String gearKey = "";
+
     private void refreshJob() {
         String job = data.res.profession.id();
-        if (job.equals(entityData.get(JOB))) return;
+        String key = job + data.rank() + data.armed + data.armored + data.child();
+        if (key.equals(gearKey)) return;
+        gearKey = key;
         entityData.set(JOB, job);
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(tool(job)));
-        boolean guard = job.equals("guard");
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(guard ? 40 : 20);
-        getAttribute(Attributes.ARMOR).setBaseValue(guard ? 10 : 0);
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(guard ? 4 * settlement.culture.factor("melee") : 2);
+        entityData.set(CHILD, data.child());
+        boolean guard = job.equals("guard"), warrior = data.warrior();
+        int rank = data.rank();
+        ItemStack hand = warrior ? new ItemStack(archer() ? ModContent.LONGBOW.get() : data.armed ? ModContent.WEAPONS.get(settlement.culture).get() : Items.STONE_AXE) : new ItemStack(tool(job));
+        setItemSlot(EquipmentSlot.MAINHAND, hand);
+        double hp = warrior ? 30 + 6 * rank : guard ? 40 : data.child() ? 12 : 20;
+        double armor = warrior ? (data.armored ? 10 : 4) + rank : guard ? 10 : 0;
+        double dmg = warrior ? (data.armed ? 6 : 3) * settlement.culture.factor("melee") * (1 + 0.15 * (rank - 1)) : guard ? 4 * settlement.culture.factor("melee") : 2;
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
+        getAttribute(Attributes.ARMOR).setBaseValue(armor);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(dmg);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(warrior ? 0.31 : data.child() ? 0.32 : 0.28);
         setHealth(getMaxHealth());
     }
+
+    /** Англійська дружина наполовину складається з лучників із довгими луками. */
+    public boolean archer() { return data != null && data.warrior() && settlement.culture == Culture.ENGLISH && (data.id.hashCode() & 1) == 0; }
+
+    public boolean isWarrior() { return job().equals("warrior"); }
+
+    public boolean isChildCitizen() { return entityData.get(CHILD); }
+
+    /** Чи вороги: дружина в набігу та захисники поселення, на яке набіг. */
+    public static boolean hostile(CitizenEntity a, CitizenEntity b) {
+        if (a.settlement == null || b.settlement == null || a.settlement == b.settlement || !b.isGuard()) return false;
+        boolean aRaids = a.isWarrior() && a.settlement.army.mode == ua.simolab.aok.world.Army.Mode.RAID && b.settlement.id.equals(a.settlement.army.target);
+        boolean bRaids = b.isWarrior() && b.settlement.army.mode == ua.simolab.aok.world.Army.Mode.RAID && a.settlement.id.equals(b.settlement.army.target);
+        return aRaids || bRaids;
+    }
+
+    private int shootIn;
+
+    private void shoot(LivingEntity t) {
+        net.minecraft.world.entity.projectile.Arrow arrow = new net.minecraft.world.entity.projectile.Arrow(level(), this, new ItemStack(Items.ARROW), getMainHandItem());
+        double dx = t.getX() - getX(), dy = t.getY(0.33) - arrow.getY(), dz = t.getZ() - getZ();
+        arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2, dz, 1.8f, 6f);
+        arrow.setBaseDamage(2.5 + data.rank() * 0.5);
+        arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+        level().addFreshEntity(arrow);
+        playSound(net.minecraft.sounds.SoundEvents.ARROW_SHOOT, 1f, 1f / (getRandom().nextFloat() * 0.4f + 0.8f));
+        swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
 
     private Item tool(String job) {
         return switch (job) {
@@ -120,27 +163,33 @@ public final class CitizenEntity extends PathfinderMob {
 
     public String job() { return entityData.get(JOB); }
 
-    public boolean isGuard() { return job().equals("guard"); }
+    /** Озброєний: варта або дружина. Не тікає, б'ється. */
+    public boolean isGuard() { String j = job(); return j.equals("guard") || j.equals("warrior"); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(CULTURE, 0);
         b.define(SKIN, 0);
         b.define(JOB, "");
+        b.define(CHILD, false);
     }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true) {
-            @Override public boolean canUse() { return isGuard() && super.canUse(); }
+            @Override public boolean canUse() { return isGuard() && !archer() && super.canUse(); }
+            @Override public boolean canContinueToUse() { return isGuard() && !archer() && super.canContinueToUse(); }
         });
         goalSelector.addGoal(3, new FleeGoal(this));
         goalSelector.addGoal(5, new LifeGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }
         });
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> true) {
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, CitizenEntity.class, 10, true, false, (target, level) -> target instanceof CitizenEntity o && hostile(this, o)) {
+            @Override public boolean canUse() { return isGuard() && super.canUse(); }
+        });
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> true) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }
         });
     }
@@ -207,6 +256,17 @@ public final class CitizenEntity extends PathfinderMob {
         if (data == null || settlement == null || LIVE.get(data.id) != this || settlement.citizen(data.id) != data) {
             discard();
             return;
+        }
+        LivingEntity tgt = getTarget();
+        if (archer() && tgt != null && tgt.isAlive()) {
+            double d = distanceToSqr(tgt);
+            getLookControl().setLookAt(tgt, 30, 30);
+            if (d < 144 && hasLineOfSight(tgt)) getNavigation().stop();
+            else if (tickCount % 10 == 0) getNavigation().moveTo(tgt, 1.1);
+            if (--shootIn <= 0 && d < 400 && hasLineOfSight(tgt)) {
+                shoot(tgt);
+                shootIn = Math.max(18, 34 - 3 * data.rank());
+            }
         }
         if (speech > 0 && --speech == 0) {
             setCustomName(Component.literal(data.res.name));

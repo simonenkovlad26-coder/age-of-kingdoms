@@ -18,8 +18,8 @@ import ua.simolab.aok.registry.ModContent;
 public final class Goods {
     public static final Map<String, Integer> PRICES = Map.ofEntries(Map.entry("wheat", 2), Map.entry("bread", 8), Map.entry("log", 3), Map.entry("cobblestone", 1),
             Map.entry("raw_iron", 10), Map.entry("coal", 4), Map.entry("stone_axe", 12), Map.entry("iron_axe", 50),
-            Map.entry("meat", 5), Map.entry("fish", 4), Map.entry("leather", 7));
-    public static final List<String> ORDER = List.of("bread", "wheat", "meat", "fish", "log", "cobblestone", "raw_iron", "coal", "leather", "stone_axe", "iron_axe");
+            Map.entry("meat", 5), Map.entry("fish", 4), Map.entry("leather", 7), Map.entry("weapon", 60), Map.entry("armor", 80));
+    public static final List<String> ORDER = List.of("bread", "wheat", "meat", "fish", "log", "cobblestone", "raw_iron", "coal", "leather", "stone_axe", "iron_axe", "weapon", "armor");
     /** Що купують каравани: головне джерело монет ззовні. */
     public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32, "meat", 24, "fish", 24, "leather", 16);
     /** Харчі, на які діє комора. */
@@ -27,7 +27,7 @@ public final class Goods {
     public static final Map<String, Profession> PROFESSIONS = new LinkedHashMap<>();
     public static final String NONE = "none";
     /** Запасний рецепт кузні: кам'яні сокири, поки немає заліза. */
-    public static final String STONE_SMITH = "stone_smith";
+    public static final String STONE_SMITH = "stone_smith", WEAPON_SMITH = "weapon_smith", ARMOR_SMITH = "armor_smith";
 
     static {
         job("builder", Map.of(), Map.of(), 0);
@@ -38,6 +38,11 @@ public final class Goods {
         job("blacksmith", Map.of("raw_iron", 3, "coal", 1, "log", 1), Map.of("iron_axe", 1), 4);
         job(STONE_SMITH, Map.of("cobblestone", 3, "log", 1), Map.of("stone_axe", 1), 6);
         job("trader", Map.of(), Map.of(), 0);
+        job("warrior", Map.of(), Map.of(), 0);
+        job("child", Map.of(), Map.of(), 0);
+        // Кузня для дружини: зброя й обладунок культури.
+        job(WEAPON_SMITH, Map.of("raw_iron", 2, "coal", 1, "log", 1), Map.of("weapon", 1), 3);
+        job(ARMOR_SMITH, Map.of("raw_iron", 3, "coal", 1, "leather", 2), Map.of("armor", 1), 2);
         job("hunter", Map.of(), Map.of(), 0);
         job("fisher", Map.of(), Map.of(), 0);
         job("innkeeper", Map.of(), Map.of(), 0);
@@ -64,6 +69,8 @@ public final class Goods {
             case "meat" -> Items.BEEF;
             case "fish" -> Items.COD;
             case "leather" -> Items.LEATHER;
+            case "weapon" -> Items.IRON_SWORD;
+            case "armor" -> Items.IRON_CHESTPLATE;
             default -> Items.IRON_AXE;
         };
     }

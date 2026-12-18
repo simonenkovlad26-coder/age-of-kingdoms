@@ -26,7 +26,7 @@ import ua.simolab.aok.world.WorldState;
 final class ServerScenario {
     private static int ticks;
     private static int phase;
-    private static final java.util.Map<java.util.UUID, Integer> DAYS = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Integer> DAYS = new java.util.HashMap<>(), POP = new java.util.HashMap<>();
     private static int until;
     private static final List<BuildingType> QUEUE = new ArrayList<>();
     private static final List<String> FAILED = new ArrayList<>();
@@ -155,6 +155,24 @@ final class ServerScenario {
             if (!all && ticks <= until) return;
             next(70, 0);
         } else if (phase == 70) {
+            // 0.4: дружина, здобич, нові жителі.
+            for (Settlement s : w.settlements) {
+                s.economy.treasury += 500;
+                s.economy.market.add("weapon", 2);
+                s.economy.market.add("armor", 1);
+                for (int i = 0; i < 3; i++) {
+                    Component e = s.recruit();
+                    if (e != null) log("{} recruit: {}", s.culture.id, e.getString());
+                }
+                check(s.warriors() == 3, s.culture.id + " recruited " + s.warriors() + " of max " + s.maxWarriors());
+                s.economy.happiness = 85;
+                s.economy.market.add("bread", 400);
+                POP.put(s.id, s.citizens.size());
+            }
+            Settlement a = w.settlements.get(0), b = w.settlements.get(1);
+            long before = a.economy.treasury, theirs = b.economy.treasury;
+            a.plunder(level, b);
+            check(a.economy.treasury > before && b.economy.treasury < theirs, "plunder moves treasury " + (a.economy.treasury - before));
             for (Settlement s : w.settlements) {
                 Building wall = Walls.current(s);
                 check(s.buildings.getFirst().level == 2 && s.buildings.getFirst().done(), s.culture.id + " town hall level 2 built");
@@ -170,6 +188,10 @@ final class ServerScenario {
             level.setDayTime(1000);
             next(9, 40);
         } else if (phase == 9 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                check(s.citizens.size() > POP.get(s.id), s.culture.id + " population grew " + POP.get(s.id) + " -> " + s.citizens.size() + " children " + s.citizens.stream().filter(c -> c.child()).count());
+                check(s.warriors() == 3 && s.citizens.stream().filter(c -> c.warrior()).allMatch(c -> CitizenEntity.isLive(c.id)), s.culture.id + " warriors alive");
+            }
             for (Settlement s : w.settlements) check(s.economy.day() == DAYS.get(s.id) + 1, s.culture.id + " day counted after time set day: " + DAYS.get(s.id) + " -> " + s.economy.day());
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
             phase = 10;

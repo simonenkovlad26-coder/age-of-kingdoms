@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " Ls",
+  "L s",
+  " Ls"
+ ],
+ "key": {
+  "L": "#minecraft:logs",
+  "s": "minecraft:string"
+ },
+ "result": {
+  "id": "age_of_kingdoms:longbow",
+  "count": 1
+ }
+}

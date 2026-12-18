@@ -256,6 +256,89 @@ for k in KS: png(f'gear/{k}_flag',flag(k))
 js(R/'data/minecraft/tags/block/mineable/pickaxe.json',{'values':mine['pickaxe']}); js(R/'data/minecraft/tags/block/mineable/axe.json',{'values':mine['axe']})
 for nm,suf in(('stairs','_stairs'),('slabs','_slab')):
     v=[f'{NS}:{n}{suf}' for n in('nord_shingles','clay_tiles','roman_tiles','kawara_tiles','marble')]; js(R/f'data/minecraft/tags/block/{nm}.json',{'values':v}); js(R/f'data/minecraft/tags/item/{nm}.json',{'values':v})
+
+# ---- 0.4: зброя, обладунки, лук, ріг
+def px(rows,pal):
+    a=np.zeros((16,16,4))
+    for y,r in enumerate(rows):
+        for x,ch in enumerate(r):
+            if ch!='.': a[y,x]=(*pal[ch],255)
+    return a
+STEEL={'#':(205,210,214),'d':(130,136,142),'w':(92,62,38),'g':(214,170,60),'l':(70,46,30),'r':(170,40,34),'b':(36,36,44),'c':(232,226,210)}
+WEAP={
+'bearded_axe':['................','.....dd.........','....d###d.......','....##.##.......','....#...#.......','.....#.ww.......','.......w#.......','......w..#......','.....w....#.....','....w...........','...w............','..w.............','.l..............','l...............','................','................'],
+'arming_sword':['................','..............#.','.............##.','............##..','...........##...','..........##....','.........##.....','........##......','...g...##.......','....g.##........','.....gg.........','.....lg.........','....l..g........','...l............','..g.............','................'],
+'gladius':['................','................','.............#..','............##..','...........###..','..........###...','.........###....','........###.....','.....gg.##......','......gg#.......','......lgg.......','.....l..g.......','....g...........','................','................','................'],
+'katana':['...............#','..............#.','.............#d.','............#d..','...........#d...','..........#d....','.........#d.....','........#d......','.......#d.......','.....gg#........','......gg........','.....bb.........','....bb..........','...bb...........','..b.............','................'],
+}
+for n,rows in WEAP.items():
+    png(f'item/{n}',px(rows,STEEL)); js(A/f'models/item/{n}.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{NS}:item/{n}'}}); item_def(n,f'{NS}:item/{n}')
+recipes={'bearded_axe':(['iii','is ',' s '],{'i':'minecraft:iron_ingot','s':'minecraft:stick'}),'arming_sword':([' i ',' i ','lsl'],{'i':'minecraft:iron_ingot','s':'minecraft:stick','l':'minecraft:leather'}),
+ 'gladius':([' i ','lil',' s '],{'i':'minecraft:iron_ingot','s':'minecraft:stick','l':'minecraft:leather'}),'katana':(['  i',' i ','s  '],{'i':'minecraft:iron_ingot','s':'minecraft:stick'})}
+for n,(pat,key) in recipes.items(): shaped(n,pat,key)
+# Довгий лук: тис, вищий за звичайний лук.
+def bow(stage):
+    a=np.zeros((16,16,4)); wood=(120,78,40); st=(220,220,210)
+    for i in range(14):
+        x=1+i; y=14-i
+        if 0<=x<16 and 0<=y<16: a[y,x]=(*wood,255)
+    off=[0,2,3,4][stage]
+    for i in range(12):
+        a[min(15,13-i+0),max(0,1+i-0-0)]=a[min(15,13-i),max(0,1+i)]
+    for t in range(3,13):
+        x=t-off//2; y=t+off//2
+        if 0<=x<16 and 0<=y<16 and a[y,x,3]==0: a[y,x]=(*st,255)
+    return a
+for k,suf in enumerate(['','_pulling_0','_pulling_1','_pulling_2']):
+    png(f'item/longbow{suf}',bow(k)); js(A/f'models/item/longbow{suf}.json',{'parent':'minecraft:item/bow','textures':{'layer0':f'{NS}:item/longbow{suf}'}})
+js(A/'items/longbow.json',{'model':{'type':'minecraft:condition','property':'minecraft:using_item','on_false':{'type':'minecraft:model','model':f'{NS}:item/longbow'},
+  'on_true':{'type':'minecraft:range_dispatch','property':'minecraft:use_duration','scale':0.05,'entries':[{'threshold':0.65,'model':{'type':'minecraft:model','model':f'{NS}:item/longbow_pulling_1'}},{'threshold':0.9,'model':{'type':'minecraft:model','model':f'{NS}:item/longbow_pulling_2'}}],
+  'fallback':{'type':'minecraft:model','model':f'{NS}:item/longbow_pulling_0'}}}})
+shaped('longbow',[' Ls','L s',' Ls'],{'L':'#minecraft:logs','s':'minecraft:string'})
+horn=px(['................','................','..........cc....','.........cccc...','........ccllc...','.......ccll.....','......ccll......','.....ccl........','....ccl.........','...ccl..........','..ccl...........','..cl............','..g.............','................','................','................'],{'c':(214,196,160),'l':(92,62,38),'g':(214,170,60)})
+png('item/war_horn',horn); js(A/'models/item/war_horn.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/war_horn'}}); item_def('war_horn',f'{NS}:item/war_horn')
+js(D/'recipe/war_horn.json',{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':['minecraft:bone','minecraft:bone','minecraft:leather','minecraft:iron_nugget'],'result':{'id':f'{NS}:war_horn','count':1}})
+# Обладунки: текстура тіла 64×32 у розкладці скіна, значок предмета.
+ARM={'nord':((150,154,160),(92,62,38),(40,70,140)),'english':((170,172,176),(110,32,30),(230,230,230)),'roman':((196,160,90),(150,30,28),(214,170,60)),'japanese':((44,44,52),(150,30,28),(214,170,60))}
+for k,(metal,cloth,trim) in ARM.items():
+    t=np.zeros((32,64,4)); r=np.random.default_rng(len(k))
+    def fill(x0,y0,x1,y1,c,v=.08):
+        for y in range(y0,y1):
+            for x in range(x0,x1): f=1+(r.random()-.5)*2*v; t[y,x]=(*[min(255,ch*f) for ch in c],255)
+    # Шолом: бічні та верхні грані голови.
+    fill(0,0,32,8,metal); fill(0,8,32,16,metal)
+    for x in range(8,16): t[15,x]=(*trim,255)
+    if k=='nord':
+        for y in range(8,16): t[y,11]=t[y,12]=(*[c*.8 for c in metal],255)
+        for y in range(10,14): t[y,3]=(*metal,255)
+    if k=='english':
+        fill(0,14,32,16,[c*.85 for c in metal])
+    if k=='roman':
+        for x in range(10,14): t[0:8,x]=(*cloth,255)
+    if k=='japanese':
+        fill(0,13,32,16,cloth); t[9:11,11:13]=(*trim,255)
+    # Тулуб і руки.
+    fill(16,16,40,32,metal if k!='english' else cloth); fill(40,16,56,32,metal)
+    if k=='nord':
+        for y in range(20,32,2): t[y,16:40,:3]*=.82
+    if k=='english':
+        for y in range(20,32,3):
+            for x in range(20,28,2): t[y,x]=(*metal,255)
+    if k=='roman':
+        for y in range(20,32,3): t[y,16:40]=(*[c*.7 for c in metal],255)
+        fill(20,30,28,32,cloth)
+    if k=='japanese':
+        for y in range(20,32,2): t[y,16:40]=(*cloth,255) if y%4==0 else t[y,16:40]
+        fill(40,16,56,20,cloth)
+    png(f'entity/equipment/humanoid/{k}',t)
+    js(A/f'equipment/{k}.json',{'layers':{'humanoid':[{'texture':f'{NS}:{k}'}]}})
+    for part,rows in (('helmet',['................','................','.....######.....','....########....','...##########...','...###tttt###...','...##......##...','...##......##...','...##......##...','................','................','................','................','................','................','................']),
+                      ('armor',['................','...##.....##....','..####...####...','..############..','..############..','...##########...','...####tt####...','...##########...','...##########...','...##########...','...##########...','...##########...','....########....','................','................','................'])):
+        n=f'{k}_{part}'; png(f'item/{n}',px(rows,{'#':metal if not(k=='english' and part=='armor') else cloth,'t':trim}))
+        js(A/f'models/item/{n}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{n}'}}); item_def(n,f'{NS}:item/{n}')
+    shaped(f'{k}_helmet',['ili','i i'],{'i':'minecraft:iron_ingot','l':'minecraft:leather'})
+    shaped(f'{k}_armor',['i i','ili','iii'],{'i':'minecraft:iron_ingot','l':'minecraft:leather'})
+
 for l in (R.parents[2]/'tools/lang.txt').read_text('utf8').splitlines():
     if l.strip() and not l.startswith('#'):
         k,u,r_,e=[q.strip() for q in l.split('|')]; lang(k.replace('~',NS),u,r_,e)

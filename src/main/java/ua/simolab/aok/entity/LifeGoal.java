@@ -68,13 +68,17 @@ final class LifeGoal extends Goal {
         long t = Math.floorMod(level().getDayTime() - c.shift(), 24000L);
         boolean guard = c.isGuard();
         boolean night = t >= 13500 && t < 23300;
-        if (night && !guard) {
+        boolean warrior = c.isWarrior();
+        boolean marching = warrior && c.settlement.army.mode != ua.simolab.aok.world.Army.Mode.HOME;
+        if (night && (!guard || warrior && !marching)) {
             sleep();
             return;
         }
         if (c.isSleeping()) c.stopSleeping();
         c.chatter(t < 11000 && !guard);
-        if (guard) patrol();
+        if (c.data.child()) play();
+        else if (warrior) army(t < 11000);
+        else if (guard) patrol();
         else if (t < 11000) work();
         else leisure();
     }
@@ -243,9 +247,138 @@ final class LifeGoal extends Goal {
         cooldown--;
         if (cooldown > 0 && cooldown < 60 && cooldown % 12 == 0) act(face, sound == SoundEvents.ANVIL_PLACE ? SoundEvents.CHAIN_HIT : sound == SoundEvents.FIRE_EXTINGUISH ? SoundEvents.WOOL_HIT : sound, dust);
         if (cooldown <= 0) {
-            if (!produce() && b.type == BuildingType.SMITHY) c.settlement.economy.liveCycle(c.data.res, Goods.PROFESSIONS.get(Goods.STONE_SMITH));
+            if (b.type == BuildingType.SMITHY) smith();
+            else produce();
             cooldown = pace();
         }
+    }
+
+    /** Коваль спершу забезпечує дружину, потім сокири, а без заліза робить кам'яні. */
+    private void smith() {
+        var e = c.settlement.economy;
+        int army = c.settlement.maxWarriors();
+        if (army > 0 && e.market.stock("weapon") < c.settlement.warriors() / 2 + 3 && e.liveCycle(c.data.res, Goods.PROFESSIONS.get(Goods.WEAPON_SMITH))) return;
+        if (army > 0 && e.market.stock("armor") < c.settlement.warriors() / 2 + 2 && e.liveCycle(c.data.res, Goods.PROFESSIONS.get(Goods.ARMOR_SMITH))) return;
+        if (produce()) return;
+        e.liveCycle(c.data.res, Goods.PROFESSIONS.get(Goods.STONE_SMITH));
+    }
+
+    // ---- діти
+
+    private BlockPos playAt;
+
+    /** Діти бігають біля дому й ратуші та граються одне з одним. */
+    private void play() {
+        if (playAt == null || go(playAt, 2, 1.1) && --cooldown <= 0) {
+            List<CitizenEntity> kids = level().getEntitiesOfClass(CitizenEntity.class, c.getBoundingBox().inflate(20), o -> o != c && o.isChildCitizen());
+            BlockPos base = !kids.isEmpty() && c.getRandom().nextBoolean() ? kids.get(0).blockPosition() : c.settlement.buildings.getFirst().entrance();
+            playAt = near(base, c.getRandom().nextInt(11) - 5, c.getRandom().nextInt(11) - 5);
+            cooldown = 20 + c.getRandom().nextInt(60);
+        }
+    }
+
+    // ---- дружина
+
+    private BlockPos slot(BlockPos at, Direction facing) {
+        List<java.util.UUID> army = c.settlement.citizens.stream().filter(o -> o.warrior()).map(o -> o.id).sorted().toList();
+        int i = Math.max(0, army.indexOf(c.data.id));
+        // Шеренги по п'ять позаду ватажка.
+        int row = i / 5 + 1, col = i % 5 - 2;
+        Direction side = facing.getClockWise();
+        return at.relative(facing.getOpposite(), row * 2).relative(side, col * 2);
+    }
+
+    private void army(boolean day) {
+        var a = c.settlement.army;
+        net.minecraft.server.level.ServerPlayer leader = a.player == null ? null : level().getServer().getPlayerList().getPlayer(a.player);
+        if (leader != null && leader.level() != level()) leader = null;
+        switch (a.mode) {
+            case FOLLOW -> {
+                if (leader == null) { train(day); return; }
+                if (c.getTarget() == null) {
+                    // Б'ємо того, хто напав на ватажка або на кого напав він.
+                    net.minecraft.world.entity.LivingEntity foe = leader.getLastHurtByMob() != null ? leader.getLastHurtByMob() : leader.getLastHurtMob();
+                    if (foe != null && foe.isAlive() && foe != c && !(foe instanceof CitizenEntity o && o.settlement == c.settlement) && foe.distanceToSqr(c) < 900) c.setTarget(foe);
+                }
+                if (c.getTarget() != null) return;
+                if (c.distanceToSqr(leader) > 48 * 48) {
+                    c.teleportTo(leader.getX(), leader.getY(), leader.getZ());
+                    return;
+                }
+                BlockPos at = Settlement.surface(level(), slot(leader.blockPosition(), leader.getDirection()));
+                go(at, 1.5, c.distanceToSqr(leader) > 100 ? 1.3 : 1.0);
+            }
+            case HOLD -> {
+                if (c.getTarget() != null || a.point == null) return;
+                go(Settlement.surface(level(), slot(a.point, Direction.NORTH)), 1.5, 1.1);
+            }
+            case ATTACK -> {
+                net.minecraft.world.entity.Entity t = a.target == null ? null : level().getEntity(a.target);
+                if (t instanceof net.minecraft.world.entity.LivingEntity l && l.isAlive()) c.setTarget(l);
+                else a.set(leader != null ? ua.simolab.aok.world.Army.Mode.FOLLOW : ua.simolab.aok.world.Army.Mode.HOME, null, null, null);
+            }
+            case DEFEND -> {
+                Settlement s = byId(a.target);
+                if (s == null) { a.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null); return; }
+                if (c.getTarget() != null) return;
+                BlockPos hall = s.buildings.getFirst().entrance();
+                if (c.blockPosition().distSqr(hall) > 160 * 160) {
+                    // Похід до іншого села через незавантажені землі: дружина приходить туди сама.
+                    BlockPos at = Settlement.surface(level(), slot(hall, Direction.NORTH));
+                    if (level().isLoaded(at)) c.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                    return;
+                }
+                if (go(Settlement.surface(level(), slot(hall, Direction.NORTH)), 2, 1.0) && c.tickCount % 100 == 0) look(hall.offset(c.getRandom().nextInt(21) - 10, 0, c.getRandom().nextInt(21) - 10));
+            }
+            case RAID -> raid(a, leader);
+            default -> train(day);
+        }
+    }
+
+    private void raid(ua.simolab.aok.world.Army a, net.minecraft.server.level.ServerPlayer leader) {
+        Settlement enemy = byId(a.target);
+        if (enemy == null) { a.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null); return; }
+        if (c.getTarget() != null) return;
+        BlockPos hall = enemy.buildings.getFirst().entrance();
+        if (c.blockPosition().distSqr(hall) > 40 * 40) {
+            // Іде на ворога; якщо відстав від ватажка, наздоганяє його.
+            if (leader != null && c.distanceToSqr(leader) > 48 * 48 && leader.blockPosition().distSqr(hall) < c.blockPosition().distSqr(hall)) {
+                c.teleportTo(leader.getX(), leader.getY(), leader.getZ());
+                return;
+            }
+            BlockPos step = c.blockPosition().offset(Integer.signum(hall.getX() - c.getBlockX()) * 12, 0, Integer.signum(hall.getZ() - c.getBlockZ()) * 12);
+            go(Settlement.surface(level(), step), 2, 1.15);
+            return;
+        }
+        go(Settlement.surface(level(), slot(hall, Direction.NORTH)), 2, 1.15);
+        // Біля ратуші й нікого, хто боронить: поселення взяте.
+        if (c.tickCount % 40 == 0 && c.blockPosition().distSqr(hall) < 12 * 12) {
+            boolean defended = level().getEntitiesOfClass(CitizenEntity.class, new net.minecraft.world.phys.AABB(hall).inflate(32, 12, 32), o -> o.settlement == enemy && o.isGuard() && o.isAlive()).size() > 0;
+            if (!defended) c.settlement.plunder(level(), enemy);
+        }
+    }
+
+    private Settlement byId(java.util.UUID id) {
+        if (id == null) return null;
+        for (Settlement s : ua.simolab.aok.world.WorldState.get(level().getServer()).settlements) if (s.id.equals(id)) return s;
+        return null;
+    }
+
+    /** Удень дружина вчиться біля казарми, увечері відпочиває. */
+    private void train(boolean day) {
+        Building b = c.settlement.buildings.stream().filter(x -> x.type == BuildingType.BARRACKS && x.done()).findFirst().orElse(null);
+        if (b == null || !day) {
+            leisure();
+            return;
+        }
+        BlockPos at = post(b);
+        if (!go(at, 2.5, 0.9)) return;
+        if (--cooldown > 0) return;
+        cooldown = 25 + c.getRandom().nextInt(15);
+        look(at.relative(b.front, 2).above());
+        c.swing(InteractionHand.MAIN_HAND);
+        level().playSound(null, c.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 0.4f, 0.9f + c.getRandom().nextFloat() * 0.3f);
+        c.data.res.cyclesToday++;
     }
 
     private void build() {

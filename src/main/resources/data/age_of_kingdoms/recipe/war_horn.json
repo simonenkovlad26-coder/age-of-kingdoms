@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:bone",
+  "minecraft:bone",
+  "minecraft:leather",
+  "minecraft:iron_nugget"
+ ],
+ "result": {
+  "id": "age_of_kingdoms:war_horn",
+  "count": 1
+ }
+}

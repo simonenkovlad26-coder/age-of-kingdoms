@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "i i",
+  "ili",
+  "iii"
+ ],
+ "key": {
+  "i": "minecraft:iron_ingot",
+  "l": "minecraft:leather"
+ },
+ "result": {
+  "id": "age_of_kingdoms:roman_armor",
+  "count": 1
+ }
+}

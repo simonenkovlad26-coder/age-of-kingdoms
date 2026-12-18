@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "  i",
+  " i ",
+  "s  "
+ ],
+ "key": {
+  "i": "minecraft:iron_ingot",
+  "s": "minecraft:stick"
+ },
+ "result": {
+  "id": "age_of_kingdoms:katana",
+  "count": 1
+ }
+}

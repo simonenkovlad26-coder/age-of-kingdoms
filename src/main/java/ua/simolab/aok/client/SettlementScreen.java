@@ -34,7 +34,7 @@ public final class SettlementScreen extends Screen {
     private static final int GOLD = 0xFFEEBF5E;
     private static final int GREEN = 0xFFA9CF74;
     private static final int RED = 0xFFE58A6C;
-    private static final String[] TABS = {"overview", "people", "economy", "build"};
+    private static final String[] TABS = {"overview", "people", "economy", "build", "army"};
 
     private CompoundTag data;
     private int tab;
@@ -120,7 +120,7 @@ public final class SettlementScreen extends Screen {
         int x = 97;
         for (int i = 0; i < TABS.length; i++) {
             Component t = gui("tab." + TABS[i]);
-            int w = Math.max(52, font.width(font(t, BOLD)) + 14), n = i;
+            int w = Math.max(44, font.width(font(t, BOLD)) + 10), n = i;
             addRenderableWidget(new Board(x, 69, w, 15, t, tab == i, tab == i ? BOLD : UI, () -> show(n)));
             x += w + 4;
         }
@@ -160,6 +160,21 @@ public final class SettlementScreen extends Screen {
                 }
                 board(288, 176, 88, 13, gui("put"), false, () -> ask("coins_in", "", shift() ? 2304 : 100));
                 if (manage()) board(288, 191, 88, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
+            }
+            case "army" -> {
+                if (!manage()) break;
+                board(288, 90, 88, 13, gui("recruit"), false, () -> ask("recruit", "", 1));
+                board(288, 105, 88, 13, gui("dismiss"), false, () -> ask("dismiss", "", 1));
+                board(288, 124, 88, 13, gui("army.follow"), false, () -> ask("army", "follow", 1));
+                board(288, 139, 88, 13, gui("army.home"), false, () -> ask("army", "home", 1));
+                board(288, 158, 88, 13, gui("horn"), false, () -> ask("horn", "", 1));
+                ListTag l = data.getListOrEmpty("targets");
+                for (int i = 0; i < Math.min(4, l.size()); i++) {
+                    CompoundTag e = l.getCompoundOrEmpty(i);
+                    boolean own = e.getBooleanOr("own", false);
+                    String tid = e.getStringOr("id", "");
+                    board(222, 152 + i * 13, 50, 12, gui(own ? "defend" : "raid"), false, () -> ask("army", (own ? "defend:" : "raid:") + tid, 1));
+                }
             }
             case "build" -> {
                 BuildingType[] all = BuildingType.values();
@@ -241,6 +256,7 @@ public final class SettlementScreen extends Screen {
             case "people" -> people(g);
             case "economy" -> economy(g);
             case "build" -> build(g);
+            case "army" -> army(g);
             default -> overview(g);
         }
     }
@@ -388,6 +404,27 @@ public final class SettlementScreen extends Screen {
         }
         int pages = (all.length + ROWS - 1) / ROWS;
         if (pages > 1) middle(g, n((page + 1) + " / " + pages), 333, 202);
+    }
+
+    private void army(GuiGraphics g) {
+        at(g, gui("army"), BOLD, 98, 90, GOLD);
+        right(g, n(data.getIntOr("warriors", 0) + " / " + data.getIntOr("max_warriors", 0)), BOLD, 270, 90, BRIGHT);
+        at(g, gui("army.rank"), UI, 98, 104, TEXT);
+        right(g, n(data.getIntOr("army_rank", 0)), BOLD, 270, 104, BRIGHT);
+        at(g, gui("army.armed"), UI, 98, 116, TEXT);
+        right(g, n(data.getIntOr("army_armed", 0)), BOLD, 270, 116, BRIGHT);
+        String mode = data.getStringOr("army_mode", "HOME").toLowerCase(java.util.Locale.ROOT);
+        String target = data.getStringOr("army_target", "");
+        at(g, gui("army.order"), UI, 98, 128, TEXT);
+        right(g, target.isEmpty() || mode.equals("home") || mode.equals("follow") ? gui("mode." + mode) : gui("mode." + mode).copy().append(": " + target), BOLD, 270, 128, GOLD);
+        if (data.getIntOr("max_warriors", 0) == 0) at(g, gui("army.need_barracks"), UI, 98, 206, DIM);
+        at(g, gui("army.targets"), BOLD, 98, 141, GOLD);
+        ListTag l = data.getListOrEmpty("targets");
+        for (int i = 0; i < Math.min(4, l.size()); i++) {
+            CompoundTag e = l.getCompoundOrEmpty(i);
+            at(g, n(e.getStringOr("name", "?") + "  " + e.getIntOr("dist", 0) + "м"), UI, 98, 154 + i * 13, e.getBooleanOr("own", false) ? GREEN : TEXT);
+        }
+        if (l.isEmpty()) at(g, gui("army.no_targets"), UI, 98, 154, DIM);
     }
 
     private void cost(GuiGraphics g, int x, int y, int logs, int cobble, int color) {

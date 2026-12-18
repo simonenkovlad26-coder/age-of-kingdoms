@@ -49,6 +49,38 @@ public final class ModContent {
     public static final Map<Culture, RegistryObject<Block>> BANNERS = new EnumMap<>(Culture.class);
     public static final Map<Culture, RegistryObject<Block>> SHIELDS = new EnumMap<>(Culture.class);
     public static final Map<Culture, RegistryObject<Block>> CRESTS = new EnumMap<>(Culture.class);
+    /** Зброя дружини: у кожної культури своя. Англійці мають ще й довгий лук. */
+    public static final Map<Culture, RegistryObject<Item>> WEAPONS = new EnumMap<>(Culture.class);
+    public static final Map<Culture, RegistryObject<Item>> HELMETS = new EnumMap<>(Culture.class);
+    public static final Map<Culture, RegistryObject<Item>> ARMORS = new EnumMap<>(Culture.class);
+    public static final RegistryObject<Item> LONGBOW = item("longbow", p -> new net.minecraft.world.item.BowItem(p.durability(520)));
+    public static final RegistryObject<Item> WAR_HORN = item("war_horn", p -> new WarHornItem(p.stacksTo(1)));
+    static {
+        for (Culture c : Culture.values()) {
+            // Шкода й швидкість: секира важка, гладіус швидкий, катана посередині.
+            float dmg = switch (c) { case NORD -> 7f; case ENGLISH -> 5.5f; case ROMAN -> 4.5f; case JAPANESE -> 5.5f; };
+            float speed = switch (c) { case NORD -> -3.0f; case ENGLISH -> -2.4f; case ROMAN -> -1.9f; case JAPANESE -> -2.2f; };
+            String w = switch (c) { case NORD -> "bearded_axe"; case ENGLISH -> "arming_sword"; case ROMAN -> "gladius"; case JAPANESE -> "katana"; };
+            WEAPONS.put(c, item(w, p -> new Item(p.sword(net.minecraft.world.item.ToolMaterial.IRON, dmg, speed))));
+            var mat = armor(c);
+            HELMETS.put(c, item(c.id + "_helmet", p -> new Item(p.humanoidArmor(mat, net.minecraft.world.item.equipment.ArmorType.HELMET))));
+            ARMORS.put(c, item(c.id + "_armor", p -> new Item(p.humanoidArmor(mat, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE))));
+        }
+    }
+
+    private static net.minecraft.world.item.equipment.ArmorMaterial armor(Culture c) {
+        var def = new EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer>(net.minecraft.world.item.equipment.ArmorType.class);
+        boolean heavy = c == Culture.ROMAN || c == Culture.JAPANESE;
+        def.put(net.minecraft.world.item.equipment.ArmorType.HELMET, heavy ? 3 : 2);
+        def.put(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, heavy ? 7 : 6);
+        def.put(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 5);
+        def.put(net.minecraft.world.item.equipment.ArmorType.BOOTS, 2);
+        def.put(net.minecraft.world.item.equipment.ArmorType.BODY, 6);
+        return new net.minecraft.world.item.equipment.ArmorMaterial(heavy ? 18 : 16, def, 9, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, heavy ? 0.5f : 0f, 0f,
+                net.minecraft.tags.ItemTags.REPAIRS_IRON_ARMOR,
+                net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, AgeOfKingdoms.id(c.id)));
+    }
+
     /** Справжні щити з гербом культури: блокують удари так само, як звичайний щит. */
     public static final Map<Culture, RegistryObject<Item>> WAR_SHIELDS = new EnumMap<>(Culture.class);
     static {

@@ -22,7 +22,7 @@ public final class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, Ci
     public static final class State extends HumanoidRenderState {
         ResourceLocation texture = skin("nord/civil_0");
         Culture culture = Culture.NORD;
-        boolean guard;
+        boolean guard, child;
     }
 
     public CitizenRenderer(EntityRendererProvider.Context c) {
@@ -38,10 +38,16 @@ public final class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, Ci
         super.extractRenderState(e, s, partial);
         s.culture = e.culture();
         s.guard = e.isGuard();
+        s.child = e.isChildCitizen();
         s.texture = skin(s.culture.id + (s.guard ? "/guard" : "/civil_" + e.skin()));
     }
 
     @Override public ResourceLocation getTextureLocation(State s) { return s.texture; }
+
+    /** Діти менші за дорослих. */
+    @Override protected void scale(State s, PoseStack pose) {
+        if (s.child) pose.scale(0.6f, 0.6f, 0.6f);
+    }
 
     /** Шолом, щит або прапорець на спині варти. */
     private static final class Gear extends RenderLayer<State, HumanoidModel<State>> {

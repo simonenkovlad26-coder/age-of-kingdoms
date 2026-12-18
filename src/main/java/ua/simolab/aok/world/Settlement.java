@@ -49,6 +49,8 @@ public final class Settlement {
     private int newcomerDays;
     private int daysSinceRaid;
     private boolean raidToday;
+    /** Наказ дружині. */
+    public Army army = new Army();
 
     public Settlement(UUID id, Culture culture, BlockPos center, String name, UUID owner) {
         this.id = id;
@@ -85,6 +87,74 @@ public final class Settlement {
         citizens.add(c);
         economy.residents.add(c.res);
         return c;
+    }
+
+    /** Повідомлення для гравця за ключем msg.*. */
+    public static net.minecraft.network.chat.MutableComponent text(String key, Object... args) { return msg(key, args); }
+
+    /** Скільки людей може жити: росте зі ступенем поселення. */
+    public int maxPopulation() { return 24 * stage; }
+
+    public int warriors() { return (int) citizens.stream().filter(CitizenData::warrior).count(); }
+
+    /** Шість дружинників на кожну казарму (і більше з її рівнем). */
+    public int maxWarriors() { return buildings.stream().filter(b -> b.type == BuildingType.BARRACKS && b.done()).mapToInt(b -> 4 + 2 * b.level).sum(); }
+
+    /** Бере вільного дорослого в дружину. Зброя й обладунок зі складу, якщо є. @return помилка або null */
+    public Component recruit() {
+        if (warriors() >= maxWarriors()) return msg("army_full", maxWarriors());
+        CitizenData pick = null;
+        for (CitizenData c : citizens) if (!c.child() && !c.warrior() && c.job == null) { pick = c; break; }
+        if (pick == null) for (CitizenData c : citizens) {
+            if (c.child() || c.warrior()) continue;
+            String p = c.res.profession.id();
+            // Будівельника, фермера й пекаря не забираємо, поки є інші.
+            if (!p.equals("builder") && !p.equals("farmer") && !p.equals("baker") && !p.equals("guard")) { pick = c; break; }
+        }
+        if (pick == null) return msg("no_recruits");
+        if (!economy.spend("army", 25)) return msg("no_money", 25);
+        setJob(pick, null);
+        pick.res.profession = Goods.PROFESSIONS.get("warrior");
+        pick.res.employed = true;
+        pick.armed = economy.market.take("weapon", 1);
+        pick.armored = economy.market.take("armor", 1);
+        Building barracks = buildings.stream().filter(b -> b.type == BuildingType.BARRACKS && b.done()).findFirst().orElse(null);
+        if (barracks != null) pick.home = null;
+        assign();
+        CitizenEntity e = CitizenEntity.live(pick.id);
+        if (e != null) e.bind(this, pick);
+        return null;
+    }
+
+    public Component dismiss() {
+        for (int i = citizens.size() - 1; i >= 0; i--) {
+            CitizenData c = citizens.get(i);
+            if (!c.warrior()) continue;
+            c.res.profession = Goods.PROFESSIONS.get(Goods.NONE);
+            c.res.employed = false;
+            if (c.armed) economy.market.add("weapon", 1);
+            if (c.armored) economy.market.add("armor", 1);
+            c.armed = c.armored = false;
+            assign();
+            CitizenEntity e = CitizenEntity.live(c.id);
+            if (e != null) e.bind(this, c);
+            return null;
+        }
+        return msg("no_army");
+    }
+
+    /** Дружина дійшла до ратуші ворога й там нікому боронити: частина казни переходить переможцю. */
+    public void plunder(ServerLevel level, Settlement enemy) {
+        long take = enemy.economy.treasury * 3 / 10;
+        enemy.economy.spend("plunder", take);
+        economy.earn("plunder", take);
+        enemy.economy.happiness = Math.max(0, enemy.economy.happiness - 15);
+        tell(level, msg("plundered", name, enemy.name, take));
+        enemy.tell(level, msg("was_plundered", enemy.name, name, take));
+        news(Component.translatable("talk.age_of_kingdoms.victory", enemy.name));
+        enemy.news(Component.translatable("talk.age_of_kingdoms.plundered", name));
+        for (CitizenData c : citizens) if (c.warrior()) c.xp += 2;
+        army.set(army.player != null ? Army.Mode.FOLLOW : Army.Mode.HOME, null, null, null);
     }
 
     public void removeCitizen(CitizenData c) {
@@ -182,7 +252,14 @@ public final class Settlement {
     public void assign() {
         for (CitizenData c : citizens) {
             if (building(c.home) == null) c.home = null;
-            if (building(c.job) == null) setJob(c, null);
+            if (building(c.job) == null && !c.warrior() && !c.child()) setJob(c, null);
+            // Дружина спить у казармі, якщо там є місце.
+            if (c.home == null && c.warrior()) for (Building b : buildings) {
+                if (b.type == BuildingType.BARRACKS && b.done() && citizens.stream().filter(o -> b.id.equals(o.home)).count() < beds(b)) {
+                    c.home = b.id;
+                    break;
+                }
+            }
             if (c.home == null) for (Building b : buildings) {
                 if ((b.done() || b.type == BuildingType.TOWN_HALL) && citizens.stream().filter(o -> b.id.equals(o.home)).count() < beds(b)) {
                     c.home = b.id;
@@ -195,7 +272,7 @@ public final class Settlement {
                 BuildingType.TAVERN, BuildingType.TEMPLE};
         for (int round = 0; round < 5; round++) for (BuildingType t : order) for (Building b : buildings) {
             if (b.type != t || !(b.done() || t == BuildingType.TOWN_HALL) || workers(b) >= Math.min(jobs(b), round + 1)) continue;
-            for (CitizenData c : citizens) if (c.job == null) {
+            for (CitizenData c : citizens) if (c.job == null && !c.warrior() && !c.child()) {
                 setJob(c, b);
                 break;
             }
@@ -211,6 +288,7 @@ public final class Settlement {
 
     /** Наступна професія, для якої є вільне місце. */
     public void cycleJob(CitizenData c) {
+        if (c.child()) return;
         List<Building> free = new ArrayList<>();
         for (Building b : buildings) if (b.type.jobs > 0 && (b.done() || b.type == BuildingType.TOWN_HALL) && (b.id.equals(c.job) || workers(b) < jobs(b))) free.add(b);
         int at = -1;
@@ -284,6 +362,11 @@ public final class Settlement {
     private void spawn(ServerLevel level, CitizenData c) {
         BlockPos at = c.last;
         if (at == null || !at.closerThan(center, RADIUS + 40) || !level.isLoaded(at) || !free(level, at)) at = surface(level, buildings.getFirst().entrance());
+        // Дружина, що йде за гравцем, з'являється біля нього, а не вдома.
+        if (c.warrior() && army.mode == Army.Mode.FOLLOW && army.player != null) {
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(army.player);
+            if (p != null && p.level() == level) at = surface(level, p.blockPosition().offset(level.random.nextInt(7) - 3, 0, level.random.nextInt(7) - 3));
+        }
         if (!level.isLoaded(at)) return;
         CitizenEntity e = new CitizenEntity(ModContent.CITIZEN.get(), level);
         e.bind(this, c);
@@ -313,29 +396,67 @@ public final class Settlement {
         economy.tickDay(offline);
         // Платня варті понад звичайну зарплату: військо коштує грошей.
         for (CitizenData c : citizens) if (c.res.profession.id().equals("guard") && !economy.spend("guards", Math.max(1, economy.wage / 2))) break;
-        int n = citizens.size();
-        if (n < Math.min(beds(), MAX_POPULATION) && economy.happiness >= 45 && economy.market.stock("bread") >= n) {
-            if (++newcomerDays >= 1) {
-                newcomerDays = 0;
-                int come = economy.happiness > 70 && n + 2 <= beds() ? 2 : 1;
-                for (int i = 0; i < come; i++) {
-                    String who = addCitizen(level.random).res.name;
-                    tell(level, msg("arrived", who, name));
-                    news(Component.translatable("talk.age_of_kingdoms.arrived", who));
-                }
-                assign();
+        growUp(level);
+        int n = citizens.size(), room = Math.min(beds(), maxPopulation()) - n;
+        int taverns = count(BuildingType.TAVERN);
+        if (room > 0 && economy.happiness >= 45 && economy.market.stock("bread") >= n / 2) {
+            // Переселенці: чим щасливіше й більше поселення, тим охочіше йдуть. Таверна поширює славу.
+            int come = 1 + (economy.happiness > 65 ? 1 : 0) + (taverns > 0 && stage >= 2 ? 1 : 0);
+            if (economy.day() % SettlementEconomy.CARAVAN_PERIOD == 0 && economy.hasMarket) come++;
+            for (int i = 0; i < Math.min(come, room); i++) {
+                String who = addCitizen(level.random).res.name;
+                tell(level, msg("arrived", who, name));
+                news(Component.translatable("talk.age_of_kingdoms.arrived", who));
             }
+            room -= come;
+            assign();
         } else if (economy.happiness < 35 && n > 2) {
             CitizenData gone = citizens.get(level.random.nextInt(n));
             tell(level, msg("left", gone.res.name));
             removeCitizen(gone);
         }
+        births(level, room);
         updateStage(level);
         daysSinceRaid++;
         if (citizens.size() >= 8 && daysSinceRaid >= 5 && level.random.nextInt(4) == 0 && level.getDifficulty() != Difficulty.PEACEFUL) {
             daysSinceRaid = 0;
             raidToday = true;
         }
+    }
+
+    /** Народження: двоє дорослих у домі, вільне ліжко, хліб із запасом і щастя від 60. */
+    private void births(ServerLevel level, int room) {
+        if (room <= 0 || economy.happiness < 60 || economy.market.stock("bread") < citizens.size()) return;
+        for (Building b : buildings) {
+            if (room <= 0) return;
+            if (b.type != BuildingType.HOUSE || !b.done()) continue;
+            long adults = citizens.stream().filter(c -> b.id.equals(c.home) && !c.child()).count();
+            long kids = citizens.stream().filter(c -> b.id.equals(c.home) && c.child()).count();
+            if (adults < 2 || kids >= 2 || level.random.nextInt(3) != 0) continue;
+            CitizenData baby = addCitizen(level.random);
+            economy.residents.remove(baby.res);
+            baby.childDays = 4;
+            baby.res.profession = Goods.PROFESSIONS.get("child");
+            baby.home = b.id;
+            room--;
+            tell(level, msg("born", baby.res.name, name));
+            news(Component.translatable("talk.age_of_kingdoms.born", baby.res.name));
+        }
+    }
+
+    /** Діти ростуть, дружинники вчаться. */
+    private void growUp(ServerLevel level) {
+        for (CitizenData c : citizens) {
+            if (c.warrior() && c.res.cyclesToday > 0) c.xp++;
+            if (!c.child()) continue;
+            if (--c.childDays >= 0) continue;
+            c.res.profession = Goods.PROFESSIONS.get(Goods.NONE);
+            economy.residents.add(c.res);
+            tell(level, msg("grown", c.res.name));
+            CitizenEntity e = CitizenEntity.live(c.id);
+            if (e != null) e.bind(this, c);
+        }
+        assign();
     }
 
     private void updateStage(ServerLevel level) {
@@ -396,6 +517,7 @@ public final class Settlement {
         t.putInt("live_ticks", liveTicks);
         t.putInt("raid_days", daysSinceRaid);
         t.putBoolean("raid_today", raidToday);
+        t.put("army", army.save());
         SettlementEconomy.State s = economy.save();
         CompoundTag e = new CompoundTag();
         e.putInt("version", s.version());
@@ -431,6 +553,7 @@ public final class Settlement {
         s.liveTicks = t.getIntOr("live_ticks", 0);
         s.daysSinceRaid = t.getIntOr("raid_days", 0);
         s.raidToday = t.getBooleanOr("raid_today", false);
+        s.army = Army.load(t.getCompoundOrEmpty("army"));
         CompoundTag e = t.getCompoundOrEmpty("economy");
         Map<String, Integer> stock = new TreeMap<>();
         Map<String, Double> demand = new TreeMap<>();
@@ -446,7 +569,7 @@ public final class Settlement {
         for (int i = 0; i < cs.size(); i++) {
             CitizenData c = CitizenData.load(cs.getCompoundOrEmpty(i));
             s.citizens.add(c);
-            s.economy.residents.add(c.res);
+            if (!c.child()) s.economy.residents.add(c.res);
         }
         s.assign();
         s.effects();
@@ -463,7 +586,7 @@ public final class Settlement {
         t.putInt("day", economy.day() + 1);
         t.putLong("treasury", economy.treasury);
         t.putDouble("happiness", economy.happiness);
-        t.putInt("beds", Math.min(beds(), MAX_POPULATION));
+        t.putInt("beds", Math.min(beds(), maxPopulation()));
         t.putInt("wage", economy.wage);
         t.putInt("tax", economy.taxPercent);
         t.putLong("trade", economy.tradeBalance);
@@ -505,6 +628,13 @@ public final class Settlement {
         Building w = Walls.current(this);
         t.putInt("wall_r", w == null ? 0 : w.wallRadius);
         t.putInt("wall_next", Walls.radiusFor(this));
+        t.putInt("warriors", warriors());
+        t.putInt("max_warriors", maxWarriors());
+        t.putString("army_mode", army.mode.name());
+        t.putInt("army_rank", (int) Math.round(citizens.stream().filter(CitizenData::warrior).mapToInt(CitizenData::rank).average().orElse(0)));
+        t.putInt("army_armed", (int) citizens.stream().filter(c -> c.warrior() && c.armed).count());
+        t.putInt("children", (int) citizens.stream().filter(CitizenData::child).count());
+        t.putInt("max_pop", maxPopulation());
         CompoundTag ledger = new CompoundTag();
         economy.yesterday.forEach(ledger::putLong);
         t.put("ledger", ledger);

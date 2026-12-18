@@ -49,7 +49,24 @@ public final class Net {
 
     private static Action read(FriendlyByteBuf b) { return new Action(b.readUtf(64), b.readUtf(32), b.readUtf(64), b.readVarInt()); }
 
-    public static void open(ServerPlayer p, Settlement s) { channel.send(new Snapshot(s.snapshot(p)), PacketDistributor.PLAYER.with(p)); }
+    public static void open(ServerPlayer p, Settlement s) {
+        net.minecraft.nbt.CompoundTag t = s.snapshot(p);
+        // Куди можна повести дружину: свої поселення (захищати) й чужі (набіг).
+        net.minecraft.nbt.ListTag targets = new net.minecraft.nbt.ListTag();
+        for (Settlement o : WorldState.get(p.level().getServer()).settlements) {
+            if (o == s || o.center.distSqr(s.center) > 3000L * 3000L) continue;
+            net.minecraft.nbt.CompoundTag e = new net.minecraft.nbt.CompoundTag();
+            e.putString("id", o.id.toString());
+            e.putString("name", o.name);
+            e.putString("culture", o.culture.id);
+            e.putBoolean("own", o.owner.equals(s.owner));
+            e.putInt("dist", (int) Math.sqrt(o.center.distSqr(s.center)));
+            if (s.army.target != null && s.army.target.equals(o.id)) t.putString("army_target", o.name);
+            targets.add(e);
+        }
+        t.put("targets", targets);
+        channel.send(new Snapshot(t), PacketDistributor.PLAYER.with(p));
+    }
 
     public static void ask(String settlement, String what, String arg, int amount) {
         channel.send(new Action(settlement, what, arg, amount), PacketDistributor.SERVER.noArg());
@@ -83,6 +100,36 @@ public final class Net {
             }
             case "wage" -> {
                 if (manage) s.economy.wage = Math.max(1, Math.min(50, n));
+            }
+            case "recruit" -> error = manage ? s.recruit() : msg("no_rights");
+            case "dismiss" -> error = manage ? s.dismiss() : msg("no_rights");
+            case "horn" -> {
+                if (manage) Goods.give(p, ModContent.WAR_HORN.get(), 1);
+            }
+            case "army" -> {
+                if (!manage) error = msg("no_rights");
+                else {
+                    String[] part = a.arg.split(":", 2);
+                    UUID target = null;
+                    if (part.length > 1) try { target = UUID.fromString(part[1]); } catch (IllegalArgumentException e) { return; }
+                    Settlement t = target == null ? null : world.byId(target);
+                    switch (part[0]) {
+                        case "follow" -> s.army.set(ua.simolab.aok.world.Army.Mode.FOLLOW, p.getUUID(), null, null);
+                        case "home" -> s.army.set(ua.simolab.aok.world.Army.Mode.HOME, p.getUUID(), null, null);
+                        case "defend" -> {
+                            if (t != null && t.owner.equals(s.owner)) s.army.set(ua.simolab.aok.world.Army.Mode.DEFEND, p.getUUID(), null, t.id);
+                        }
+                        case "raid" -> {
+                            if (t == null || t.owner.equals(s.owner)) error = msg("raid_own");
+                            else {
+                                s.army.set(ua.simolab.aok.world.Army.Mode.RAID, p.getUUID(), null, t.id);
+                                t.tell(level, msg("raid_coming", s.name, t.name));
+                            }
+                        }
+                        default -> {}
+                    }
+                    world.setDirty();
+                }
             }
             case "job" -> {
                 CitizenData d = find(s, a.arg);

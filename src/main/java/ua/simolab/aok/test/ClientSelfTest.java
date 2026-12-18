@@ -98,7 +98,9 @@ public final class ClientSelfTest {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
             p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(ua.simolab.aok.registry.ModContent.WAR_SHIELDS.get(first.culture).get()));
-            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(ua.simolab.aok.registry.ModContent.WEAPONS.get(first.culture).get()));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(ua.simolab.aok.registry.ModContent.HELMETS.get(first.culture).get()));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(ua.simolab.aok.registry.ModContent.ARMORS.get(first.culture).get()));
             look(p, c.getX() + 12, c.getY() + 6, c.getZ() + 12, c.getX(), c.getY() + 3, c.getZ());
         }));
         later(30, () -> mc.options.hideGui = false);

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "ili",
+  "i i"
+ ],
+ "key": {
+  "i": "minecraft:iron_ingot",
+  "l": "minecraft:leather"
+ },
+ "result": {
+  "id": "age_of_kingdoms:english_helmet",
+  "count": 1
+ }
+}

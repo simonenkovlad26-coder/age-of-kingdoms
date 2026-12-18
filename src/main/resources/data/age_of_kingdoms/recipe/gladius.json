@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " i ",
+  "lil",
+  " s "
+ ],
+ "key": {
+  "i": "minecraft:iron_ingot",
+  "s": "minecraft:stick",
+  "l": "minecraft:leather"
+ },
+ "result": {
+  "id": "age_of_kingdoms:gladius",
+  "count": 1
+ }
+}

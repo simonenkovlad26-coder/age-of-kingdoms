@@ -25,7 +25,7 @@ gui.~.treasury|Скарбниця|Казна|Treasury
 gui.~.tab.overview|Огляд|Обзор|Overview
 gui.~.tab.people|Жителі|Жители|People
 gui.~.tab.economy|Економіка|Экономика|Economy
-gui.~.tab.build|Будівництво|Стройка|Building
+gui.~.tab.build|Будови|Стройка|Build
 gui.~.population|Жителі|Жители|Residents
 gui.~.happiness|Щастя|Счастье|Happiness
 gui.~.notes|Варто знати|Стоит знать|Worth knowing
@@ -175,3 +175,63 @@ msg.~.upgrading|Почали поліпшувати: %1$s до рівня %2$s|�
 msg.~.wall_building|Мур ще будується|Стена ещё строится|The wall is still being built
 msg.~.wall_max|Мур уже охоплює всю територію|Стена уже охватывает всю территорию|The wall already covers the whole territory
 msg.~.on_wall|Тут проходить мур|Здесь проходит стена|The wall runs here
+gui.~.tab.army|Дружина|Дружина|Retinue
+gui.~.army|Дружина|Дружина|Retinue
+gui.~.recruit|Набрати|Набрать|Recruit
+gui.~.dismiss|Розпустити|Распустить|Dismiss
+gui.~.army.follow|За мною|За мной|Follow me
+gui.~.army.home|Додому|Домой|Go home
+gui.~.horn|Бойовий ріг|Боевой рог|War horn
+gui.~.defend|Захист|Защита|Defend
+gui.~.raid|Набіг|Набег|Raid
+gui.~.army.rank|Середнє звання|Среднее звание|Average rank
+gui.~.army.armed|Зі зброєю зі складу|С оружием со склада|Armed from the store
+gui.~.army.order|Наказ|Приказ|Order
+gui.~.army.need_barracks|Для дружини потрібна казарма|Для дружины нужна казарма|The retinue needs barracks
+gui.~.army.targets|Куди вести|Куда вести|Destinations
+gui.~.army.no_targets|Поблизу немає інших поселень|Поблизости нет других поселений|No other settlements nearby
+gui.~.mode.home|Удома|Дома|At home
+gui.~.mode.follow|За тобою|За тобой|Following you
+gui.~.mode.hold|Стоїть на місці|Стоит на месте|Holding
+gui.~.mode.attack|Атака|Атака|Attacking
+gui.~.mode.defend|Захищає|Защищает|Defending
+gui.~.mode.raid|Набіг|Набег|Raiding
+gui.~.ledger.army|набір дружини|набор дружины|recruiting
+gui.~.ledger.plunder|здобич і втрати|добыча и потери|plunder
+profession.~.warrior|Дружинник|Дружинник|Warrior
+profession.~.child|Дитина|Ребёнок|Child
+good.~.weapon|Зброя|Оружие|Weapons
+good.~.armor|Обладунки|Доспехи|Armor
+msg.~.army_full|Дружина повна: %1$s місць у казармах|Дружина полная: %1$s мест в казармах|The retinue is full: %1$s places in barracks
+msg.~.no_recruits|Немає вільних дорослих для набору|Нет свободных взрослых для набора|No free adults to recruit
+msg.~.no_army|Немає дружини|Нет дружины|No retinue
+msg.~.order_follow|Дружина (%1$s) іде за тобою|Дружина (%1$s) идёт за тобой|The retinue (%1$s) follows you
+msg.~.order_home|Дружина (%1$s) повертається додому|Дружина (%1$s) возвращается домой|The retinue (%1$s) goes home
+msg.~.order_hold|Дружина (%1$s) стоїть тут|Дружина (%1$s) стоит здесь|The retinue (%1$s) holds here
+msg.~.order_attack|Дружина (%1$s) атакує|Дружина (%1$s) атакует|The retinue (%1$s) attacks
+msg.~.raid_own|На своє поселення набіг не роблять|На своё поселение набег не делают|You cannot raid your own settlement
+msg.~.raid_coming|Дружина %1$s іде набігом на %2$s!|Дружина %1$s идёт набегом на %2$s!|The retinue of %1$s marches to raid %2$s!
+msg.~.plundered|%1$s пограбувало %2$s: %3$s мідяків здобичі|%1$s разграбило %2$s: %3$s медяков добычи|%1$s plundered %2$s: %3$s copper taken
+msg.~.was_plundered|%1$s пограбоване дружиною %2$s: втрачено %3$s мідяків|%1$s разграблено дружиной %2$s: потеряно %3$s медяков|%1$s was plundered by %2$s: %3$s copper lost
+msg.~.born|У %2$s народилася дитина: %1$s|В %2$s родился ребёнок: %1$s|A child was born in %2$s: %1$s
+msg.~.grown|%1$s виріс і шукає роботу|%1$s вырос и ищет работу|%1$s has grown up and looks for work
+talk.~.born|Народилося маля, %1$s|Родился малыш, %1$s|A baby was born, %1$s
+talk.~.victory|Наші взяли %1$s!|Наши взяли %1$s!|Ours took %1$s!
+talk.~.plundered|Нас пограбували з %1$s|Нас разграбили из %1$s|We were plundered by %1$s
+talk.~.job.warrior|Сталь не підведе|Сталь не подведёт|Steel won't fail me
+talk.~.job.child|Доженеш мене?|Догонишь меня?|Catch me!
+item.~.longbow|Довгий лук|Длинный лук|Longbow
+item.~.war_horn|Бойовий ріг|Боевой рог|War Horn
+item.~.bearded_axe|Бородата сокира|Бородатая секира|Bearded Axe
+item.~.arming_sword|Лицарський меч|Рыцарский меч|Arming Sword
+item.~.gladius|Гладіус|Гладиус|Gladius
+item.~.katana|Катана|Катана|Katana
+item.~.nord_helmet|Спангенхельм|Спангенхельм|Spangenhelm
+item.~.nord_armor|Кольчуга|Кольчуга|Mail Shirt
+item.~.english_helmet|Капелина|Шапель|Kettle Hat
+item.~.english_armor|Бригантина|Бригантина|Brigandine
+item.~.roman_helmet|Галея|Галея|Galea
+item.~.roman_armor|Лоріка сегментата|Лорика сегментата|Lorica Segmentata
+item.~.japanese_helmet|Кабуто|Кабуто|Kabuto
+item.~.japanese_armor|До|До|Dō
+tooltip.~.war_horn|У повітря: за мною. Shift: додому. По блоку: стояти тут. По істоті: атакувати|В воздух: за мной. Shift: домой. По блоку: стоять здесь. По существу: атаковать|Air: follow me. Sneak: go home. Block: hold here. Creature: attack
