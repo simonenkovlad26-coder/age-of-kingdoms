@@ -138,9 +138,9 @@ for k in KS:
     g,r=CN[k][3:]
     # Бойовий щит: та сама емблема, тримається в руці й справді блокує удари.
     rest={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,1,-1],'scale':[1.1,1.1,1.1]},
-          'firstperson_righthand':{'rotation':[0,-25,0],'translation':[-2,-1,-2],'scale':[1.1,1.1,1.1]}}
+          'firstperson_righthand':{'rotation':[0,-15,0],'translation':[1,1,-1],'scale':[0.7,0.7,0.7]}}
     block={'thirdperson_righthand':{'rotation':[0,-30,0],'translation':[-3,3,1],'scale':[1.1,1.1,1.1]},
-           'firstperson_righthand':{'rotation':[0,0,0],'translation':[-7,1,-3],'scale':[1.1,1.1,1.1]}}
+           'firstperson_righthand':{'rotation':[0,0,0],'translation':[-4,3,-2],'scale':[0.8,0.8,0.8]}}
     for suf,d in(('',rest),('_blocking',block)):
         js(A/f'models/item/{k}_war_shield{suf}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{k}_war_shield'},'display':d})
     png(f'item/{k}_war_shield',shield(k))
