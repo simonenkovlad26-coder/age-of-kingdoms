@@ -51,6 +51,7 @@ public final class Settlement {
     private boolean raidToday;
     /** Наказ дружині. */
     public Army army = new Army();
+    public Expedition expedition = new Expedition();
     /** Столиця держави; поселення держави будується одразу (instant), рівень ратуші до crownPlan. */
     public boolean capital, instant;
     public int crownPlan;
@@ -156,9 +157,9 @@ public final class Settlement {
     public Component recruit() {
         if (warriors() >= maxWarriors()) return msg("army_full", maxWarriors());
         CitizenData pick = null;
-        for (CitizenData c : citizens) if (!c.child() && !c.warrior() && c.job == null) { pick = c; break; }
+        for (CitizenData c : citizens) if (!c.child() && !c.warrior() && !c.away && c.job == null) { pick = c; break; }
         if (pick == null) for (CitizenData c : citizens) {
-            if (c.child() || c.warrior()) continue;
+            if (c.child() || c.warrior() || c.away) continue;
             String p = c.res.profession.id();
             // Будівельника, фермера й пекаря не забираємо, поки є інші.
             if (!p.equals("builder") && !p.equals("farmer") && !p.equals("baker") && !p.equals("guard")) { pick = c; break; }
@@ -324,7 +325,7 @@ public final class Settlement {
                 BuildingType.TAVERN, BuildingType.TEMPLE};
         for (int round = 0; round < 5; round++) for (BuildingType t : order) for (Building b : buildings) {
             if (b.type != t || !(b.done() || t == BuildingType.TOWN_HALL) || workers(b) >= Math.min(jobs(b), round + 1)) continue;
-            for (CitizenData c : citizens) if (c.job == null && !c.warrior() && !c.child()) {
+            for (CitizenData c : citizens) if (c.job == null && !c.warrior() && !c.child() && !c.away) {
                 setJob(c, b);
                 break;
             }
@@ -417,6 +418,7 @@ public final class Settlement {
                         continue;
                     }
                 }
+                if (c.away) continue;
                 // Похід держави виводить вояків біля цілі сам; решта лишається в казармах, а не йде пішки через пів карти.
                 if (c.warrior() && army.mode == Army.Mode.RAID && States.CROWN.equals(owner) && !CitizenEntity.isLive(c.id)) continue;
                 if (c.respawnDelay > 0) c.respawnDelay--;
@@ -467,6 +469,7 @@ public final class Settlement {
         economy.tickDay(offline);
         // Платня варті понад звичайну зарплату: військо коштує грошей.
         for (CitizenData c : citizens) if (c.res.profession.id().equals("guard") && !economy.spend("guards", Math.max(1, economy.wage / 2))) break;
+        expedition.dayPassed(level, this);
         growUp(level);
         // Межа й ліжка рахуються лише для мирних: дружина живе в казармах окремо.
         int n = civilians(), room = Math.min(beds(), maxPopulation()) - n;
@@ -590,6 +593,7 @@ public final class Settlement {
         t.putInt("raid_days", daysSinceRaid);
         t.putBoolean("raid_today", raidToday);
         t.put("army", army.save());
+        t.put("expedition", expedition.save());
         t.putBoolean("capital", capital);
         t.putBoolean("instant", instant);
         t.putInt("crown_plan", crownPlan);
@@ -629,6 +633,7 @@ public final class Settlement {
         s.daysSinceRaid = t.getIntOr("raid_days", 0);
         s.raidToday = t.getBooleanOr("raid_today", false);
         s.army = Army.load(t.getCompoundOrEmpty("army"));
+        s.expedition = Expedition.load(t.getCompoundOrEmpty("expedition"));
         s.capital = t.getBooleanOr("capital", false);
         s.instant = t.getBooleanOr("instant", false);
         s.crownPlan = t.getIntOr("crown_plan", 0);
@@ -647,7 +652,7 @@ public final class Settlement {
         for (int i = 0; i < cs.size(); i++) {
             CitizenData c = CitizenData.load(cs.getCompoundOrEmpty(i));
             s.citizens.add(c);
-            if (!c.child()) s.economy.residents.add(c.res);
+            if (!c.child() && !c.away) s.economy.residents.add(c.res);
         }
         s.assign();
         s.effects();
@@ -708,6 +713,10 @@ public final class Settlement {
         t.putInt("wall_r", w == null ? 0 : w.wallRadius);
         t.putInt("wall_next", Walls.radiusFor(this));
         t.putInt("warriors", warriors());
+        t.putInt("exp_dir", expedition.dir);
+        t.putInt("exp_size", expedition.size);
+        t.putInt("exp_away", expedition.away.size());
+        t.putInt("exp_left", expedition.active() ? Math.max(0, expedition.returnDay - economy.day()) : -1);
         t.putInt("max_warriors", maxWarriors());
         t.putString("army_mode", army.mode.name());
         t.putInt("army_rank", (int) Math.round(citizens.stream().filter(CitizenData::warrior).mapToInt(CitizenData::rank).average().orElse(0)));

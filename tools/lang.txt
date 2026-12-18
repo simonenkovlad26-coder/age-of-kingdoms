@@ -23,8 +23,8 @@ stage.~.3|Місто|Город|Town
 gui.~.day|%1$s, день %2$s|%1$s, день %2$s|%1$s, day %2$s
 gui.~.treasury|Скарбниця|Казна|Treasury
 gui.~.tab.overview|Огляд|Обзор|Overview
-gui.~.tab.people|Жителі|Жители|People
-gui.~.tab.economy|Економіка|Экономика|Economy
+gui.~.tab.people|Люди|Люди|People
+gui.~.tab.economy|Казна|Казна|Treasury
 gui.~.tab.build|Будови|Стройка|Build
 gui.~.population|Жителі|Жители|Residents
 gui.~.happiness|Щастя|Счастье|Happiness
@@ -284,3 +284,29 @@ msg.~.diplo_tribute_yes|%1$s скоряється й платитиме дани
 msg.~.diplo_tribute_no|%1$s сміється: твоє військо %2$s проти їхнього %3$s|%1$s смеётся: твоё войско %2$s против их %3$s|%1$s laughs: your army %2$s against their %3$s
 msg.~.diplo_tribute_paid|%1$s сплачує данину: %2$s мідяків|%1$s платит дань: %2$s медяков|%1$s pays tribute: %2$s copper
 msg.~.diplo_campaign|Військо %1$s (%2$s) іде на %3$s!|Войско %1$s (%2$s) идёт на %3$s!|The army of %1$s (%2$s) marches on %3$s!
+gui.~.exp|Похід|Поход|Expedition
+gui.~.exp_go|Іти|Идти|Go
+gui.~.exp_away|У поході %1$s, ще %2$s дн.|В походе %1$s, ещё %2$s дн.|Away: %1$s, %2$s days left
+gui.~.dir_short.n|Пн|С|N
+gui.~.dir_short.e|Сх|В|E
+gui.~.dir_short.s|Пд|Ю|S
+gui.~.dir_short.w|Зх|З|W
+dir.~.north|на північ|на север|north
+dir.~.east|на схід|на восток|east
+dir.~.south|на південь|на юг|south
+dir.~.west|на захід|на запад|west
+land.~.coast|узбережжя|побережье|the coast
+land.~.jungle|джунглі|джунгли|the jungle
+land.~.mountains|гори|горы|the mountains
+land.~.dry|сухі степи й пустелі|сухие степи и пустыни|dry steppes and deserts
+land.~.snow|сніги|снега|the snows
+land.~.forest|ліси|леса|the forests
+land.~.plains|рівнини|равнины|the plains
+good.~.treasure|Скарби|Сокровища|Treasure
+msg.~.exp_busy|Похід уже в дорозі|Поход уже в пути|An expedition is already away
+msg.~.exp_no_bread|На похід потрібно %1$s хліба|На поход нужно %1$s хлеба|The expedition needs %1$s bread
+msg.~.exp_no_people|Нема кого відправити в похід|Некого отправить в поход|There is nobody to send
+msg.~.exp_left|Похід: %1$s людей вирушили %2$s на %3$s дн.|Поход: %1$s человек ушли %2$s на %3$s дн.|Expedition: %1$s people set out %2$s for %3$s days
+msg.~.exp_back|Похід повернувся: %1$s людей з краю «%2$s». Здобич: %3$s. Втрати: %4$s|Поход вернулся: %1$s человек из края «%2$s». Добыча: %3$s. Потери: %4$s|The expedition is back: %1$s people from %2$s. Loot: %3$s. Lost: %4$s
+msg.~.exp_scouted|Розвідники бачили землі держави %1$s біля %2$s %3$s|Разведчики видели земли государства %1$s около %2$s %3$s|Scouts saw the lands of %1$s near %2$s %3$s
+talk.~.expedition|Наші повернулися з походу: %1$s|Наши вернулись из похода: %1$s|Ours came back from an expedition: %1$s

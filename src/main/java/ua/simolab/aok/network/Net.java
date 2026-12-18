@@ -152,6 +152,17 @@ public final class Net {
                     world.setDirty();
                 }
             }
+            case "exp_dir" -> {
+                if (manage && !s.expedition.active()) s.expedition.dir = Math.floorMod(s.expedition.dir + 1, 4);
+            }
+            case "exp_size" -> {
+                if (manage && !s.expedition.active()) {
+                    int i = 0;
+                    while (i < ua.simolab.aok.world.Expedition.SIZES.length && ua.simolab.aok.world.Expedition.SIZES[i] != s.expedition.size) i++;
+                    s.expedition.size = ua.simolab.aok.world.Expedition.SIZES[(i + 1) % ua.simolab.aok.world.Expedition.SIZES.length];
+                }
+            }
+            case "exp_go" -> error = manage ? s.expedition.send(level, s) : msg("no_rights");
             case "diplo" -> {
                 String[] part = a.arg.split(":", 2);
                 if (!manage || !p.getUUID().equals(s.owner) && !p.hasPermissions(2)) error = msg("diplo_owner");

@@ -81,8 +81,14 @@ public final class ClientSelfTest {
             });
             if (s.culture.ordinal() == 0) {
                 later(40, () -> server.execute(() -> look(p, c.getX() + f.getX() * 20, c.getY() + 4, c.getZ() + f.getZ() * 20, c.getX(), c.getY() + 4, c.getZ())));
-                later(40, () -> server.execute(() -> Net.open(p, s)));
-                for (int i = 0; i < 4; i++) {
+                later(40, () -> server.execute(() -> {
+                    // Для знімка дипломатії одне з тестових поселень стає державою.
+                    var all = ua.simolab.aok.world.WorldState.get(server).settlements;
+                    all.getLast().owner = ua.simolab.aok.world.States.CROWN;
+                    all.getLast().capital = true;
+                    Net.open(p, s);
+                }));
+                for (int i = 0; i < 6; i++) {
                     int n = i;
                     later(15, () -> { if (mc.screen instanceof SettlementScreen m) m.show(n); });
                     shot(mc, "menu_" + i);

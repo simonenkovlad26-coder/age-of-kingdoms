@@ -21,6 +21,8 @@ public final class CitizenData {
     public int xp;
     /** Отримав зі складу зброю та обладунок. */
     public boolean armed, armored;
+    /** У поході: у світі не з'являється, не працює. */
+    public boolean away;
 
     public boolean child() { return childDays >= 0; }
 
@@ -52,6 +54,7 @@ public final class CitizenData {
         t.putInt("xp", xp);
         t.putBoolean("armed", armed);
         t.putBoolean("armored", armored);
+        t.putBoolean("away", away);
         return t;
     }
 
@@ -68,6 +71,7 @@ public final class CitizenData {
         c.xp = t.getIntOr("xp", 0);
         c.armed = t.getBooleanOr("armed", false);
         c.armored = t.getBooleanOr("armored", false);
+        c.away = t.getBooleanOr("away", false);
         return c;
     }
 }

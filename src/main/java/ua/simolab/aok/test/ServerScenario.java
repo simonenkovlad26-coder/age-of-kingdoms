@@ -274,6 +274,18 @@ final class ServerScenario {
                 a.plunder(level, CAPITAL);
                 check(a.owner.equals(CAPITAL.owner), "capital captured");
             }
+            // 0.7: похід.
+            Settlement e = w.settlements.get(1);
+            e.economy.market.add("bread", 500);
+            e.expedition.size = 10;
+            Component err = e.expedition.send(level, e);
+            long gone = e.citizens.stream().filter(c -> c.away).count();
+            check(err == null && gone >= 5, "expedition sent " + gone + (err == null ? "" : " " + err.getString()));
+            int before = e.economy.market.stockCopy().values().stream().mapToInt(Integer::intValue).sum();
+            e.expedition.returnDay = e.economy.day();
+            e.expedition.dayPassed(level, e);
+            int after = e.economy.market.stockCopy().values().stream().mapToInt(Integer::intValue).sum();
+            check(!e.expedition.active() && e.citizens.stream().noneMatch(c -> c.away) && after > before, "expedition came back with loot " + (after - before));
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
             phase = 13;
             server.halt(false);

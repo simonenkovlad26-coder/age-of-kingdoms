@@ -118,12 +118,16 @@ public final class SettlementScreen extends Screen {
         left = (width - W) / 2;
         top = Math.max(0, (height - H) / 2);
         int x = 97;
+        // Вкладки ділять ширину рамки (97..378) порівну за довжиною назв: жодна не вилазить за край.
+        int text = 0;
+        for (String name : TABS) text += font.width(font(gui("tab." + name), UI));
+        int gap = 2, pad = Math.max(2, Math.min(10, (281 - text - gap * (TABS.length - 1)) / TABS.length));
         for (int i = 0; i < TABS.length; i++) {
             Component t = gui("tab." + TABS[i]);
-            // Шість вкладок: ширина за звичайним шрифтом, щоб усі влізли в рамку.
-            int w = font.width(font(t, UI)) + 8, n = i;
-            addRenderableWidget(new Board(x, 69, w, 15, t, tab == i, UI, () -> show(n)));
-            x += w + 3;
+            int w = font.width(font(t, UI)) + pad, n = i;
+            if (i == TABS.length - 1) w = Math.max(w, 378 - x);
+            addRenderableWidget(new Board(x, 69, Math.min(w, 378 - x), 15, t, tab == i, UI, () -> show(n)));
+            x += w + gap;
         }
         switch (TABS[tab]) {
             case "people" -> {
@@ -169,7 +173,7 @@ public final class SettlementScreen extends Screen {
                     CompoundTag e = l.getCompoundOrEmpty(i);
                     if (!e.getBooleanOr("known", false)) continue;
                     String c = e.getStringOr("culture", "nord"), st = e.getStringOr("status", "PEACE");
-                    int y = 104 + i * 26;
+                    int y = 101 + i * 26;
                     board(238, y, 33, 12, gui("diplo.gift"), false, () -> ask("diplo", "gift:" + c, 1));
                     board(273, y, 33, 12, gui(st.equals("WAR") ? "diplo.peace" : "diplo.war"), false, () -> ask("diplo", (st.equals("WAR") ? "peace:" : "war:") + c, 1));
                     board(308, y, 33, 12, gui("diplo.ally"), false, () -> ask("diplo", "ally:" + c, 1));
@@ -183,6 +187,12 @@ public final class SettlementScreen extends Screen {
                 board(288, 124, 88, 13, gui("army.follow"), false, () -> ask("army", "follow", 1));
                 board(288, 139, 88, 13, gui("army.home"), false, () -> ask("army", "home", 1));
                 board(288, 158, 88, 13, gui("horn"), false, () -> ask("horn", "", 1));
+                if (data.getIntOr("exp_left", -1) < 0) {
+                    String[] dirs = {"n", "e", "s", "w"};
+                    board(288, 188, 28, 13, gui("dir_short." + dirs[Math.floorMod(data.getIntOr("exp_dir", 0), 4)]), false, () -> ask("exp_dir", "", 1));
+                    board(318, 188, 24, 13, n(data.getIntOr("exp_size", 30)), false, () -> ask("exp_size", "", 1));
+                    board(344, 188, 32, 13, gui("exp_go"), false, () -> ask("exp_go", "", 1));
+                }
                 ListTag l = data.getListOrEmpty("targets");
                 for (int i = 0; i < Math.min(4, l.size()); i++) {
                     CompoundTag e = l.getCompoundOrEmpty(i);
@@ -422,6 +432,14 @@ public final class SettlementScreen extends Screen {
         if (pages > 1) middle(g, n((page + 1) + " / " + pages), 333, 202);
     }
 
+    /** Обрізає текст до ширини з трикрапкою, щоб нічого не вилазило за колонку. */
+    private Component clip(Component c, FontDescription f, int width) {
+        Component styled = font(c, f);
+        if (font.width(styled) <= width) return c;
+        String s = font.substrByWidth(styled, width - font.width(font(n("…"), f))).getString();
+        return n(s + "…");
+    }
+
     private void diplo(GuiGraphics g) {
         at(g, gui("diplo.title"), BOLD, 98, 88, GOLD);
         right(g, gui("diplo.strength", data.getIntOr("strength", 0)), UI, 376, 89, DIM);
@@ -437,9 +455,12 @@ public final class SettlementScreen extends Screen {
             }
             String st = e.getStringOr("status", "PEACE");
             int att = e.getIntOr("attitude", 0);
-            at(g, n(e.getStringOr("name", "?")), BOLD, 98, y, BRIGHT);
+            // Назва обрізається до лівої колонки, праворуч кнопки; під ними настрій і військо.
+            at(g, clip(n(e.getStringOr("name", "?")), BOLD, 136), BOLD, 98, y, BRIGHT);
             int col = st.equals("WAR") ? RED : st.equals("ALLY") ? GREEN : st.equals("TRIBUTE") ? GOLD : TEXT;
-            at(g, gui("diplo.status." + st.toLowerCase(java.util.Locale.ROOT)).copy().append("  ").append(gui("diplo.mood", att)).append("  ").append(gui("diplo.army", e.getIntOr("theirs", 0))), UI, 98, y + 11, col);
+            at(g, gui("diplo.status." + st.toLowerCase(java.util.Locale.ROOT)), UI, 98, y + 12, col);
+            at(g, gui("diplo.mood", att), UI, 238, y + 12, att < -20 ? RED : att > 20 ? GREEN : DIM);
+            right(g, gui("diplo.army", e.getIntOr("theirs", 0)), UI, 376, y + 12, DIM);
             if (i < l.size() - 1) line(g, 98, 376, y + 23);
         }
     }
@@ -454,15 +475,18 @@ public final class SettlementScreen extends Screen {
         String mode = data.getStringOr("army_mode", "HOME").toLowerCase(java.util.Locale.ROOT);
         String target = data.getStringOr("army_target", "");
         at(g, gui("army.order"), UI, 98, 128, TEXT);
-        right(g, target.isEmpty() || mode.equals("home") || mode.equals("follow") ? gui("mode." + mode) : gui("mode." + mode).copy().append(": " + target), BOLD, 270, 128, GOLD);
+        right(g, clip(target.isEmpty() || mode.equals("home") || mode.equals("follow") ? gui("mode." + mode) : gui("mode." + mode).copy().append(": " + target), BOLD, 120), BOLD, 270, 128, GOLD);
         if (data.getIntOr("max_warriors", 0) == 0) at(g, gui("army.need_barracks"), UI, 98, 206, DIM);
         at(g, gui("army.targets"), BOLD, 98, 141, GOLD);
         ListTag l = data.getListOrEmpty("targets");
         for (int i = 0; i < Math.min(4, l.size()); i++) {
             CompoundTag e = l.getCompoundOrEmpty(i);
-            at(g, n(e.getStringOr("name", "?") + "  " + e.getIntOr("dist", 0) + "м"), UI, 98, 154 + i * 13, e.getBooleanOr("own", false) ? GREEN : TEXT);
+            at(g, clip(n(e.getStringOr("name", "?") + "  " + e.getIntOr("dist", 0) + "м"), UI, 120), UI, 98, 154 + i * 13, e.getBooleanOr("own", false) ? GREEN : TEXT);
         }
         if (l.isEmpty()) at(g, gui("army.no_targets"), UI, 98, 154, DIM);
+        at(g, gui("exp"), BOLD, 288, 176, GOLD);
+        int expLeft = data.getIntOr("exp_left", -1);
+        if (expLeft >= 0) at(g, clip(gui("exp_away", data.getIntOr("exp_away", 0), expLeft), UI, 88), UI, 288, 191, TEXT);
     }
 
     private void cost(GuiGraphics g, int x, int y, int logs, int cobble, int color) {
