@@ -116,6 +116,16 @@ public final class SettlementEconomy {
         return got;
     }
 
+    /** Хто що зробив: для звіту «за сьогодні». */
+    public interface Made { void made(Resident r, String good, int n); }
+    public transient Made onMade;
+
+    public int gather(Resident r, String good, int n) {
+        int got = gather(good, n);
+        if (onMade != null && r != null) onMade.made(r, good, got);
+        return got;
+    }
+
     public boolean full(String good) { return market.stock(good) >= productionCap(good); }
 
     /** Цикл за іншим рецептом тієї ж майстерні (кам'яні сокири, поки немає заліза). */
@@ -180,7 +190,11 @@ public final class SettlementEconomy {
         }
         r.profession.inputs().forEach(market::take);
         // Супутній товар понад місткість складу лишається в шахті.
-        out.forEach((g, n) -> market.add(g, Math.max(0, Math.min(n, productionCap(g) - market.stock(g)))));
+        out.forEach((g, n) -> {
+            int got = Math.max(0, Math.min(n, productionCap(g) - market.stock(g)));
+            market.add(g, got);
+            if (onMade != null) onMade.made(r, g, got);
+        });
         return true;
     }
 

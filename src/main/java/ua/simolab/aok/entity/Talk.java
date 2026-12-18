@@ -31,10 +31,17 @@ final class Talk {
         if (s.economy.taxPercent > 20) options.add(t("taxes"));
         if (s.unfinished() != null && s.unfinished().waiting != null) options.add(t("no_materials"));
         options.add(t("idle" + r.nextInt(5)));
+        options.add(t("more" + r.nextInt(12)));
+        // Кожна культура говорить про своє: саги, гільдії, легіони, сезони й предків.
+        options.add(t("c." + s.culture.id + r.nextInt(6)));
+        options.add(t("c." + s.culture.id + r.nextInt(6)));
+        if (s.army.mode != ua.simolab.aok.world.Army.Mode.HOME) options.add(t("army_away"));
+        if (s.provinceOf != null) options.add(t("province"));
+        if (s.economy.tradeBalance > 0 && r.nextInt(2) == 0) options.add(t("trade"));
         return options.get(r.nextInt(options.size()));
     }
 
-    static Component reply(RandomSource r) { return t("reply" + r.nextInt(6)); }
+    static Component reply(RandomSource r) { return t(r.nextInt(3) == 0 ? "reply" + r.nextInt(6) : "rep" + r.nextInt(10)); }
 
     static Component job(CitizenEntity c) { return t("job." + c.job()); }
 

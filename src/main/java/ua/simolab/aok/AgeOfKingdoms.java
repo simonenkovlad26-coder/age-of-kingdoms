@@ -36,11 +36,13 @@ public final class AgeOfKingdoms {
             e.put(ModContent.CITIZEN.get(), CitizenEntity.createAttributes().build());
             e.put(ModContent.BANDIT.get(), BanditEntity.createAttributes().build());
             e.put(ModContent.SHIP.get(), ua.simolab.aok.entity.ShipEntity.createAttributes().build());
+            e.put(ModContent.VISITOR.get(), ua.simolab.aok.entity.VisitorEntity.createAttributes().build());
         });
         RegisterCommandsEvent.BUS.addListener(e -> AokCommand.register(e.getDispatcher()));
         TickEvent.ServerTickEvent.Post.BUS.addListener(e -> {
             WorldState.get(e.server()).tick(e.server());
             SelfTest.serverTick(e.server());
+            ua.simolab.aok.command.Track.tick(e.server());
         });
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener(e -> {
             if (e.getEntity().addTag("aok_welcome")) e.getEntity().displayClientMessage(Component.translatable("msg." + ID + ".welcome"), false);

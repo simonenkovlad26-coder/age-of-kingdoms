@@ -84,6 +84,13 @@ public final class Building {
 
     public BoundingBox bounds() { return BoundingBox.fromCorners(toWorld(print().min), toWorld(print().max)); }
 
+    /** Місце, яке будівля займе на найвищому рівні: інші будівлі туди не ставляться. */
+    public BoundingBox future() {
+        if (type == BuildingType.WALL || !type.upgradable()) return bounds();
+        Blueprint top = Blueprint.of(culture, type, BuildingType.MAX_LEVEL);
+        return BoundingBox.fromCorners(toWorld(top.min), toWorld(top.max)).encapsulate(bounds());
+    }
+
     public BlockPos center() {
         Blueprint b = print();
         return toWorld(new BlockPos((b.min.getX() + b.max.getX()) / 2, 0, (b.min.getZ() + b.max.getZ()) / 2));

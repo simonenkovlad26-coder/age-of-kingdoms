@@ -52,8 +52,22 @@ public final class Settlement {
     /** Наказ дружині. */
     public Army army = new Army();
     public Expedition expedition = new Expedition();
+    /** Що зроблено сьогодні: усім поселенням і кожним жителем. Скидається щоранку. */
+    public final Map<String, Integer> madeToday = new TreeMap<>();
+    public final Map<UUID, Map<String, Integer>> madeBy = new java.util.HashMap<>();
+
+    public void made(ua.simolab.aok.core.economy.Resident r, String good, int n) {
+        if (n <= 0) return;
+        madeToday.merge(good, n, Integer::sum);
+        for (CitizenData c : citizens) if (c.res == r) {
+            madeBy.computeIfAbsent(c.id, k -> new TreeMap<>()).merge(good, n, Integer::sum);
+            break;
+        }
+    }
     /** Столиця держави; поселення держави будується одразу (instant), рівень ратуші до crownPlan. */
     public boolean capital, instant;
+    /** Захоплене місто — провінція: щодня платить данину поселенню-переможцю. */
+    public UUID provinceOf;
     public int crownPlan;
 
     public Settlement(UUID id, Culture culture, BlockPos center, String name, UUID owner) {
@@ -63,6 +77,7 @@ public final class Settlement {
         this.name = name;
         this.owner = owner;
         this.economy = new SettlementEconomy(Goods.newMarket(), "bread", "log", Goods.EXPORTS, 500, 10, 10);
+        this.economy.onMade = this::made;
         this.economy.hasMarket = false;
         this.economy.simulateWork = false;
         this.economy.foodGoods = Goods.FOOD;
@@ -83,14 +98,75 @@ public final class Settlement {
         assign();
     }
 
+    /** Імена не повторюються: до імені додається родове ім'я чи прізвисько за звичаєм культури. */
+    private String uniqueName(RandomSource random, boolean female) {
+        java.util.Set<String> taken = new HashSet<>();
+        for (CitizenData o : citizens) taken.add(o.res.name);
+        String n = culture.randomName(random, female);
+        for (int i = 0; i < 30 && taken.contains(n); i++) {
+            String first = culture.randomName(random, female);
+            String[] by = switch (culture) {
+                case NORD -> new String[] {culture.randomName(random, false) + (female ? "сдоттір" : "сон")};
+                case ENGLISH -> new String[] {"Сміт", "Міллер", "Купер", "Тейлор", "Флетчер", "Тернер", "Бейкер", "Тетчер", "Карвер", "Фішер", "Вуд", "Хілл", "Брук", "Шеперд", "Мейсон"};
+                case ROMAN -> new String[] {"Максим", "Руф", "Север", "Галл", "Фелікс", "Луп", "Сабін", "Красс", "Цинна", "Бальб", "Варрон", "Лентул", "Мурена", "Нерва", "Пріск"};
+                case JAPANESE -> new String[] {"Ямада", "Танака", "Сато", "Кобаяші", "Мацумото", "Інуе", "Кімура", "Шімідзу", "Хаяші", "Мурата", "Фуджіта", "Ікеда", "Ногучі", "Сакаї", "Оґава"};
+            };
+            String b = by[random.nextInt(by.length)];
+            n = culture == Culture.JAPANESE ? b + " " + first : first + " " + b;
+        }
+        return n;
+    }
+
     public CitizenData addCitizen(RandomSource random) {
         int skin = random.nextInt(4);
         boolean female = skin == 3 || skin == 2;
         if (culture == Culture.ENGLISH) female = skin >= 2;
-        CitizenData c = new CitizenData(UUID.randomUUID(), culture.randomName(random, female), skin, Goods.PROFESSIONS.get(Goods.NONE), 20);
+        CitizenData c = new CitizenData(UUID.randomUUID(), uniqueName(random, female), skin, Goods.PROFESSIONS.get(Goods.NONE), 20);
         citizens.add(c);
         economy.residents.add(c.res);
         return c;
+    }
+
+    /** Гість на ринку купує 1–3 товари, яких у поселенні вдосталь. */
+    public void sellToVisitor(ServerLevel level, RandomSource r) {
+        List<String> surplus = new ArrayList<>();
+        for (String g : Goods.ORDER) if (economy.market.stock(g) > Math.max(6, economy.market.targetStock(g))) surplus.add(g);
+        if (surplus.isEmpty()) return;
+        long sum = 0;
+        for (int i = 0; i < 1 + r.nextInt(3); i++) {
+            String g = surplus.get(r.nextInt(surplus.size()));
+            int n = Math.min(economy.market.stock(g) - economy.market.targetStock(g), 2 + r.nextInt(10));
+            if (n <= 0) continue;
+            economy.market.take(g, n);
+            sum += (long) n * economy.market.price(g);
+        }
+        if (sum > 0) {
+            economy.earn("market", sum);
+            economy.tradeBalance += sum;
+        }
+    }
+
+    private int visitorIn = 600;
+
+    /** Удень з воріт приходять покупці на ринок, частіше в більшому й щасливішому поселенні. */
+    private void visitors(ServerLevel level) {
+        if (--visitorIn > 0) return;
+        visitorIn = Math.max(300, 1600 - stage * 300 - (int) economy.happiness * 4);
+        long tod = Math.floorMod(level.getDayTime(), 24000L);
+        if (tod > 10000 || States.CROWN.equals(owner)) return;
+        Building market = buildings.stream().filter(b -> b.type == BuildingType.MARKET && b.done()).findFirst().orElse(null);
+        if (market == null) return;
+        Building hall = buildings.getFirst(), wall = Walls.current(this);
+        int r = wall != null && wall.done() ? wall.wallRadius + 4 : 44;
+        BlockPos gate = surface(level, hall.center().relative(hall.front, r));
+        if (!level.isLoaded(gate)) return;
+        Culture[] all = Culture.values();
+        Culture from = all[level.random.nextInt(all.length)];
+        var v = ModContent.VISITOR.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+        if (v == null) return;
+        v.setup(this, gate, surface(level, market.entrance()), from.id + "/civil_" + level.random.nextInt(4));
+        v.snapTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(v);
     }
 
     /** Державне поселення з'являється готовим: кілька тисяч блоків за тік, потім поліпшена ратуша й мур. */
@@ -233,6 +309,22 @@ public final class Settlement {
         return null;
     }
 
+    /**
+     * Будова для цього будівельника: кожен бере свою, щоб двоє не товклися на одній.
+     * Підсобники (без роботи) допомагають на будові того будівельника, що має найменше рук.
+     */
+    public Building unfinishedFor(CitizenData who) {
+        List<Building> open = new ArrayList<>();
+        for (Building b : buildings) if (!b.done() && !(b.type == BuildingType.TOWN_HALL && b.level == 1)) open.add(b);
+        if (open.isEmpty()) return null;
+        List<CitizenData> crew = new ArrayList<>();
+        for (CitizenData c : citizens) if (c.job != null && c.job.equals(buildings.getFirst().id) && !c.warrior() && !c.child()) crew.add(c);
+        int i = crew.indexOf(who);
+        if (i < 0) i = Math.floorMod(who.id.hashCode(), Math.max(1, crew.size()));
+        // Мур — одна велика будова: на ньому можуть працювати всі, хто не має окремої.
+        return open.get(i % open.size());
+    }
+
     public int count(BuildingType t) { return (int) buildings.stream().filter(b -> b.type == t && b.done()).count(); }
 
     public int beds() { return buildings.stream().filter(b -> b.done() || b.type == BuildingType.TOWN_HALL).mapToInt(Settlement::beds).sum(); }
@@ -330,7 +422,7 @@ public final class Settlement {
                 break;
             }
         }
-        economy.hasMarket = citizens.stream().anyMatch(c -> c.res.profession.id().equals("trader"));
+        economy.hasMarket = buildings.stream().anyMatch(b -> b.type == BuildingType.MARKET && b.done());
     }
 
     public void setJob(CitizenData c, Building b) {
@@ -347,8 +439,11 @@ public final class Settlement {
         int at = -1;
         for (int i = 0; i < free.size(); i++) if (free.get(i).id.equals(c.job)) at = i;
         setJob(c, at + 1 < free.size() ? free.get(at + 1) : null);
-        economy.hasMarket = citizens.stream().anyMatch(o -> o.res.profession.id().equals("trader"));
+        economy.hasMarket = buildings.stream().anyMatch(b -> b.type == BuildingType.MARKET && b.done());
     }
+
+    /** Господар чи його люди, без поблажки для операторів: чуже меню не відкривається нікому. */
+    public boolean isMember(net.minecraft.world.entity.player.Player p) { return p.getUUID().equals(owner) || members.contains(p.getUUID()); }
 
     public boolean mayManage(ServerPlayer p) { return p.getUUID().equals(owner) || members.contains(p.getUUID()) || p.hasPermissions(2); }
 
@@ -391,6 +486,8 @@ public final class Settlement {
         if (!live) return dirty;
 
         if (instant) buildInstantly(level);
+        if (live) visitors(level);
+        if (live && liveTicks % 100 == 0) Stores.sync(level, this);
         // Ратуша зводиться сама: засновники прийшли з готовим планом.
         Building hall = buildings.getFirst();
         if (!hall.done() && hall.level == 1) {
@@ -469,7 +566,20 @@ public final class Settlement {
         economy.tickDay(offline);
         // Платня варті понад звичайну зарплату: військо коштує грошей.
         for (CitizenData c : citizens) if (c.res.profession.id().equals("guard") && !economy.spend("guards", Math.max(1, economy.wage / 2))) break;
+        madeToday.clear();
+        madeBy.clear();
         expedition.dayPassed(level, this);
+        if (provinceOf != null) {
+            Settlement lord = WorldState.get(level.getServer()).byId(provinceOf);
+            if (lord == null || !lord.owner.equals(owner)) provinceOf = null;
+            else {
+                long pay = Math.min(economy.treasury, Math.max(20, economy.treasury * 15 / 100));
+                if (pay > 0 && economy.spend("tribute", pay)) {
+                    lord.economy.earn("tribute", pay);
+                    lord.tell(level, msg("province_paid", name, pay));
+                }
+            }
+        }
         growUp(level);
         // Межа й ліжка рахуються лише для мирних: дружина живе в казармах окремо.
         int n = civilians(), room = Math.min(beds(), maxPopulation()) - n;
@@ -595,6 +705,7 @@ public final class Settlement {
         t.put("army", army.save());
         t.put("expedition", expedition.save());
         t.putBoolean("capital", capital);
+        if (provinceOf != null) t.putString("province_of", provinceOf.toString());
         t.putBoolean("instant", instant);
         t.putInt("crown_plan", crownPlan);
         SettlementEconomy.State s = economy.save();
@@ -635,6 +746,7 @@ public final class Settlement {
         s.army = Army.load(t.getCompoundOrEmpty("army"));
         s.expedition = Expedition.load(t.getCompoundOrEmpty("expedition"));
         s.capital = t.getBooleanOr("capital", false);
+        t.getString("province_of").ifPresent(u -> s.provinceOf = UUID.fromString(u));
         s.instant = t.getBooleanOr("instant", false);
         s.crownPlan = t.getIntOr("crown_plan", 0);
         CompoundTag e = t.getCompoundOrEmpty("economy");
@@ -671,6 +783,9 @@ public final class Settlement {
         t.putDouble("happiness", economy.happiness);
         t.putInt("beds", Math.min(beds(), maxPopulation()));
         t.putInt("civilians", civilians());
+        CompoundTag today = new CompoundTag();
+        madeToday.forEach(today::putInt);
+        t.put("today", today);
         t.putInt("wage", economy.wage);
         t.putInt("tax", economy.taxPercent);
         t.putLong("trade", economy.tradeBalance);
@@ -694,6 +809,13 @@ public final class Settlement {
             e.putLong("wallet", c.res.wallet);
             e.putBoolean("hungry", c.res.hungryDays > 0);
             e.putBoolean("home", c.home != null);
+            // Що зробив за сьогодні, коротко: «12 колод, 3 хліба».
+            Map<String, Integer> m = madeBy.get(c.id);
+            if (m != null) {
+                CompoundTag mt = new CompoundTag();
+                m.forEach(mt::putInt);
+                e.put("made", mt);
+            }
             cs.add(e);
         }
         t.put("citizens", cs);

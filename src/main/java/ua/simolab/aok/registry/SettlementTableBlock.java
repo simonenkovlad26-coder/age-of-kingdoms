@@ -22,6 +22,8 @@ public final class SettlementTableBlock extends Block {
         if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
             Settlement found = WorldState.get(sl.getServer()).nearest(sl, pos, 48);
             if (found == null) sp.displayClientMessage(Component.translatable("msg." + AgeOfKingdoms.ID + ".no_settlement"), true);
+            // Чуже поселення — чужі справи: меню відкривають лише господар і його люди.
+            else if (!found.isMember(sp)) sp.displayClientMessage(Component.translatable("msg." + AgeOfKingdoms.ID + ".foreign"), true);
             else Net.open(sp, found);
         }
         return InteractionResult.SUCCESS;

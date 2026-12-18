@@ -77,7 +77,7 @@ public final class Goods {
         };
     }
 
-    private static boolean matches(String good, ItemStack s) {
+    static boolean matches(String good, ItemStack s) {
         if (s.isEmpty()) return false;
         if (good.equals("log")) return s.is(ItemTags.LOGS);
         return s.is(item(good)) && !s.isDamaged();

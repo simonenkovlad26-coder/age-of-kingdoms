@@ -234,7 +234,7 @@ public final class CitizenEntity extends PathfinderMob {
         if (tickCount % 20 != 0 || isSleeping()) return;
         greet();
         if (--talkIn > 0 || speech > 0) return;
-        talkIn = 25 + getRandom().nextInt(50);
+        talkIn = 10 + getRandom().nextInt(20);
         List<CitizenEntity> near = level().getEntitiesOfClass(CitizenEntity.class, getBoundingBox().inflate(4, 2, 4),
                 o -> o != this && o.settlement == settlement && !o.isSleeping() && o.speech == 0);
         if (near.isEmpty()) {
@@ -251,7 +251,7 @@ public final class CitizenEntity extends PathfinderMob {
 
     private void greet() {
         for (Player p : level().players()) {
-            if (!(p instanceof ServerPlayer sp) || !settlement.mayManage(sp) || p.isSpectator() || distanceToSqr(p) > (isGuard() ? 49 : 16)) continue;
+            if (!(p instanceof ServerPlayer sp) || !settlement.isMember(sp) || p.isSpectator() || distanceToSqr(p) > (isGuard() ? 49 : 16)) continue;
             Integer last = greeted.get(p.getUUID());
             if (last != null && tickCount - last < 3600) continue;
             if (!isGuard() && getRandom().nextInt(3) != 0) {

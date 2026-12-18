@@ -12,6 +12,7 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModContent.CITIZEN.get(), CitizenRenderer::new);
             e.registerEntityRenderer(ModContent.BANDIT.get(), BanditRenderer::new);
             e.registerEntityRenderer(ModContent.SHIP.get(), ShipRenderer::new);
+            e.registerEntityRenderer(ModContent.VISITOR.get(), VisitorRenderer::new);
         });
         EntityRenderersEvent.RegisterLayerDefinitions.getBus(bus).addListener(e -> {
             for (GearModels.Gear g : GearModels.Gear.values()) e.registerLayerDefinition(g.layer, g::bake);

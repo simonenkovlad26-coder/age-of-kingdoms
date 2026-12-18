@@ -200,13 +200,16 @@ public final class States {
             if (!level.isLoaded(p)) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
             if (!level.getFluidState(new BlockPos(p.getX(), y - 1, p.getZ())).isEmpty()) continue;
+            // Лише відкрите небо: не під скелею, не в печері, не під густим лісом.
+            int sky = level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ());
+            if (sky - y > 12 || y < level.getSeaLevel() - 2) continue;
             int lo = y, hi = y;
             for (int dx = -12; dx <= 12; dx += 6) for (int dz = -12; dz <= 12; dz += 6) {
                 int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX() + dx, p.getZ() + dz);
                 lo = Math.min(lo, h);
                 hi = Math.max(hi, h);
             }
-            int score = (hi - lo) * 10 + r / 8;
+            int score = (hi - lo) * 10 + r / 8 + (sky - y > 3 ? 40 : 0);
             if (score < bestScore) {
                 bestScore = score;
                 best = new BlockPos(p.getX(), y - 1, p.getZ());
@@ -222,6 +225,7 @@ public final class States {
     /** Поселення держави взяте: переходить до переможця. Якщо всі столиці взяті, гра пройдена. */
     public void captured(ServerLevel level, Settlement s, Settlement by) {
         s.owner = by.owner;
+        s.provinceOf = by.id;
         s.members.clear();
         s.members.addAll(by.members);
         s.army.set(Army.Mode.HOME, null, null, null);

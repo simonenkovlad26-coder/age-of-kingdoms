@@ -108,7 +108,7 @@ public final class Net {
         }
         Settlement s = world.byId(id);
         if (s == null || !p.blockPosition().closerThan(s.center, Settlement.RADIUS)) return;
-        boolean manage = s.mayManage(p);
+        boolean manage = s.isMember(p);
         int n = Math.max(0, Math.min(a.amount, 2304));
         Component error = null;
         switch (a.what) {

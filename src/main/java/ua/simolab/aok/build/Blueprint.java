@@ -153,31 +153,59 @@ public final class Blueprint {
 
     private void shield(int x, int y, int z) { deco(x, y, z, wall(ModContent.SHIELDS.get(culture).get(), Direction.NORTH)); }
 
+    private final List<BlockPos> banners = new ArrayList<>();
+
     private void banner(int x, int z) {
+        // Два стяги впритул один до одного виглядають як подвоєний: другий не ставимо.
+        for (BlockPos b : banners) if (Math.abs(b.getX() - x) <= 2 && Math.abs(b.getZ() - z) <= 2) return;
+        banners.add(new BlockPos(x, 0, z));
         put(x, -1, z, s.foundation());
         put(x, 0, z, s.fence());
         put(x, 1, z, s.fence());
         deco(x, 2, z, wall(ModContent.BANNERS.get(culture).get(), Direction.NORTH));
     }
 
-    /** Високий стяг біля ратуші: поселення видно здалеку. Візерунок як на гербі культури. */
+    /** Емблеми для великого стягу, 18×12: літера — колір вовни. */
+    private static final java.util.Map<Culture, String[]> FLAGS = java.util.Map.of(
+            Culture.NORD, new String[] {
+                    "BBBBBBBBBBBBBBBBBB", "BBBBBBWWWWWWBBBBBB", "BBBBWWWWWWWWWWBBBB", "BBBWWWWWKKWWWWWBBB", "BBWWWKKKKKKKKWWWBB", "BBWWKKKKKKKKKKWWBB",
+                    "BBWWWWWKKKKWWWWWBB", "BBWWWWKKWWKKWWWWBB", "BBBWWWKWWWWKWWWBBB", "BBBBWWWWWWWWWWBBBB", "BBBBBBWWWWWWBBBBBB", "BBBBBBBBBBBBBBBBBB"},
+            Culture.ENGLISH, new String[] {
+                    "WWWWWWWRRRRWWWWWWW", "WWWWWWWRRRRWWWWWWW", "WWWWWWWRRRRWWWWWWW", "WWWWWWWRRRRWWWWWWW", "RRRRRRRRRRRRRRRRRR", "RRRRRRRRRRRRRRRRRR",
+                    "RRRRRRRRRRRRRRRRRR", "RRRRRRRRRRRRRRRRRR", "WWWWWWWRRRRWWWWWWW", "WWWWWWWRRRRWWWWWWW", "WWWWWWWRRRRWWWWWWW", "WWWWWWWRRRRWWWWWWW"},
+            Culture.ROMAN, new String[] {
+                    "RRRRRRRRRRRRRRRRRR", "RYRRRRRRYYRRRRRRYR", "RRRRRRRYYYYRRRRRRR", "RRYYYRRRYYRRRYYYRR", "RRRYYYYYYYYYYYYRRR", "RRRRYYYYYYYYYYRRRR",
+                    "RRRRRRYYYYYYRRRRRR", "RRRRRRRYYYYRRRRRRR", "RRRRRRYYRRYYRRRRRR", "RRRRRRRRRRRRRRRRRR", "RYRRRRRRRRRRRRRRYR", "RRRRRRRRRRRRRRRRRR"},
+            Culture.JAPANESE, new String[] {
+                    "WWWWWWWWWWWWWWWWWW", "WWWWWWWWKKWWWWWWWW", "WWWWWWWKKKKWWWWWWW", "WWWWKKWWKKWWKKWWWW", "WWWKKKKWWWWKKKKWWW", "WWWWKKWWKKWWKKWWWW",
+                    "WWWWWWWKKKKWWWWWWW", "WWWWKKWWKKWWKKWWWW", "WWWKKKKWWWWKKKKWWW", "WWWWKKWWWWWWKKWWWW", "WWWWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWWWW"});
+
+    /**
+     * Великий стяг біля ратуші: щогла 44 блоки, полотнище 18×12 з гербом культури.
+     * Полотнище хвилею виступає вперед-назад, тож видно об'єм і здалеку.
+     */
     private void flag() {
-        int px = -10, pz = -3;
-        put(px, -1, pz, s.foundation());
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) put(px + dx, -1, pz + dz, s.foundation());
-        put(px, 0, pz, Blocks.STONE_BRICK_WALL);
-        for (int y = 1; y <= 16; y++) put(px, y, pz, s.fence());
-        put(px, 17, pz, Blocks.LANTERN);
-        for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) {
-            int x = px + 1 + i, y = 12 + j;
-            boolean core = i >= 1 && i <= 4 && j >= 1 && j <= 2, heart = (i == 2 || i == 3) && j >= 1 && j <= 2;
-            Block w = switch (culture) {
-                case NORD -> heart ? Blocks.BLACK_WOOL : core ? Blocks.WHITE_WOOL : Blocks.BLUE_WOOL;
-                case ENGLISH -> i == 2 || j == 2 ? Blocks.RED_WOOL : Blocks.WHITE_WOOL;
-                case ROMAN -> heart ? Blocks.ORANGE_WOOL : core ? Blocks.YELLOW_WOOL : Blocks.RED_WOOL;
-                case JAPANESE -> heart ? Blocks.BLACK_WOOL : Blocks.WHITE_WOOL;
+        int px = -10, pz = -3, top = 44;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            put(px + dx, -1, pz + dz, s.foundation());
+            if (dx != 0 || dz != 0) put(px + dx, 0, pz + dz, Blocks.STONE_BRICK_SLAB);
+        }
+        put(px, 0, pz, Blocks.STONE_BRICKS);
+        for (int y = 1; y <= top; y++) put(px, y, pz, y % 2 == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG);
+        put(px, top + 1, pz, Blocks.GOLD_BLOCK);
+        put(px, top + 2, pz, Blocks.LANTERN);
+        String[] art = FLAGS.get(culture);
+        for (int j = 0; j < art.length; j++) for (int i = 0; i < art[j].length(); i++) {
+            Block w = switch (art[j].charAt(i)) {
+                case 'B' -> Blocks.BLUE_WOOL;
+                case 'W' -> Blocks.WHITE_WOOL;
+                case 'K' -> Blocks.BLACK_WOOL;
+                case 'R' -> Blocks.RED_WOOL;
+                case 'Y' -> Blocks.YELLOW_WOOL;
+                default -> Blocks.GRAY_WOOL;
             };
-            put(x, y, pz, w);
+            int wave = (int) Math.round(Math.sin(i * 0.55) * 1.2);
+            put(px + 1 + i, top - 1 - j, pz + wave, w);
         }
     }
 
@@ -396,6 +424,9 @@ public final class Blueprint {
         banner(-hw - 1, front);
         banner(hw + 1, front);
         for (int z = front; z < (culture == Culture.ROMAN ? -4 : culture == Culture.JAPANESE ? -2 : 0); z++) for (int x = -1; x <= 1; x++) put(x, -1, z, s.path());
+        // Двоє вартових завжди біля входу в ратушу.
+        post(-2, 0, front - 1);
+        post(2, 0, front - 1);
         if (level >= 2) hallCourt(hw, d, front);
     }
 
@@ -443,7 +474,7 @@ public final class Blueprint {
                 put(sx + x, 5, z + dz, (x + dz) % 2 == 0 ? s.fence() : Blocks.AIR);
             }
             deco(sx, 6, z, Blocks.LANTERN.defaultBlockState());
-            if (z == z0) post(sx, 5, z);
+            // Башточки двору декоративні, драбини в них немає: варти туди не ставимо.
         }
         if (level >= 3) { banner(-4, z0 - 1); banner(4, z0 - 1); }
     }

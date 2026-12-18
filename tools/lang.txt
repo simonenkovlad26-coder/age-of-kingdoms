@@ -320,3 +320,72 @@ gui.~.ship|Корабель|Корабль|Ship
 msg.~.need_shipyard|Потрібна збудована верф|Нужна построенная верфь|A finished shipyard is needed
 msg.~.ship_cost|Корабель: %1$s колод, %2$s шкіри, %3$s мідяків|Корабль: %1$s брёвен, %2$s кожи, %3$s медяков|Ship: %1$s logs, %2$s leather, %3$s copper
 msg.~.ship_ready|Корабель готовий: спусти його на воду|Корабль готов: спусти его на воду|The ship is ready: launch it on water
+gui.~.today|Зроблено сьогодні|Сделано сегодня|Made today
+msg.~.foreign|Це чуже поселення: його справами керує інший володар.|Это чужое поселение: его делами управляет другой правитель.|This is someone else's settlement.
+msg.~.province_paid|Провінція %s сплатила данину: %s монет.|Провинция %s заплатила дань: %s монет.|Province %s paid tribute: %s coins.
+entity.~.visitor|Гість-покупець|Гость-покупатель|Visiting buyer
+talk.~.more0|Чув, на ринку знову подорожчав хліб?|Слышал, на рынке опять подорожал хлеб?|Heard bread got pricier again?
+talk.~.more1|Сокира в мене затупилась, треба до коваля.|Топор у меня затупился, надо к кузнецу.|My axe is dull, off to the smith.
+talk.~.more2|Кажуть, за лісом бачили чужих вершників.|Говорят, за лесом видели чужих всадников.|They say strange riders were seen past the woods.
+talk.~.more3|Мені снилося, що в нас буде кам'яний мур до неба.|Мне снилось, что у нас будет каменная стена до неба.|I dreamt of a stone wall up to the sky.
+talk.~.more4|Хто знову лишив двері відчиненими?|Кто опять оставил дверь открытой?|Who left the door open again?
+talk.~.more5|Діти бігають біля криниці, а мені воду носити.|Дети бегают у колодца, а мне воду носить.|Kids run by the well while I haul water.
+talk.~.more6|Сьогодні я працював за двох!|Сегодня я работал за двоих!|I worked for two today!
+talk.~.more7|Купці з півдня привезли дивні тканини.|Купцы с юга привезли странные ткани.|Southern traders brought odd cloth.
+talk.~.more8|Ще трохи — і поселення стане справжнім містом.|Ещё чуть-чуть — и поселение станет настоящим городом.|A little more and we'll be a real town.
+talk.~.more9|Спина болить після вчорашньої роботи.|Спина болит после вчерашней работы.|My back aches from yesterday.
+talk.~.more10|Як думаєш, володар знизить податки?|Как думаешь, правитель снизит налоги?|Think the lord will lower taxes?
+talk.~.more11|Ввечері в таверні буде весело, приходь!|Вечером в таверне будет весело, приходи!|The tavern will be lively tonight, come!
+talk.~.rep0|Та невже!|Да неужели!|No way!
+talk.~.rep1|Я теж про це думав.|Я тоже об этом думал.|I was thinking the same.
+talk.~.rep2|Не кажи нікому, але я згоден.|Никому не говори, но я согласен.|Don't tell anyone, but I agree.
+talk.~.rep3|Ох, не нагадуй.|Ох, не напоминай.|Oh, don't remind me.
+talk.~.rep4|Побачимо, що скаже володар.|Посмотрим, что скажет правитель.|We'll see what the lord says.
+talk.~.rep5|Ха! Оце так новина.|Ха! Вот это новость.|Ha! Some news.
+talk.~.rep6|Треба працювати, а не балакати.|Надо работать, а не болтать.|Less talk, more work.
+talk.~.rep7|Аби тільки не було війни.|Лишь бы не было войны.|As long as there's no war.
+talk.~.rep8|Ти завжди все перебільшуєш.|Ты всегда всё преувеличиваешь.|You always exaggerate.
+talk.~.rep9|Хай боги нас бережуть.|Пусть боги нас берегут.|May the gods keep us.
+talk.~.army_away|Дружина пішла в похід, у місті тихо.|Дружина ушла в поход, в городе тихо.|The warband marched off; town's quiet.
+talk.~.province|Тепер ми платимо данину новому володарю.|Теперь мы платим дань новому правителю.|Now we pay tribute to a new lord.
+talk.~.trade|Гості з інших земель добре купують наш товар.|Гости из других земель хорошо покупают наш товар.|Foreign buyers love our goods.
+talk.~.c.nord0|Скальд учора співав сагу про Рагнара.|Скальд вчера пел сагу о Рагнаре.|The skald sang of Ragnar last night.
+talk.~.c.nord1|Ворони Одіна кружляють над нами — добрий знак.|Вороны Одина кружат над нами — добрый знак.|Odin's ravens circle — a good sign.
+talk.~.c.nord2|Навесні підемо на драккарі за море.|Весной пойдём на драккаре за море.|In spring we'll sail the longship.
+talk.~.c.nord3|На тінгу знову сперечалися про межі полів.|На тинге опять спорили о границах полей.|At the thing they argued over field borders again.
+talk.~.c.nord4|Мед цього року вдався міцний.|Мёд в этом году удался крепкий.|This year's mead is strong.
+talk.~.c.nord5|Хто загине в бою, той бенкетуватиме у Вальгаллі.|Кто падёт в бою, тот будет пировать в Вальгалле.|Who falls in battle feasts in Valhalla.
+talk.~.c.english0|Гільдія ткачів знову підняла ціни.|Гильдия ткачей опять подняла цены.|The weavers' guild raised prices again.
+talk.~.c.english1|У неділю дзвони кличуть до церкви.|В воскресенье колокола зовут в церковь.|Sunday bells call us to church.
+talk.~.c.english2|Лучники тренуються щонеділі, як велить король.|Лучники тренируются каждое воскресенье, как велит король.|Archers drill each Sunday by the king's law.
+talk.~.c.english3|Шериф шукає браконьєрів у королівському лісі.|Шериф ищет браконьеров в королевском лесу.|The sheriff hunts poachers in the king's wood.
+talk.~.c.english4|На ярмарку цього тижня продають вовну.|На ярмарке на этой неделе продают шерсть.|Wool's for sale at this week's fair.
+talk.~.c.english5|Чув, у лицарів новий турнір?|Слышал, у рыцарей новый турнир?|Heard the knights hold a new tourney?
+talk.~.c.roman0|Легіон отримав нового центуріона.|Легион получил нового центуриона.|The legion has a new centurion.
+talk.~.c.roman1|Сенат знову не може дійти згоди.|Сенат опять не может прийти к согласию.|The Senate can't agree again.
+talk.~.c.roman2|У термах сьогодні тепла вода.|В термах сегодня тёплая вода.|The baths are warm today.
+talk.~.c.roman3|Усі дороги ведуть до Риму, кажуть.|Все дороги ведут в Рим, говорят.|All roads lead to Rome, they say.
+talk.~.c.roman4|Хліба й видовищ — ось чого хоче народ.|Хлеба и зрелищ — вот чего хочет народ.|Bread and circuses — that's what people want.
+talk.~.c.roman5|Акведук приносить воду аж із пагорбів.|Акведук приносит воду аж с холмов.|The aqueduct brings water from the hills.
+talk.~.c.japanese0|Сакура скоро зацвіте, підемо дивитися.|Сакура скоро зацветёт, пойдём смотреть.|The sakura will bloom soon; let's go see.
+talk.~.c.japanese1|Самурай має бути вірним своєму пану.|Самурай должен быть верен своему господину.|A samurai must be loyal to his lord.
+talk.~.c.japanese2|У храмі запалили пахощі за врожай.|В храме зажгли благовония за урожай.|Incense was lit at the shrine for the harvest.
+talk.~.c.japanese3|Рис цього року вродив добре.|Рис в этом году уродился хорошо.|The rice came in well this year.
+talk.~.c.japanese4|Майстер заварив чай для гостей.|Мастер заварил чай для гостей.|The master brewed tea for guests.
+talk.~.c.japanese5|Предки дивляться на нас — працюймо гідно.|Предки смотрят на нас — будем трудиться достойно.|The ancestors watch; let us work with honor.
+msg.~.track_btn|[Показати шлях]|[Показать путь]|[Show way]
+msg.~.tp_btn|[Телепорт]|[Телепорт]|[Teleport]
+msg.~.track_on|Стрілка внизу екрана веде до: %s. Скасувати: /aok track -1|Стрелка внизу экрана ведёт к: %s. Отменить: /aok track -1|The arrow above the hotbar leads to %s. Cancel: /aok track -1
+msg.~.track_done|Ви прибули: %s|Вы прибыли: %s|You have arrived: %s
+msg.~.dir.n|на північ, %s м|на север, %s м|north, %s m
+msg.~.dir.ne|на північний схід, %s м|на северо-восток, %s м|north-east, %s m
+msg.~.dir.e|на схід, %s м|на восток, %s м|east, %s m
+msg.~.dir.se|на південний схід, %s м|на юго-восток, %s м|south-east, %s m
+msg.~.dir.s|на південь, %s м|на юг, %s м|south, %s m
+msg.~.dir.sw|на південний захід, %s м|на юго-запад, %s м|south-west, %s m
+msg.~.dir.w|на захід, %s м|на запад, %s м|west, %s m
+msg.~.dir.nw|на північний захід, %s м|на северо-запад, %s м|north-west, %s m
+gui.~.exp_people|%s ос.|%s чел.|%s ppl
+gui.~.exp_where|куди|куда|where
+gui.~.exp_who|людей|людей|people
+msg.~.overlap_future|Тут буде тісно: %s після поліпшення розростеться на це місце. Постав трохи далі.|Здесь будет тесно: %s после улучшения разрастётся на это место. Поставь чуть дальше.|Too close: %s will grow here when upgraded.

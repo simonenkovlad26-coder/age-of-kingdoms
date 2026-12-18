@@ -1,5 +1,8 @@
 package ua.simolab.aok.client;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -191,7 +194,7 @@ public final class SettlementScreen extends Screen {
                 if (data.getIntOr("exp_left", -1) < 0) {
                     String[] dirs = {"n", "e", "s", "w"};
                     board(288, 188, 28, 13, gui("dir_short." + dirs[Math.floorMod(data.getIntOr("exp_dir", 0), 4)]), false, () -> ask("exp_dir", "", 1));
-                    board(318, 188, 24, 13, n(data.getIntOr("exp_size", 30)), false, () -> ask("exp_size", "", 1));
+                    board(318, 188, 24, 13, gui("exp_people", data.getIntOr("exp_size", 30)), false, () -> ask("exp_size", "", 1));
                     board(344, 188, 32, 13, gui("exp_go"), false, () -> ask("exp_go", "", 1));
                 }
                 ListTag l = data.getListOrEmpty("targets");
@@ -312,6 +315,22 @@ public final class SettlementScreen extends Screen {
             g.fill(left + 98, top + y + 12, left + 270, top + y + 16, 0xFF22180F);
             g.fill(left + 98, top + y + 12, left + 98 + 172 * data.getIntOr("now_percent", 0) / 100, top + y + 16, 0xFFDCAA42);
         }
+        // Зроблено всім поселенням за сьогодні.
+        CompoundTag today = data.getCompoundOrEmpty("today");
+        if (!today.isEmpty()) {
+            at(g, gui("today"), BOLD, 196, 92, GOLD);
+            List<String> keys = new ArrayList<>(today.keySet());
+            keys.sort((a, b) -> today.getIntOr(b, 0) - today.getIntOr(a, 0));
+            for (int k = 0; k < Math.min(5, keys.size()); k++) {
+                int x = 196 + k % 3 * 25, ry = 104 + k / 3 * 12;
+                g.pose().pushMatrix();
+                g.pose().translate(left + x, top + ry - 2);
+                g.pose().scale(0.6f, 0.6f);
+                g.renderItem(new ItemStack(Goods.item(keys.get(k))), 0, 0);
+                g.pose().popMatrix();
+                at(g, n(String.valueOf(today.getIntOr(keys.get(k), 0))), UI, x + 10, ry, GREEN);
+            }
+        }
         int stage = data.getIntOr("stage", 1);
         Component next = font(gui(stage == 1 ? "stage_next" : stage == 2 ? "stage_next3" : "stage_max"), UI);
         g.drawWordWrap(font, next, left + 98, top + 160, 172, DIM);
@@ -349,8 +368,21 @@ public final class SettlementScreen extends Screen {
             CompoundTag c = l.getCompoundOrEmpty(page * 8 + i);
             int y = 90 + i * 13;
             boolean hungry = c.getBooleanOr("hungry", false);
-            at(g, Component.literal(c.getStringOr("name", "")), UI, 98, y, hungry ? RED : TEXT);
+            at(g, clip(Component.literal(c.getStringOr("name", "")), UI, 86), UI, 98, y, hungry ? RED : TEXT);
             money(g, c.getLongOr("wallet", 0), 190, y, DIM);
+            // Зроблене за сьогодні: дві головні речі значками з кількістю.
+            CompoundTag made = c.getCompoundOrEmpty("made");
+            List<String> keys = new ArrayList<>(made.keySet());
+            keys.sort((a, b) -> made.getIntOr(b, 0) - made.getIntOr(a, 0));
+            for (int k = 0; k < Math.min(2, keys.size()); k++) {
+                int x = 226 + k * 28;
+                g.pose().pushMatrix();
+                g.pose().translate(left + x, top + y - 2);
+                g.pose().scale(0.6f, 0.6f);
+                g.renderItem(new ItemStack(Goods.item(keys.get(k))), 0, 0);
+                g.pose().popMatrix();
+                at(g, n(String.valueOf(made.getIntOr(keys.get(k), 0))), UI, x + 11, y, GREEN);
+            }
         }
         Component tip = font(gui("jobs"), UI);
         if (manage()) g.drawWordWrap(font, tip, left + 288, top + 92, 88, DIM);
@@ -414,7 +446,6 @@ public final class SettlementScreen extends Screen {
             BuildingType t = all[page * ROWS + i];
             int y = 90 + i * 17;
             boolean locked = t.stage > stage;
-            at(g, t.title(), BOLD, 98, y, locked ? DIM : BRIGHT);
             int have = built.getIntOr(t.id, 0), lv = levels.getIntOr(t.id, 0);
             int[] c = costs.getIntArray(t.id).orElse(new int[] {t.logs, t.cobble, 0});
             if (locked) at(g, gui("needs_village"), UI, 192, y + 1, DIM);
@@ -426,7 +457,11 @@ public final class SettlementScreen extends Screen {
             }
             String tag = t == BuildingType.WALL ? (data.getIntOr("wall_r", 0) > 0 ? "⌂" + data.getIntOr("wall_r", 0) * 2 : "")
                     : t == BuildingType.TOWN_HALL ? "★" + lv : have > 0 ? "×" + have + (lv > 1 ? " ★" + lv : "") : "";
-            if (!tag.isEmpty()) right(g, n(tag), BOLD, 303, y, GREEN);
+            // Назва й «×N ★L» поруч, у своїй колонці до цін: нічого не налазить одне на одне.
+            int tw = tag.isEmpty() ? 0 : font.width(font(n(tag), UI)) + 3;
+            Component name = clip(t.title(), BOLD, 90 - tw);
+            at(g, name, BOLD, 98, y, locked ? DIM : BRIGHT);
+            if (!tag.isEmpty()) at(g, n(tag), UI, 98 + font.width(font(name, BOLD)) + 3, y + 1, GREEN);
             if (i < ROWS - 1) line(g, 98, 376, y + 13);
         }
         int pages = (all.length + ROWS - 1) / ROWS;
@@ -485,7 +520,12 @@ public final class SettlementScreen extends Screen {
             at(g, clip(n(e.getStringOr("name", "?") + "  " + e.getIntOr("dist", 0) + "м"), UI, 120), UI, 98, 154 + i * 13, e.getBooleanOr("own", false) ? GREEN : TEXT);
         }
         if (l.isEmpty()) at(g, gui("army.no_targets"), UI, 98, 154, DIM);
-        at(g, gui("exp"), BOLD, 288, 176, GOLD);
+        // Підписи над кнопками: куди йдуть, скільки людей і сам похід.
+        if (data.getIntOr("exp_left", -1) < 0) {
+            at(g, gui("exp_where"), UI, 288, 177, DIM);
+            at(g, gui("exp_who"), UI, 318, 177, DIM);
+            at(g, gui("exp"), BOLD, 344, 176, GOLD);
+        } else at(g, gui("exp"), BOLD, 288, 176, GOLD);
         int expLeft = data.getIntOr("exp_left", -1);
         if (expLeft >= 0) at(g, clip(gui("exp_away", data.getIntOr("exp_away", 0), expLeft), UI, 88), UI, 288, 191, TEXT);
     }

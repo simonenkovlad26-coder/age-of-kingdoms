@@ -167,7 +167,12 @@ public final class WorldState extends SavedData {
 
     private static Component check(ServerLevel level, Building b, Settlement s) {
         BoundingBox box = b.bounds();
-        if (s != null) for (Building o : s.buildings) if (o.type != BuildingType.WALL && o.bounds().inflatedBy(1).intersects(box)) return Settlement.msg("overlap");
+        if (s != null) for (Building o : s.buildings) {
+            if (o.type == BuildingType.WALL) continue;
+            if (o.bounds().inflatedBy(1).intersects(box)) return Settlement.msg("overlap");
+            // Заздалегідь бережемо місце під майбутні поліпшення — і чужі, і цієї будівлі.
+            if (o.future().intersects(b.future())) return Settlement.msg("overlap_future", o.type.title());
+        }
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, wet = 0, all = 0;
         for (int x = box.minX(); x <= box.maxX(); x += 2) for (int z = box.minZ(); z <= box.maxZ(); z += 2) {
             int y = Settlement.surface(level, new BlockPos(x, 0, z)).getY();

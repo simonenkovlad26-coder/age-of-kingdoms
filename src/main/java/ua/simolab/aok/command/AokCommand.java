@@ -55,15 +55,39 @@ public final class AokCommand {
                 }))
                 .then(Commands.literal("states").executes(c -> {
                     WorldState w = WorldState.get(c.getSource().getServer());
+                    ServerPlayer me = c.getSource().getPlayer();
+                    boolean tp = c.getSource().hasPermission(2);
+                    int i = 0;
                     for (States.Site site : w.states.sites) {
                         Settlement s = w.byId(site.settlement);
                         BlockPos p = s != null ? s.center : site.pos;
                         Component who = s == null ? Settlement.text("state_unknown") : States.CROWN.equals(s.owner) ? States.stateName(s) : Settlement.text("state_taken", s.name);
-                        c.getSource().sendSuccess(() -> Component.literal((site.capital ? "★ " : "• ") + site.culture.title().getString() + " ").append(who)
-                                .append(Component.literal(": " + p.getX() + " " + p.getZ())), false);
+                        net.minecraft.network.chat.MutableComponent line = Component.literal((site.capital ? "★ " : "• ") + site.culture.title().getString() + " ").append(who);
+                        if (me != null) line.append(Component.literal(" — ")).append(Track.where(me.blockPosition(), p));
+                        // Клацання: показати шлях стрілкою (і телепорт для оператора чи в творчому).
+                        int idx = i;
+                        line.append(Component.literal("  ")).append(Component.translatable("msg." + AgeOfKingdoms.ID + ".track_btn").withStyle(st -> st.withColor(0x7EC850).withUnderlined(true)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/aok track " + idx))));
+                        if (tp) line.append(Component.literal(" ")).append(Component.translatable("msg." + AgeOfKingdoms.ID + ".tp_btn").withStyle(st -> st.withColor(0x7AB8E8).withUnderlined(true)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/tp @s " + p.getX() + " " + (p.getY() + 2) + " " + p.getZ()))));
+                        c.getSource().sendSuccess(() -> line, false);
+                        i++;
                     }
                     return w.states.sites.size();
                 }))
+                .then(Commands.literal("track").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1)).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    WorldState w = WorldState.get(c.getSource().getServer());
+                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "n");
+                    if (n < 0 || n >= w.states.sites.size()) {
+                        Track.stop(p);
+                        return 0;
+                    }
+                    States.Site site = w.states.sites.get(n);
+                    Settlement s = w.byId(site.settlement);
+                    Track.start(p, s != null ? s.center : site.pos, s != null ? s.name : site.culture.title().getString());
+                    return 1;
+                })))
                 .then(Commands.literal("raid").requires(s -> s.hasPermission(2)).executes(c -> {
                     Settlement s = own(c);
                     return s == null ? 0 : s.raid(c.getSource().getServer().overworld());
@@ -74,12 +98,11 @@ public final class AokCommand {
 
     private static Settlement own(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        Settlement s = WorldState.get(c.getSource().getServer()).nearest(c.getSource().getLevel(), p.blockPosition(), Settlement.RADIUS);
+        // Найближче своє поселення, а не будь-яке найближче.
+        Settlement s = null;
+        for (Settlement o : WorldState.get(c.getSource().getServer()).settlements)
+            if (o.isMember(p) && (s == null || o.center.distSqr(p.blockPosition()) < s.center.distSqr(p.blockPosition()))) s = o;
         if (s == null) c.getSource().sendFailure(text("no_settlement"));
-        else if (!s.mayManage(p)) {
-            c.getSource().sendFailure(text("no_rights"));
-            return null;
-        }
         return s;
     }
 

@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -100,10 +101,10 @@ final class LifeGoal extends Goal {
         }
         if (stuck++ % 30 == 0 || c.getNavigation().isDone() && stuck % 10 == 0)
             c.getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, speed);
-        // Захист від вічного застрягання: через 40 секунд житель опиняється на місці.
-        if (stuck > 800) {
-            c.teleportTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
-            stuck = 0;
+        // Застряг: відходить убік і пробує знову. Ніяких телепортів — усе пішки.
+        if (stuck > 800 && stuck % 200 == 0) {
+            BlockPos side = Settlement.surface(level(), c.blockPosition().offset(c.getRandom().nextInt(9) - 4, 0, c.getRandom().nextInt(9) - 4));
+            c.getNavigation().moveTo(side.getX() + 0.5, side.getY(), side.getZ() + 0.5, speed);
         }
         return false;
     }
@@ -123,8 +124,10 @@ final class LifeGoal extends Goal {
     private void sleep() {
         if (c.isSleeping()) return;
         Building home = c.settlement.building(c.data.home);
-        if (home == null || home.type.beds == 0) {
-            go(c.settlement.buildings.getFirst().center(), 3, 0.9);
+        // Без власного ліжка ночує в ратуші (там є лави й ліжка для прийшлих).
+        if (home == null || home.print().beds.isEmpty()) home = c.settlement.buildings.getFirst();
+        if (home.print().beds.isEmpty()) {
+            if (go(Settlement.surface(level(), home.entrance()), 3, 0.9)) c.startSleeping(c.blockPosition());
             return;
         }
         List<BlockPos> beds = home.toWorld(home.print().beds);
@@ -135,7 +138,10 @@ final class LifeGoal extends Goal {
         }
         BlockPos bed = beds.get(n % beds.size());
         BlockState s = level().getBlockState(bed);
-        if (go(bed, 1.8, 0.95) && s.getBlock() instanceof BedBlock) c.startSleeping(bed);
+        // Дійшов до ліжка (або стоїть зовсім поруч і не може обійти меблі) — лягає.
+        boolean there = go(bed, 1.8, 0.95) || stuck > 300 && c.blockPosition().closerThan(bed, 3);
+        if (there && s.getBlock() instanceof BedBlock) c.startSleeping(bed);
+        else if (there || stuck > 1200) c.startSleeping(c.blockPosition());
     }
 
     /** Точка біля входу, але не на даху сусідньої будівлі. */
@@ -166,6 +172,51 @@ final class LifeGoal extends Goal {
     }
 
     private BlockPos myPost;
+    /** Драбина: [низ, верх], напрямок (1 угору, -1 донизу), куди ступити нагорі. */
+    private BlockPos[] climbCol;
+    private int climbDir;
+    private BlockPos climbExit;
+
+    /** Стовпчик драбини поруч із точкою (у межах 3 блоків, до 14 униз). */
+    private BlockPos[] ladder(BlockPos near) {
+        BlockPos best = null;
+        for (BlockPos p : BlockPos.betweenClosed(near.offset(-3, -14, -3), near.offset(3, 1, 3)))
+            if (level().getBlockState(p).is(Blocks.LADDER) && (best == null || p.distSqr(near) < best.distSqr(near))) best = p.immutable();
+        if (best == null) return null;
+        BlockPos lo = best, hi = best;
+        while (level().getBlockState(lo.below()).is(Blocks.LADDER)) lo = lo.below();
+        while (level().getBlockState(hi.above()).is(Blocks.LADDER)) hi = hi.above();
+        return new BlockPos[] {lo, hi};
+    }
+
+    private void startClimb(BlockPos[] col, int dir, BlockPos exit) {
+        climbCol = col;
+        climbDir = dir;
+        climbExit = exit;
+        c.getNavigation().stop();
+    }
+
+    /** Підйом чи спуск драбиною блок за блоком. @return true, поки ліземо */
+    private boolean climb() {
+        if (climbCol == null) return false;
+        BlockPos col = climbCol[0];
+        double x = col.getX() + 0.5, z = col.getZ() + 0.5;
+        c.getNavigation().stop();
+        if (climbDir > 0 && c.getY() >= climbCol[1].getY() + 1.0) {
+            // Нагорі: ступає з драбини на поміст до поста.
+            climbCol = null;
+            if (climbExit != null) c.getNavigation().moveTo(climbExit.getX() + 0.5, climbExit.getY(), climbExit.getZ() + 0.5, 0.7);
+            return false;
+        }
+        if (climbDir < 0 && c.getY() <= climbCol[0].getY() + 0.05) {
+            climbCol = null;
+            return false;
+        }
+        c.setPos(Mth.lerp(0.3, c.getX(), x), c.getY(), Mth.lerp(0.3, c.getZ(), z));
+        c.setDeltaMovement(0, climbDir > 0 ? 0.16 : -0.14, 0);
+        if (c.tickCount % 8 == 0) level().playSound(null, c.blockPosition(), SoundEvents.LADDER_STEP, SoundSource.NEUTRAL, 0.4f, 1f);
+        return true;
+    }
     private int postCheck;
 
     private void patrol() {
@@ -180,17 +231,31 @@ final class LifeGoal extends Goal {
             // Кому поста не вистачило, той обходить поселення.
             myPost = slot >= 0 && slot < posts.size() ? posts.get(slot) : null;
         }
+        // Спершу закінчити підйом чи спуск драбиною.
+        if (climb()) return;
         if (myPost != null) {
             BlockPos at = myPost;
-            double dx = at.getX() + 0.5 - c.getX(), dz = at.getZ() + 0.5 - c.getZ();
-            // На башту вартовий піднімається драбиною: шлях туди не прокладається, тож коли він поруч, ставимо його нагору.
-            if (dx * dx + dz * dz < 9 && Math.abs(at.getY() - c.getY()) > 2) {
-                c.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-                c.getNavigation().stop();
+            double dy = at.getY() - c.getY();
+            if (Math.abs(dy) > 2) {
+                // Пост на башті або вартовий нагорі: шлях іде драбиною, як у людини.
+                BlockPos[] col = ladder(dy > 0 ? at : c.blockPosition());
+                if (col == null) {
+                    myPost = null;
+                    return;
+                }
+                if (dy > 0) {
+                    if (go(col[0], 0.7, 0.8)) startClimb(col, 1, at);
+                } else if (go(col[1].above(), 0.8, 0.6)) startClimb(col, -1, null);
                 return;
             }
             if (!go(at, 1.2, 0.8)) return;
             if (c.tickCount % 80 == 0) look(at.offset(c.getRandom().nextInt(17) - 8, 0, c.getRandom().nextInt(17) - 8));
+            return;
+        }
+        // Без поста, але нагорі башти: спершу злізти.
+        BlockPos[] down = ladder(c.blockPosition());
+        if (down != null && c.getY() - down[0].getY() > 2) {
+            if (go(down[1].above(), 0.8, 0.6)) startClimb(down, -1, null);
             return;
         }
         if (idleAt == null || go(idleAt, 3, 0.8) && --cooldown <= 0) {
@@ -205,12 +270,27 @@ final class LifeGoal extends Goal {
 
     private int pace() { return Math.max(40, 9000 / Math.max(1, (int) Math.ceil(c.settlement.economy.dailyLimit(c.data.res)))); }
 
-    private boolean produce() { return c.settlement.economy.liveCycle(c.data.res); }
+    private boolean produce() {
+        boolean ok = c.settlement.economy.liveCycle(c.data.res);
+        if (ok) worked();
+        return ok;
+    }
+
+    /** Робота видно: замах рукою та іскри / тріски біля робочого місця. */
+    private void worked() {
+        c.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            var look = c.getLookAngle();
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, c.getX() + look.x * 0.8, c.getEyeY() - 0.4, c.getZ() + look.z * 0.8, 5, 0.2, 0.2, 0.2, 0.05);
+        }
+    }
 
     private void work() {
         Building b = c.settlement.building(c.data.job);
         if (b == null) {
-            wander(c.settlement.buildings.getFirst().entrance());
+            // Безробітних немає: вільний житель стає підсобником на будові або носієм між ринком і майстернями.
+            if (c.child()) wander(c.settlement.buildings.getFirst().entrance());
+            else build(true);
             return;
         }
         switch (b.type) {
@@ -312,8 +392,9 @@ final class LifeGoal extends Goal {
                     if (foe != null && foe.isAlive() && foe != c && !(foe instanceof CitizenEntity o && o.settlement == c.settlement) && foe.distanceToSqr(c) < 900) c.setTarget(foe);
                 }
                 if (c.getTarget() != null) return;
-                if (c.distanceToSqr(leader) > 48 * 48) {
-                    c.teleportTo(leader.getX(), leader.getY(), leader.getZ());
+                // Далеко відстав: біжить бігом (без телепортів).
+                if (c.distanceToSqr(leader) > 40 * 40) {
+                    go(leader.blockPosition(), 3, 1.45);
                     return;
                 }
                 // Місце в строю перераховується раз на пів секунди: для великої дружини це помітно дешевше.
@@ -335,10 +416,10 @@ final class LifeGoal extends Goal {
                 if (s == null) { a.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null); return; }
                 if (c.getTarget() != null) return;
                 BlockPos hall = s.buildings.getFirst().entrance();
-                if (c.blockPosition().distSqr(hall) > 160 * 160) {
-                    // Похід до іншого села через незавантажені землі: дружина приходить туди сама.
-                    BlockPos at = Settlement.surface(level(), slot(hall, Direction.NORTH));
-                    if (level().isLoaded(at)) c.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                if (c.blockPosition().distSqr(hall) > 40 * 40) {
+                    // Іде до іншого свого села пішки, крок за кроком.
+                    BlockPos step = c.blockPosition().offset(Mth.clamp(hall.getX() - c.getBlockX(), -16, 16), 0, Mth.clamp(hall.getZ() - c.getBlockZ(), -16, 16));
+                    go(Settlement.surface(level(), step), 2, 1.1);
                     return;
                 }
                 if (go(Settlement.surface(level(), slot(hall, Direction.NORTH)), 2, 1.0) && c.tickCount % 100 == 0) look(hall.offset(c.getRandom().nextInt(21) - 10, 0, c.getRandom().nextInt(21) - 10));
@@ -354,14 +435,18 @@ final class LifeGoal extends Goal {
         if (enemy == null) { a.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null); return; }
         if (c.getTarget() != null) return;
         BlockPos hall = enemy.buildings.getFirst().entrance();
-        if (c.blockPosition().distSqr(hall) > 40 * 40) {
-            // Іде на ворога; якщо відстав від ватажка, наздоганяє його.
-            if (leader != null && c.distanceToSqr(leader) > 48 * 48 && leader.blockPosition().distSqr(hall) < c.blockPosition().distSqr(hall)) {
-                c.teleportTo(leader.getX(), leader.getY(), leader.getZ());
-                return;
+        // Набіг веде ватажок: дружина йде за ним строєм, а за 60 блоків від ворожої ратуші кидається на штурм.
+        if (leader != null && leader.blockPosition().distSqr(hall) > 60 * 60) {
+            if (c.distanceToSqr(leader) > 40 * 40) go(leader.blockPosition(), 3, 1.45);
+            else {
+                if (formAt == null || (c.tickCount + c.getId()) % 10 == 0) formAt = Settlement.surface(level(), slot(leader.blockPosition(), leader.getDirection()));
+                go(formAt, 1.5, c.distanceToSqr(leader) > 100 ? 1.3 : 1.0);
             }
-            BlockPos step = c.blockPosition().offset(Integer.signum(hall.getX() - c.getBlockX()) * 12, 0, Integer.signum(hall.getZ() - c.getBlockZ()) * 12);
-            go(Settlement.surface(level(), step), 2, 1.15);
+            return;
+        }
+        if (c.blockPosition().distSqr(hall) > 40 * 40) {
+            BlockPos step = c.blockPosition().offset(Mth.clamp(hall.getX() - c.getBlockX(), -16, 16), 0, Mth.clamp(hall.getZ() - c.getBlockZ(), -16, 16));
+            go(Settlement.surface(level(), step), 2, 1.2);
             return;
         }
         go(Settlement.surface(level(), slot(hall, Direction.NORTH)), 2, 1.15);
@@ -391,14 +476,19 @@ final class LifeGoal extends Goal {
         cooldown = 25 + c.getRandom().nextInt(15);
         look(at.relative(b.front, 2).above());
         c.swing(InteractionHand.MAIN_HAND);
-        level().playSound(null, c.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 0.4f, 0.9f + c.getRandom().nextFloat() * 0.3f);
+        // Удар по дерев'яному опудалу, а не звук бою.
+        level().playSound(null, c.blockPosition(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.25f, 0.8f + c.getRandom().nextFloat() * 0.3f);
         c.data.res.cyclesToday++;
     }
 
-    private void build() {
-        Building b = c.settlement.unfinished();
-        if (b == null || b.type == BuildingType.TOWN_HALL && b.level == 1) {
-            wander(c.settlement.buildings.getFirst().entrance());
+    private void build() { build(false); }
+
+    /** @param helper підсобник: без професії, носить і кладе повільніше за будівельника */
+    private void build(boolean helper) {
+        Building b = c.settlement.unfinishedFor(c.data);
+        if (b == null) {
+            if (helper) carry();
+            else wander(c.settlement.buildings.getFirst().entrance());
             return;
         }
         // Мур довгий: будівельник іде вздовж нього до наступного блока, а куди не пройти (вода, урвище), туди перебирається.
@@ -406,17 +496,12 @@ final class LifeGoal extends Goal {
             BlockPos np = b.nextPos();
             if (c.blockPosition().distSqr(np) > 100) {
                 BlockPos e = Settlement.surface(level(), np);
-                if (!go(e, 6, 1.0)) {
-                    if (stuck > 160) {
-                        c.teleportTo(e.getX() + 0.5, e.getY(), e.getZ() + 0.5);
-                        stuck = 0;
-                    }
-                    return;
-                }
+                // Куди не дійти (вода, урвище) — кладе з відстані до 16 блоків.
+                if (!go(e, 6, 1.0) && (stuck < 200 || c.blockPosition().distSqr(np) > 16 * 16)) return;
             }
         } else if (!go(Settlement.surface(level(), b.entrance()), 5, 1.0)) return;
         if (--cooldown > 0) return;
-        cooldown = 5;
+        cooldown = helper ? 14 : 5;
         if (!b.pay(c.settlement.economy.market)) {
             // Чекає на матеріал біля будови, поки його хтось не привезе.
             cooldown = 60;
@@ -430,6 +515,28 @@ final class LifeGoal extends Goal {
         }
         if (placed != null) act(placed, level().getBlockState(placed).getSoundType().getPlaceSound(), true);
         if (b.done()) c.settlement.finished(level(), b);
+    }
+
+    private BlockPos carryTo;
+    private boolean carrying;
+
+    /** Носій: бере ношу на ринку чи складі й несе до майстерні, потім назад. */
+    private void carry() {
+        var s = c.settlement;
+        if (carryTo == null) {
+            List<Building> spots = new ArrayList<>();
+            for (Building o : s.buildings) if (o.done() && (carrying ? o.type.jobs > 0 && o.type != BuildingType.MARKET : o.type == BuildingType.MARKET || o.type == BuildingType.WAREHOUSE || o.type == BuildingType.GRANARY)) spots.add(o);
+            if (spots.isEmpty()) {
+                wander(s.buildings.getFirst().entrance());
+                return;
+            }
+            carryTo = Settlement.surface(level(), spots.get(c.getRandom().nextInt(spots.size())).entrance());
+        }
+        if (!go(carryTo, 2, carrying ? 0.8 : 1.0)) return;
+        carrying = !carrying;
+        c.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, carrying ? new net.minecraft.world.item.ItemStack(Blocks.BARREL) : net.minecraft.world.item.ItemStack.EMPTY);
+        c.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        carryTo = null;
     }
 
     private void farm(Building b) {
@@ -465,7 +572,7 @@ final class LifeGoal extends Goal {
         act(p, SoundEvents.CROP_BREAK, true);
         if (s.getBlock() instanceof CropBlock crop && crop.isMaxAge(s)) {
             // Урожай понад денну норму лишається рости: нічого не зникає.
-            if (c.settlement.economy.gather("wheat", 1 + c.getRandom().nextInt(2)) > 0) {
+            if (c.settlement.economy.gather(c.data.res, "wheat", 1 + c.getRandom().nextInt(2)) > 0) {
                 level().setBlock(p, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_ALL);
                 c.data.res.cyclesToday++;
             }
@@ -520,7 +627,7 @@ final class LifeGoal extends Goal {
             logs++;
         }
         level().playSound(null, treeFoot, SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1f, 0.7f);
-        if (c.settlement.economy.gather("log", logs) > 0) c.data.res.cyclesToday++;
+        if (c.settlement.economy.gather(c.data.res, "log", logs) > 0) { c.data.res.cyclesToday++; worked(); }
         if (was.is(BlockTags.LOGS) && level().getBlockState(treeFoot.below()).is(BlockTags.DIRT)) level().setBlock(treeFoot, sapling(was).defaultBlockState(), Block.UPDATE_ALL);
         if (logs >= 4) c.settlement.news(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.felled", c.data.res.name));
         searchDelay = 40;
@@ -570,8 +677,8 @@ final class LifeGoal extends Goal {
         level().sendParticles(ParticleTypes.POOF, prey.getX(), prey.getY() + 0.5, prey.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
         prey.discard();
         prey = null;
-        if (c.settlement.economy.gather("meat", meat) > 0) c.data.res.cyclesToday++;
-        if (hide) c.settlement.economy.gather("leather", 1);
+        if (c.settlement.economy.gather(c.data.res, "meat", meat) > 0) { c.data.res.cyclesToday++; worked(); }
+        if (hide) c.settlement.economy.gather(c.data.res, "leather", 1);
         searchDelay = 200;
     }
 
@@ -620,7 +727,7 @@ final class LifeGoal extends Goal {
         }
         cooldown = 300 + c.getRandom().nextInt(300);
         level().playSound(null, water, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.6f, 1f);
-        if (c.settlement.economy.gather("fish", 1) > 0) c.data.res.cyclesToday++;
+        if (c.settlement.economy.gather(c.data.res, "fish", 1) > 0) { c.data.res.cyclesToday++; worked(); }
     }
 
     // ---- шахта
@@ -683,7 +790,7 @@ final class LifeGoal extends Goal {
         level().removeBlock(target, false);
         // Робота зарахована й тоді, коли йде порожня порода: пісок, земля, гравій.
         c.data.res.cyclesToday++;
-        if (good != null) c.settlement.economy.gather(good, n);
+        if (good != null) c.settlement.economy.gather(c.data.res, good, n);
         if ("raw_iron".equals(good)) c.settlement.news(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.ore", c.data.res.name));
     }
 
