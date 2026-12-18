@@ -12,7 +12,26 @@ public enum BuildingType {
     MINE("mine", 24, 8, 1, 0, "miner", 2),
     SMITHY("smithy", 24, 40, 1, 0, "blacksmith", 1),
     MARKET("market", 24, 0, 1, 0, "trader", 1),
-    BARRACKS("barracks", 40, 48, 1, 3, "guard", 3);
+    BARRACKS("barracks", 40, 48, 1, 3, "guard", 3),
+    WELL("well", 4, 20, 1, 0, "", 0),
+    WAREHOUSE("warehouse", 36, 16, 1, 0, "", 0),
+    GRANARY("granary", 28, 8, 1, 0, "", 0),
+    HUNTER_LODGE("hunter_lodge", 16, 4, 1, 0, "hunter", 2),
+    FISHERY("fishery", 20, 0, 1, 0, "fisher", 2),
+    WATCHTOWER("watchtower", 16, 32, 1, 0, "guard", 1),
+    TAVERN("tavern", 36, 24, 2, 2, "innkeeper", 1),
+    TEMPLE("temple", 32, 64, 2, 0, "priest", 1),
+    BATHHOUSE("bathhouse", 24, 40, 2, 0, "", 0),
+    /** Мур навколо поселення. Вартість рахується від довжини, див. Walls. */
+    WALL("wall", 0, 0, 1, 0, "", 0);
+
+    public static final int MAX_LEVEL = 3;
+
+    /** Чи можна поліпшувати. Мур розширюють новим кільцем, а не рівнем. */
+    public boolean upgradable() { return this != WALL; }
+
+    /** Монети майстрам за роботу, крім матеріалу. */
+    public int coins(int level) { return level <= 1 ? 10 + (logs + cobble) / 2 : 30 * level + (logs + cobble) / 2; }
 
     public final String id;
     public final int logs;

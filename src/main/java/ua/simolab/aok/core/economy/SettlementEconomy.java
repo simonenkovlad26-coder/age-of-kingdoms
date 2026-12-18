@@ -24,6 +24,26 @@ public final class SettlementEconomy {
     public double happiness = 60;
     /** Сальдо торгівлі з зовнішнім світом — єдине джерело зміни грошової маси. */
     public long tradeBalance;
+    /** Рух казни: за поточний і за вчорашній день. Ключ: стаття (wages, food, build...), знак: прихід чи витрата. */
+    public final java.util.TreeMap<String, Long> today = new java.util.TreeMap<>(), yesterday = new java.util.TreeMap<>();
+
+    public void ledger(String key, long delta) {
+        if (delta != 0) today.merge(key, delta, Long::sum);
+    }
+
+    /** Витрата з казни, якщо грошей вистачає. */
+    public boolean spend(String key, long amount) {
+        if (amount <= 0) return true;
+        if (treasury < amount) return false;
+        treasury -= amount;
+        ledger(key, -amount);
+        return true;
+    }
+
+    public void earn(String key, long amount) {
+        treasury += amount;
+        ledger(key, amount);
+    }
     private int day;
     private int unpaid;
     private int unfed;
@@ -114,6 +134,9 @@ public final class SettlementEconomy {
     /** @param offline частка дня, коли поселення було вивантажене й жителі не працювали у світі */
     public void tickDay(double offline) {
         day++;
+        yesterday.clear();
+        yesterday.putAll(today);
+        today.clear();
         for (Resident r : residents) {
             if (simulateWork) work(r, offline);
             r.cyclesToday = 0;
@@ -162,8 +185,15 @@ public final class SettlementEconomy {
     }
 
     /** Працівник зупиняється, коли склад повний: нескінченного надвиробництва немає. */
+    /** Склади й комора збільшують місткість. */
+    public double capFactor = 1, foodCapFactor = 1;
+    public java.util.Set<String> foodGoods = java.util.Set.of();
+    /** Затишок від колодязів, таверни, храму, лазні: додається до бажаного щастя. */
+    public double comfort;
+
     public int productionCap(String good) {
-        return Math.max(3 * market.targetStock(good), 2 * exports.getOrDefault(good, 16));
+        double f = foodGoods.contains(good) ? foodCapFactor : capFactor;
+        return (int) (f * Math.max(3 * market.targetStock(good), 2 * exports.getOrDefault(good, 16)));
     }
 
     private void payWages() {
@@ -172,6 +202,8 @@ public final class SettlementEconomy {
             int net = wage - wage * taxPercent / 100;
             if (treasury >= net) {
                 treasury -= net;
+                ledger("wages", -net);
+                ledger("tax", (long) wage * taxPercent / 100);
                 r.wallet += net;
             } else unpaid++;
         }
@@ -184,6 +216,7 @@ public final class SettlementEconomy {
             if (r.wallet >= price && market.take(food, 1)) {
                 r.wallet -= price;
                 treasury += price;
+                ledger("food", price);
                 r.hungryDays = 0;
             } else {
                 if (r.wallet < price) market.request(food, 1);
@@ -201,6 +234,7 @@ public final class SettlementEconomy {
             if (r.wallet >= price + 2L * market.price(food) && market.take(fuel, 1)) {
                 r.wallet -= price;
                 treasury += price;
+                ledger("fuel", price);
             }
         }
     }
@@ -215,6 +249,7 @@ public final class SettlementEconomy {
             long sum = Math.round(n * market.basePrice(g) * EXPORT_RATE);
             market.export(g, n);
             treasury += sum;
+            ledger("export", sum);
             tradeBalance += sum;
             space -= n;
         }
@@ -224,6 +259,7 @@ public final class SettlementEconomy {
         if (n > 0) {
             market.add(food, n);
             treasury -= (long) n * unit;
+            ledger("import", -(long) n * unit);
             tradeBalance -= (long) n * unit;
         }
     }
@@ -231,7 +267,7 @@ public final class SettlementEconomy {
     private void updateHappiness() {
         if (residents.isEmpty()) return;
         double n = residents.size();
-        double goal = 75 - 60 * unfed / n - 25 * unpaid / n - Math.max(0, taxPercent - 10) * 1.2;
+        double goal = 75 + comfort - 60 * unfed / n - 25 * unpaid / n - Math.max(0, taxPercent - 10) * 1.2;
         happiness += (Math.max(0, Math.min(100, goal)) - happiness) * 0.2;
     }
 }

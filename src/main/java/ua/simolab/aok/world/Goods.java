@@ -16,9 +16,14 @@ import ua.simolab.aok.registry.ModContent;
 
 /** Товари та професії гри. Числа ті самі, що перевіряє tests/core. */
 public final class Goods {
-    public static final Map<String, Integer> PRICES = Map.of("wheat", 2, "bread", 8, "log", 3, "cobblestone", 1, "raw_iron", 10, "coal", 4, "stone_axe", 12, "iron_axe", 50);
-    public static final List<String> ORDER = List.of("bread", "wheat", "log", "cobblestone", "raw_iron", "coal", "stone_axe", "iron_axe");
-    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32);
+    public static final Map<String, Integer> PRICES = Map.ofEntries(Map.entry("wheat", 2), Map.entry("bread", 8), Map.entry("log", 3), Map.entry("cobblestone", 1),
+            Map.entry("raw_iron", 10), Map.entry("coal", 4), Map.entry("stone_axe", 12), Map.entry("iron_axe", 50),
+            Map.entry("meat", 5), Map.entry("fish", 4), Map.entry("leather", 7));
+    public static final List<String> ORDER = List.of("bread", "wheat", "meat", "fish", "log", "cobblestone", "raw_iron", "coal", "leather", "stone_axe", "iron_axe");
+    /** Що купують каравани: головне джерело монет ззовні. */
+    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32, "meat", 24, "fish", 24, "leather", 16);
+    /** Харчі, на які діє комора. */
+    public static final java.util.Set<String> FOOD = java.util.Set.of("bread", "wheat", "meat", "fish");
     public static final Map<String, Profession> PROFESSIONS = new LinkedHashMap<>();
     public static final String NONE = "none";
     /** Запасний рецепт кузні: кам'яні сокири, поки немає заліза. */
@@ -33,6 +38,10 @@ public final class Goods {
         job("blacksmith", Map.of("raw_iron", 3, "coal", 1, "log", 1), Map.of("iron_axe", 1), 4);
         job(STONE_SMITH, Map.of("cobblestone", 3, "log", 1), Map.of("stone_axe", 1), 6);
         job("trader", Map.of(), Map.of(), 0);
+        job("hunter", Map.of(), Map.of(), 0);
+        job("fisher", Map.of(), Map.of(), 0);
+        job("innkeeper", Map.of(), Map.of(), 0);
+        job("priest", Map.of(), Map.of(), 0);
         job("guard", Map.of(), Map.of(), 0);
         job(NONE, Map.of(), Map.of(), 0);
     }
@@ -52,6 +61,9 @@ public final class Goods {
             case "raw_iron" -> Items.RAW_IRON;
             case "coal" -> Items.COAL;
             case "stone_axe" -> Items.STONE_AXE;
+            case "meat" -> Items.BEEF;
+            case "fish" -> Items.COD;
+            case "leather" -> Items.LEATHER;
             default -> Items.IRON_AXE;
         };
     }

@@ -59,6 +59,7 @@ public final class Settlement {
         this.economy = new SettlementEconomy(Goods.newMarket(), "bread", "log", Goods.EXPORTS, 500, 10, 10);
         this.economy.hasMarket = false;
         this.economy.simulateWork = false;
+        this.economy.foodGoods = Goods.FOOD;
     }
 
     public void news(Component c) {
@@ -109,7 +110,71 @@ public final class Settlement {
 
     public int count(BuildingType t) { return (int) buildings.stream().filter(b -> b.type == t && b.done()).count(); }
 
-    public int beds() { return buildings.stream().filter(b -> b.done() || b.type == BuildingType.TOWN_HALL).mapToInt(b -> b.type.beds).sum(); }
+    public int beds() { return buildings.stream().filter(b -> b.done() || b.type == BuildingType.TOWN_HALL).mapToInt(Settlement::beds).sum(); }
+
+    /** Ліжка рахуються з креслення: прибудови поліпшених будинків додають місця. */
+    private static int beds(Building b) {
+        if (b.type == BuildingType.TOWN_HALL || b.type == BuildingType.HOUSE || b.type == BuildingType.BARRACKS || b.type == BuildingType.TAVERN) return b.print().beds.size();
+        return b.type.beds;
+    }
+
+    /** Робочі місця ростуть із рівнем будівлі. */
+    public static int jobs(Building b) { return b.type.jobs == 0 ? 0 : b.type.jobs + b.level - 1; }
+
+    /** Найвищий рівень будівлі цього типу, щоб показати в меню. */
+    public int level(BuildingType t) { return buildings.stream().filter(b -> b.type == t && b.done()).mapToInt(b -> b.level).max().orElse(0); }
+
+    /** Вплив будівель: склади, комора, затишок. Перераховується після кожної будови й щоранку. */
+    public void effects() {
+        int wells = 0;
+        double comfort = 0, cap = 1 + 0.25 * (buildings.getFirst().level - 1), food = 0;
+        for (Building b : buildings) {
+            if (!b.done()) continue;
+            switch (b.type) {
+                case WELL -> wells++;
+                case TAVERN -> comfort += 4 + 2 * b.level;
+                case TEMPLE -> comfort += 5 + 3 * b.level;
+                case BATHHOUSE -> comfort += 3 + 2 * b.level;
+                case WAREHOUSE -> cap += 0.5 * b.level;
+                case GRANARY -> food += 0.5 * b.level;
+                default -> {}
+            }
+        }
+        economy.comfort = Math.min(25, comfort + 3 * Math.min(2, wells));
+        economy.capFactor = cap;
+        economy.foodCapFactor = cap + food;
+    }
+
+    /** Поліпшує найближчу до гравця готову будівлю цього типу. @return помилка або null */
+    public Component upgradeNearest(ServerLevel level, BlockPos near, BuildingType t) {
+        if (!t.upgradable()) return msg("no_upgrade");
+        if (unfinished() != null) return msg("busy");
+        Building best = null;
+        for (Building b : buildings) if (b.type == t && b.done() && b.level < BuildingType.MAX_LEVEL && (best == null || b.center().distSqr(near) < best.center().distSqr(near))) best = b;
+        if (best == null) return msg("no_upgrade");
+        if (best.level + 1 > stage + 1) return msg("upgrade_stage");
+        if (!economy.spend("upgrade", t.coins(best.level + 1))) return msg("no_money", t.coins(best.level + 1));
+        best.upgrade();
+        best.prepareGround(level, List.copyOf(buildings));
+        tell(level, msg("upgrading", t.title(), best.level));
+        return null;
+    }
+
+    /** Де мають стояти вартові: біля ратуші, біля головних воріт, на баштах. Головні ворота першими. */
+    public List<BlockPos> guardPosts() {
+        List<BlockPos> out = new ArrayList<>();
+        Building hall = buildings.getFirst();
+        if (hall.done()) out.addAll(hall.toWorld(hall.print().posts));
+        Building wall = Walls.current(this);
+        if (wall != null && wall.done()) {
+            List<BlockPos> w = new ArrayList<>(wall.toWorld(wall.print().posts));
+            BlockPos main = hall.center().relative(hall.front, wall.wallRadius);
+            w.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(main)));
+            out.addAll(w);
+        }
+        for (Building b : buildings) if (b.type == BuildingType.WATCHTOWER && b.done()) out.addAll(b.toWorld(b.print().posts));
+        return out;
+    }
 
     private long workers(Building b) { return citizens.stream().filter(c -> b.id.equals(c.job)).count(); }
 
@@ -119,16 +184,17 @@ public final class Settlement {
             if (building(c.home) == null) c.home = null;
             if (building(c.job) == null) setJob(c, null);
             if (c.home == null) for (Building b : buildings) {
-                if ((b.done() || b.type == BuildingType.TOWN_HALL) && citizens.stream().filter(o -> b.id.equals(o.home)).count() < b.type.beds) {
+                if ((b.done() || b.type == BuildingType.TOWN_HALL) && citizens.stream().filter(o -> b.id.equals(o.home)).count() < beds(b)) {
                     c.home = b.id;
                     break;
                 }
             }
         }
         BuildingType[] order = {BuildingType.TOWN_HALL, BuildingType.FARM, BuildingType.BAKERY, BuildingType.LUMBER_CAMP, BuildingType.MARKET,
-                BuildingType.MINE, BuildingType.SMITHY, BuildingType.BARRACKS};
-        for (int round = 0; round < 4; round++) for (BuildingType t : order) for (Building b : buildings) {
-            if (b.type != t || !(b.done() || t == BuildingType.TOWN_HALL) || workers(b) >= Math.min(t.jobs, round + 1)) continue;
+                BuildingType.MINE, BuildingType.SMITHY, BuildingType.HUNTER_LODGE, BuildingType.FISHERY, BuildingType.BARRACKS, BuildingType.WATCHTOWER,
+                BuildingType.TAVERN, BuildingType.TEMPLE};
+        for (int round = 0; round < 5; round++) for (BuildingType t : order) for (Building b : buildings) {
+            if (b.type != t || !(b.done() || t == BuildingType.TOWN_HALL) || workers(b) >= Math.min(jobs(b), round + 1)) continue;
             for (CitizenData c : citizens) if (c.job == null) {
                 setJob(c, b);
                 break;
@@ -146,7 +212,7 @@ public final class Settlement {
     /** Наступна професія, для якої є вільне місце. */
     public void cycleJob(CitizenData c) {
         List<Building> free = new ArrayList<>();
-        for (Building b : buildings) if (b.type.jobs > 0 && (b.done() || b.type == BuildingType.TOWN_HALL) && (b.id.equals(c.job) || workers(b) < b.type.jobs)) free.add(b);
+        for (Building b : buildings) if (b.type.jobs > 0 && (b.done() || b.type == BuildingType.TOWN_HALL) && (b.id.equals(c.job) || workers(b) < jobs(b))) free.add(b);
         int at = -1;
         for (int i = 0; i < free.size(); i++) if (free.get(i).id.equals(c.job)) at = i;
         setJob(c, at + 1 < free.size() ? free.get(at + 1) : null);
@@ -195,7 +261,7 @@ public final class Settlement {
 
         // Ратуша зводиться сама: засновники прийшли з готовим планом.
         Building hall = buildings.getFirst();
-        if (!hall.done()) {
+        if (!hall.done() && hall.level == 1) {
             for (int i = 0; i < 4 && !hall.done(); i++) hall.buildNext(level);
             if (hall.done()) finished(level, hall);
             dirty = true;
@@ -233,15 +299,20 @@ public final class Settlement {
     public static BlockPos surface(ServerLevel level, BlockPos p) { return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p); }
 
     public void finished(ServerLevel level, Building b) {
+        if (b.type == BuildingType.WALL) Walls.finished(level, this, b);
+        effects();
         assign();
         tell(level, msg("finished", b.type.title()));
         news(Component.translatable("talk.age_of_kingdoms.built", b.type.title()));
-        if (b.type != BuildingType.TOWN_HALL) Roads.pave(level, this, b);
+        if (b.type != BuildingType.TOWN_HALL && b.type != BuildingType.WALL && b.level == 1) Roads.pave(level, this, b);
         level.playSound(null, b.center(), SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 1f);
     }
 
     private void newDay(ServerLevel level, double offline) {
+        effects();
         economy.tickDay(offline);
+        // Платня варті понад звичайну зарплату: військо коштує грошей.
+        for (CitizenData c : citizens) if (c.res.profession.id().equals("guard") && !economy.spend("guards", Math.max(1, economy.wage / 2))) break;
         int n = citizens.size();
         if (n < Math.min(beds(), MAX_POPULATION) && economy.happiness >= 45 && economy.market.stock("bread") >= n) {
             if (++newcomerDays >= 1) {
@@ -378,6 +449,7 @@ public final class Settlement {
             s.economy.residents.add(c.res);
         }
         s.assign();
+        s.effects();
         return s;
     }
 
@@ -421,6 +493,21 @@ public final class Settlement {
         CompoundTag built = new CompoundTag();
         for (BuildingType b : BuildingType.values()) built.putInt(b.id, count(b));
         t.put("built", built);
+        // Ціни замовлення й поліпшення: колоди, кругляк, монети.
+        CompoundTag costs = new CompoundTag(), levels = new CompoundTag();
+        for (BuildingType b : BuildingType.values()) {
+            int[] c = b == BuildingType.WALL ? Walls.cost(culture, Walls.radiusFor(this)) : new int[] {b.logs, b.cobble, b.coins(1)};
+            costs.putIntArray(b.id, c);
+            levels.putInt(b.id, level(b));
+        }
+        t.put("costs", costs);
+        t.put("levels", levels);
+        Building w = Walls.current(this);
+        t.putInt("wall_r", w == null ? 0 : w.wallRadius);
+        t.putInt("wall_next", Walls.radiusFor(this));
+        CompoundTag ledger = new CompoundTag();
+        economy.yesterday.forEach(ledger::putLong);
+        t.put("ledger", ledger);
         Building u = unfinished();
         if (u != null) {
             if (u.waiting != null) t.putString("waiting", u.waiting);

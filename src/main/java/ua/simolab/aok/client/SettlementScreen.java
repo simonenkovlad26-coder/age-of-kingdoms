@@ -39,6 +39,7 @@ public final class SettlementScreen extends Screen {
     private CompoundTag data;
     private int tab;
     private int page;
+    private static final int GOODS = 7;
     private int left;
     private int top;
     private int refresh;
@@ -139,10 +140,16 @@ public final class SettlementScreen extends Screen {
                 }
             }
             case "economy" -> {
-                for (int i = 0; i < Goods.ORDER.size(); i++) {
-                    String good = Goods.ORDER.get(i);
-                    board(242, 105 + i * 14, 13, 12, Component.literal("+"), false, () -> ask("put", good, shift() ? 2304 : 16));
-                    board(257, 105 + i * 14, 13, 12, Component.literal("−"), false, () -> ask("take", good, shift() ? 64 : 16));
+                int pages = (Goods.ORDER.size() + GOODS - 1) / GOODS;
+                page = Math.min(page, pages - 1);
+                for (int i = 0; i < GOODS && page * GOODS + i < Goods.ORDER.size(); i++) {
+                    String good = Goods.ORDER.get(page * GOODS + i);
+                    board(242, 105 + i * 13, 13, 12, Component.literal("+"), false, () -> ask("put", good, shift() ? 2304 : 16));
+                    board(257, 105 + i * 13, 13, 12, Component.literal("−"), false, () -> ask("take", good, shift() ? 64 : 16));
+                }
+                if (pages > 1) {
+                    board(98, 196, 16, 12, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
+                    board(222, 196, 16, 12, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });
                 }
                 if (manage()) {
                     int wage = data.getIntOr("wage", 10), tax = data.getIntOr("tax", 10);
@@ -155,12 +162,21 @@ public final class SettlementScreen extends Screen {
                 if (manage()) board(288, 191, 88, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
             }
             case "build" -> {
-                int i = 0;
-                for (BuildingType t : BuildingType.values()) {
-                    if (t == BuildingType.TOWN_HALL) continue;
-                    int col = i % 2, row = i / 2;
-                    if (manage()) board(98 + col * 142 + 79, 98 + row * 28, 57, 13, gui("order"), false, () -> ask("order", t.id, 1));
-                    i++;
+                BuildingType[] all = BuildingType.values();
+                int pages = (all.length + 7) / 8;
+                page = Math.min(page, pages - 1);
+                int stage = data.getIntOr("stage", 1);
+                for (int i = 0; i < 8 && page * 8 + i < all.length; i++) {
+                    BuildingType t = all[page * 8 + i];
+                    int col = i % 2, row = i / 2, x = 98 + col * 142, y = 98 + row * 26;
+                    if (!manage()) continue;
+                    if (t != BuildingType.TOWN_HALL && t.stage <= stage) board(x + 79, y, 41, 13, gui(t == BuildingType.WALL ? "raise" : "order"), false, () -> ask("order", t.id, 1));
+                    int lv = data.getCompoundOrEmpty("levels").getIntOr(t.id, 0);
+                    if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(x + 122, y, 14, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
+                }
+                if (pages > 1) {
+                    board(290, 200, 16, 12, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
+                    board(360, 200, 16, 12, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });
                 }
             }
             default -> {}
@@ -255,7 +271,23 @@ public final class SettlementScreen extends Screen {
         }
         int stage = data.getIntOr("stage", 1);
         Component next = font(gui(stage == 1 ? "stage_next" : stage == 2 ? "stage_next3" : "stage_max"), UI);
-        g.drawWordWrap(font, next, left + 98, top + 166, 172, DIM);
+        g.drawWordWrap(font, next, left + 98, top + 160, 172, DIM);
+        // Казна за вчора: звідки прийшли гроші й куди пішли.
+        CompoundTag ledger = data.getCompoundOrEmpty("ledger");
+        long in = 0, out = 0;
+        String bigIn = "", bigOut = "";
+        long bi = 0, bo = 0;
+        for (String k : ledger.keySet()) {
+            if (k.equals("tax")) continue;
+            long v = ledger.getLongOr(k, 0);
+            if (v > 0) { in += v; if (v > bi) { bi = v; bigIn = k; } }
+            else { out -= v; if (-v > bo) { bo = -v; bigOut = k; } }
+        }
+        at(g, gui("yesterday"), BOLD, 98, 190, GOLD);
+        money(g, in, 200, 190, GREEN);
+        money(g, -out, 270, 190, RED);
+        if (!bigIn.isEmpty() || !bigOut.isEmpty())
+            at(g, gui("ledger_main", bigIn.isEmpty() ? n("—") : gui("ledger." + bigIn), bigOut.isEmpty() ? n("—") : gui("ledger." + bigOut)), UI, 98, 201, DIM);
         at(g, gui("notes"), BOLD, 286, 92, GOLD);
         ListTag notes = data.getListOrEmpty("notes");
         int ny = top + 106;
@@ -292,8 +324,8 @@ public final class SettlementScreen extends Screen {
         right(g, gui("stock"), UI, 196, 96, DIM);
         right(g, gui("price"), UI, 236, 96, DIM);
         ListTag goods = data.getListOrEmpty("goods");
-        for (int i = 0; i < goods.size(); i++) {
-            CompoundTag e = goods.getCompoundOrEmpty(i);
+        for (int i = 0; i < GOODS && page * GOODS + i < goods.size(); i++) {
+            CompoundTag e = goods.getCompoundOrEmpty(page * GOODS + i);
             String id = e.getStringOr("id", "bread");
             int y = 105 + i * 13, price = e.getIntOr("price", 0), base = e.getIntOr("base", 0);
             g.pose().pushMatrix();
@@ -304,7 +336,7 @@ public final class SettlementScreen extends Screen {
             at(g, Component.translatable("good." + AgeOfKingdoms.ID + "." + id), UI, 113, y + 2, TEXT);
             right(g, n(e.getIntOr("stock", 0)), BOLD, 196, y + 2, BRIGHT);
             money(g, price, 236, y + 2, price > base ? RED : price < base ? GREEN : BRIGHT);
-            if (i < goods.size() - 1) line(g, 98, 238, y + 11);
+            if (i < GOODS - 1) line(g, 98, 238, y + 11);
         }
         g.fill(left + 276, top + 90, left + 278, top + 204, 0xFF8A6C40);
         at(g, gui("flow"), BOLD, 286, 88, GOLD);
@@ -331,17 +363,29 @@ public final class SettlementScreen extends Screen {
             if (e.getStringOr("id", "").equals("log")) logs = e.getIntOr("stock", 0);
             if (e.getStringOr("id", "").equals("cobblestone")) cobble = e.getIntOr("stock", 0);
         }
-        int i = 0;
-        for (BuildingType t : BuildingType.values()) {
-            if (t == BuildingType.TOWN_HALL) continue;
-            int x = 98 + i % 2 * 142, y = 90 + i / 2 * 28;
-            at(g, t.title(), BOLD, x, y, BRIGHT);
-            int have = built.getIntOr(t.id, 0);
-            boolean ok = logs >= t.logs && cobble >= t.cobble;
-            cost(g, x, y + 10, t.logs, t.cobble, ok ? DIM : RED);
-            if (have > 0) right(g, n("×" + have), BOLD, x + 136, y, GREEN);
-            i++;
+        BuildingType[] all = BuildingType.values();
+        CompoundTag costs = data.getCompoundOrEmpty("costs"), levels = data.getCompoundOrEmpty("levels");
+        int stage = data.getIntOr("stage", 1);
+        for (int i = 0; i < 8 && page * 8 + i < all.length; i++) {
+            BuildingType t = all[page * 8 + i];
+            int x = 98 + i % 2 * 142, y = 90 + i / 2 * 26;
+            boolean locked = t.stage > stage;
+            at(g, t.title(), BOLD, x, y, locked ? DIM : BRIGHT);
+            int have = built.getIntOr(t.id, 0), lv = levels.getIntOr(t.id, 0);
+            int[] c = costs.getIntArray(t.id).orElse(new int[] {t.logs, t.cobble, 0});
+            if (locked) at(g, gui("needs_village"), UI, x, y + 10, DIM);
+            else if (t == BuildingType.TOWN_HALL) at(g, gui("level", lv), UI, x, y + 10, DIM);
+            else {
+                boolean ok = logs >= c[0] && cobble >= c[1];
+                int nx = c[0] > 0 ? price(g, x, y + 10, "log", c[0], ok ? DIM : RED) + 4 : x;
+                if (c[1] > 0) nx = price(g, nx, y + 10, "cobblestone", c[1], ok ? DIM : RED) + 4;
+                money(g, c.length > 2 ? c[2] : 0, nx + 18, y + 11, DIM);
+            }
+            String tag = t == BuildingType.WALL ? (data.getIntOr("wall_r", 0) > 0 ? "r" + data.getIntOr("wall_r", 0) : "") : have > 0 ? "×" + have + (lv > 1 ? " ★" + lv : "") : "";
+            if (!tag.isEmpty()) right(g, n(tag), BOLD, x + 136, y, GREEN);
         }
+        int pages = (all.length + 7) / 8;
+        if (pages > 1) middle(g, n((page + 1) + " / " + pages), 333, 202);
     }
 
     private void cost(GuiGraphics g, int x, int y, int logs, int cobble, int color) {

@@ -39,7 +39,7 @@ public final class ModContent {
     static {
         for (Culture c : Culture.values()) CHARTERS.put(c, item("charter_" + c.id, p -> new CharterItem(c, p.stacksTo(1))));
         for (BuildingType t : BuildingType.values())
-            if (t != BuildingType.TOWN_HALL) BLUEPRINTS.put(t, item("blueprint_" + t.id, p -> new BlueprintItem(t, p.stacksTo(16))));
+            if (t != BuildingType.TOWN_HALL && t != BuildingType.WALL) BLUEPRINTS.put(t, item("blueprint_" + t.id, p -> new BlueprintItem(t, p.stacksTo(16))));
     }
     public static final RegistryObject<Item> COPPER_COIN = item("copper_coin", Item::new);
     public static final RegistryObject<Item> SILVER_COIN = item("silver_coin", Item::new);

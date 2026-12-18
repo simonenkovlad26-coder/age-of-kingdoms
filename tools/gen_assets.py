@@ -181,10 +181,15 @@ for k in KS:
     js(D/f'recipe/{n}.json',{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':['minecraft:paper','#minecraft:coals',f'minecraft:{mat}','minecraft:bread'],'result':{'id':f'{NS}:{n}','count':1}})
 B={'house':(('..##..','.####.','######','.#..#.','.#..#.','.####.'),('Дім','Дом','House')),'farm':(('y.y.y.','y.y.y.','######','y.y.y.','y.y.y.','######'),('Ферма','Ферма','Farm')),'bakery':(('..##..','.####.','######','######','.####.','......'),('Пекарня','Пекарня','Bakery')),
 'lumber_camp':(('##..##','.####.','..##..','..##..','.#..#.','#....#'),('Табір лісорубів','Лагерь лесорубов','Lumber Camp')),'mine':(('.####.','#.##.#','..##..','..##..','..##..','..##..'),('Шахта','Шахта','Mine')),'smithy':(('######','.#####','..###.','...##.','..####','.#####'),('Кузня','Кузница','Smithy')),
-'market':(('rrbbrr','rrbbrr','#....#','#.yy.#','######','#....#'),('Ринок','Рынок','Market')),'barracks':(('rr..rr','rrrrrr','rrrrrr','.rrrr.','.rrrr.','..rr..'),('Казарма','Казарма','Barracks')),'town_hall':(('..yy..','.yyyy.','######','.#..#.','.####.','######'),('Ратуша','Ратуша','Town Hall'))}
+'market':(('rrbbrr','rrbbrr','#....#','#.yy.#','######','#....#'),('Ринок','Рынок','Market')),'barracks':(('rr..rr','rrrrrr','rrrrrr','.rrrr.','.rrrr.','..rr..'),('Казарма','Казарма','Barracks')),'town_hall':(('..yy..','.yyyy.','######','.#..#.','.####.','######'),('Ратуша','Ратуша','Town Hall')),
+'well':(('######','#....#','.#..#.','.####.','.#bb#.','.####.'),('Колодязь','Колодец','Well')),'warehouse':(('..##..','.####.','######','#yy#y#','#yy#y#','######'),('Склад','Склад','Warehouse')),
+'granary':(('..##..','.####.','######','yyyyyy','yyyyyy','######'),('Комора','Амбар','Granary')),'hunter_lodge':(('#....#','.#..#.','..##..','.####.','.#..#.','......'),('Мисливська хижа','Охотничий домик','Hunter Lodge')),
+'fishery':(('...#..','...##.','...#.#','...#..','bbbbbb','.bbbb.'),('Рибальська хижа','Рыбацкая хижина','Fishery')),'watchtower':(('#.##.#','######','.#..#.','.#..#.','.#..#.','.####.'),('Сторожова вежа','Сторожевая башня','Watchtower')),
+'tavern':(('..##..','.####.','######','.#yy#.','.#yy#.','.####.'),('Таверна','Таверна','Tavern')),'temple':(('..yy..','..yy..','.####.','######','#.##.#','######'),('Храм','Храм','Temple')),
+'bathhouse':(('..##..','.####.','######','#bbbb#','#bbbb#','######'),('Лазня','Баня','Bathhouse')),'wall':(('#.#.#.','######','######','######','######','######'),('Мур','Стена','Wall'))}
 for n,(mk,nm) in B.items():
     lang(f'building.{NS}.{n}',*nm)
-    if n=='town_hall': continue
+    if n in('town_hall','wall'): continue
     i='blueprint_'+n; png(f'item/{i}',scroll(mk,(150,178,206))); js(A/f'models/item/{i}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{i}'}}); item_def(i,f'{NS}:item/{i}'); lang(f'item.{NS}.{i}',f'Креслення: {nm[0].lower()}',f'Чертёж: {nm[1].lower()}',f'Blueprint: {nm[2]}')
 # skins
 def skin(tunic,legs,hair,sk,beard,fem,belt=(70,44,28),boots=(58,38,26),style='plain',tunic2=None,sleeve=None,eye=(52,84,130),seed=0):

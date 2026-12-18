@@ -106,8 +106,14 @@ public final class Net {
                 BuildingType t = BuildingType.byId(a.arg);
                 if (!manage) error = msg("no_rights");
                 else if (t == BuildingType.TOWN_HALL || t.stage > s.stage) return;
-                // Матеріал списується під час будівництва, блок за блоком.
+                else if (t == BuildingType.WALL) error = ua.simolab.aok.world.Walls.order(p.level(), s);
+                // Матеріал списується під час будівництва, блок за блоком, а монети при закладці.
                 else Goods.give(p, ModContent.BLUEPRINTS.get(t).get(), 1);
+            }
+            case "upgrade" -> {
+                BuildingType t = BuildingType.byId(a.arg);
+                if (!manage) error = msg("no_rights");
+                else error = s.upgradeNearest(p.level(), p.blockPosition(), t);
             }
             default -> {
                 return;

@@ -161,10 +161,36 @@ final class LifeGoal extends Goal {
         if (v != null) c.getNavigation().moveTo(v.x, v.y, v.z, 0.75);
     }
 
+    private BlockPos myPost;
+    private int postCheck;
+
     private void patrol() {
         if (c.getTarget() != null) return;
+        if (--postCheck <= 0) {
+            // Пости розподіляються між вартовими й щочверть доби міняються: зміна караулу.
+            postCheck = 100;
+            List<BlockPos> posts = c.settlement.guardPosts();
+            List<java.util.UUID> guards = c.settlement.citizens.stream().filter(o -> o.res.profession.id().equals("guard")).map(o -> o.id).sorted().toList();
+            int i = guards.indexOf(c.data.id), shift = (int) (level().getDayTime() / 6000);
+            int slot = i < 0 ? -1 : Math.floorMod(i + shift, Math.max(posts.size(), guards.size()));
+            // Кому поста не вистачило, той обходить поселення.
+            myPost = slot >= 0 && slot < posts.size() ? posts.get(slot) : null;
+        }
+        if (myPost != null) {
+            BlockPos at = myPost;
+            double dx = at.getX() + 0.5 - c.getX(), dz = at.getZ() + 0.5 - c.getZ();
+            // На башту вартовий піднімається драбиною: шлях туди не прокладається, тож коли він поруч, ставимо його нагору.
+            if (dx * dx + dz * dz < 9 && Math.abs(at.getY() - c.getY()) > 2) {
+                c.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                c.getNavigation().stop();
+                return;
+            }
+            if (!go(at, 1.2, 0.8)) return;
+            if (c.tickCount % 80 == 0) look(at.offset(c.getRandom().nextInt(17) - 8, 0, c.getRandom().nextInt(17) - 8));
+            return;
+        }
         if (idleAt == null || go(idleAt, 3, 0.8) && --cooldown <= 0) {
-            List<Building> all = c.settlement.buildings;
+            List<Building> all = c.settlement.buildings.stream().filter(b -> b.type != BuildingType.WALL).toList();
             Building b = all.get(c.getRandom().nextInt(all.size()));
             idleAt = near(b.entrance(), c.getRandom().nextInt(7) - 3, c.getRandom().nextInt(7) - 3);
             cooldown = 60 + c.getRandom().nextInt(100);
@@ -188,6 +214,9 @@ final class LifeGoal extends Goal {
             case FARM -> farm(b);
             case LUMBER_CAMP -> chop(b);
             case MINE -> dig(b);
+            case HUNTER_LODGE -> hunt(b);
+            case FISHERY -> fish(b);
+            case TAVERN, TEMPLE -> wander(post(b));
             case SMITHY -> station(b, SoundEvents.ANVIL_PLACE, false);
             case BAKERY -> station(b, SoundEvents.FIRE_EXTINGUISH, false);
             default -> station(b, null, false);
@@ -221,12 +250,13 @@ final class LifeGoal extends Goal {
 
     private void build() {
         Building b = c.settlement.unfinished();
-        if (b == null || b.type == BuildingType.TOWN_HALL) {
+        if (b == null || b.type == BuildingType.TOWN_HALL && b.level == 1) {
             wander(c.settlement.buildings.getFirst().entrance());
             return;
         }
-        BlockPos e = Settlement.surface(level(), b.entrance());
-        if (!go(e, 5, 1.0)) return;
+        // Мур довгий: будівельник іде вздовж нього до наступного блока.
+        BlockPos e = b.type == BuildingType.WALL ? Settlement.surface(level(), b.nextPos()) : Settlement.surface(level(), b.entrance());
+        if (!go(e, b.type == BuildingType.WALL ? 6 : 5, 1.0)) return;
         if (--cooldown > 0) return;
         cooldown = 5;
         if (!b.pay(c.settlement.economy.market)) {
@@ -235,6 +265,11 @@ final class LifeGoal extends Goal {
             return;
         }
         BlockPos placed = b.buildNext(level());
+        // На мурі кладе по кілька блоків за раз, інакше кільце будувалося б тижнями.
+        if (b.type == BuildingType.WALL) for (int k = 0; k < 2 && placed != null && !b.done() && b.nextPos().closerThan(c.blockPosition(), 7); k++) {
+            if (!b.pay(c.settlement.economy.market)) break;
+            b.buildNext(level());
+        }
         if (placed != null) act(placed, level().getBlockState(placed).getSoundType().getPlaceSound(), true);
         if (b.done()) c.settlement.finished(level(), b);
     }
@@ -331,6 +366,103 @@ final class LifeGoal extends Goal {
         if (was.is(BlockTags.LOGS) && level().getBlockState(treeFoot.below()).is(BlockTags.DIRT)) level().setBlock(treeFoot, sapling(was).defaultBlockState(), Block.UPDATE_ALL);
         if (logs >= 4) c.settlement.news(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.felled", c.data.res.name));
         searchDelay = 40;
+    }
+
+    // ---- мисливець і рибалка
+
+    private net.minecraft.world.entity.animal.Animal prey;
+    private int hits;
+
+    /** Справжнє полювання: лише дорослі тварини і лише там, де їх більше двох, щоб стадо не зникло. */
+    private void hunt(Building b) {
+        if (c.settlement.economy.full("meat")) {
+            go(post(b), 2, 0.8);
+            return;
+        }
+        if (prey == null || !prey.isAlive()) {
+            prey = null;
+            if (--searchDelay > 0) {
+                go(post(b), 2, 0.8);
+                return;
+            }
+            searchDelay = 100;
+            List<net.minecraft.world.entity.animal.Animal> all = level().getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, new net.minecraft.world.phys.AABB(b.center()).inflate(48, 16, 48),
+                    a -> a.isAlive() && !a.isBaby() && !(a instanceof net.minecraft.world.entity.TamableAnimal) && meat(a) > 0);
+            for (net.minecraft.world.entity.animal.Animal a : all) {
+                long same = all.stream().filter(o -> o.getType() == a.getType()).count();
+                if (same > 2 && (prey == null || a.distanceToSqr(c) < prey.distanceToSqr(c))) prey = a;
+            }
+            hits = 0;
+            return;
+        }
+        c.getLookControl().setLookAt(prey);
+        if (c.distanceToSqr(prey) > 6) {
+            if (c.tickCount % 10 == 0) c.getNavigation().moveTo(prey, 1.1);
+            if (++stuck > 600) { prey = null; stuck = 0; }
+            return;
+        }
+        stuck = 0;
+        if (--cooldown > 0) return;
+        cooldown = 20;
+        c.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        prey.hurtServer(level(), c.damageSources().mobAttack(c), 0.01f);
+        if (++hits < 3) return;
+        int meat = meat(prey);
+        boolean hide = prey.getType() == net.minecraft.world.entity.EntityType.COW;
+        level().sendParticles(ParticleTypes.POOF, prey.getX(), prey.getY() + 0.5, prey.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+        prey.discard();
+        prey = null;
+        if (c.settlement.economy.gather("meat", meat) > 0) c.data.res.cyclesToday++;
+        if (hide) c.settlement.economy.gather("leather", 1);
+        searchDelay = 200;
+    }
+
+    private static int meat(net.minecraft.world.entity.animal.Animal a) {
+        var t = a.getType();
+        if (t == net.minecraft.world.entity.EntityType.COW || t == net.minecraft.world.entity.EntityType.PIG) return 2;
+        if (t == net.minecraft.world.entity.EntityType.SHEEP || t == net.minecraft.world.entity.EntityType.CHICKEN || t == net.minecraft.world.entity.EntityType.RABBIT) return 1;
+        return 0;
+    }
+
+    private BlockPos shore, water;
+
+    /** Рибалка шукає берег біля хатини, стоїть і ловить: улов приходить лише з води. */
+    private void fish(Building b) {
+        if (c.settlement.economy.full("fish")) {
+            go(post(b), 2, 0.8);
+            return;
+        }
+        if (shore == null) {
+            if (--searchDelay > 0) return;
+            searchDelay = 200;
+            BlockPos center = b.center();
+            double best = Double.MAX_VALUE;
+            for (BlockPos p : BlockPos.betweenClosed(center.offset(-20, -4, -20), center.offset(20, 3, 20))) {
+                if (!level().getFluidState(p).is(net.minecraft.tags.FluidTags.WATER) || !level().getBlockState(p.above()).isAir()) continue;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockPos q = p.relative(d).above();
+                    if (!level().getBlockState(q).isAir() || !level().getBlockState(q.above()).isAir() || level().getBlockState(q.below()).getCollisionShape(level(), q.below()).isEmpty()) continue;
+                    double dist = q.distSqr(center);
+                    if (dist < best) { best = dist; shore = q.immutable(); water = p.immutable(); }
+                }
+            }
+            if (shore == null) {
+                go(post(b), 2, 0.8);
+                return;
+            }
+        }
+        if (!go(shore, 1.2, 0.8)) {
+            if (stuck > 600) { shore = null; stuck = 0; }
+            return;
+        }
+        look(water);
+        if (--cooldown > 0) {
+            if (cooldown % 40 == 0) level().sendParticles(ParticleTypes.FISHING, water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, 3, 0.2, 0, 0.2, 0);
+            return;
+        }
+        cooldown = 300 + c.getRandom().nextInt(300);
+        level().playSound(null, water, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.6f, 1f);
+        if (c.settlement.economy.gather("fish", 1) > 0) c.data.res.cyclesToday++;
     }
 
     // ---- шахта
@@ -450,7 +582,7 @@ final class LifeGoal extends Goal {
     }
 
     private boolean inside(BlockPos p) {
-        for (Building b : c.settlement.buildings) if (b.bounds().inflatedBy(1).isInside(p)) return true;
+        for (Building b : c.settlement.buildings) if (b.type != BuildingType.WALL && b.bounds().inflatedBy(1).isInside(p)) return true;
         return false;
     }
 

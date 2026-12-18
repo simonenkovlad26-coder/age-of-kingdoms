@@ -133,6 +133,7 @@ public final class WorldState extends SavedData {
             outline(level, b);
             return null;
         }
+        if (!s.economy.spend("build", type.coins(1))) return Settlement.msg("no_money", type.coins(1));
         // Дерева з будмайданчика йдуть на склад, а не зникають.
         int logs = b.prepareGround(level, List.copyOf(s.buildings));
         if (logs > 0) s.economy.market.add("log", logs);
@@ -144,7 +145,7 @@ public final class WorldState extends SavedData {
 
     private static Component check(ServerLevel level, Building b, Settlement s) {
         BoundingBox box = b.bounds();
-        if (s != null) for (Building o : s.buildings) if (o.bounds().inflatedBy(1).intersects(box)) return Settlement.msg("overlap");
+        if (s != null) for (Building o : s.buildings) if (o.type != BuildingType.WALL && o.bounds().inflatedBy(1).intersects(box)) return Settlement.msg("overlap");
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, wet = 0, all = 0;
         for (int x = box.minX(); x <= box.maxX(); x += 2) for (int z = box.minZ(); z <= box.maxZ(); z += 2) {
             int y = Settlement.surface(level, new BlockPos(x, 0, z)).getY();
@@ -156,8 +157,10 @@ public final class WorldState extends SavedData {
             lo = Math.min(lo, y);
             hi = Math.max(hi, y);
         }
-        if (wet * 6 > all) return Settlement.msg("water");
+        // Рибальській хатині вода поруч якраз потрібна.
+        if (b.type == BuildingType.FISHERY ? wet * 2 > all : wet * 6 > all) return Settlement.msg("water");
         if (hi - b.origin.getY() > 5 || b.origin.getY() - lo > 5) return Settlement.msg("steep");
+        if (s != null && Walls.crosses(s, box)) return Settlement.msg("on_wall");
         return null;
     }
 

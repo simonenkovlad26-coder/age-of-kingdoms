@@ -49,7 +49,7 @@ public final class Roads {
     }
 
     private static boolean inside(Settlement s, BlockPos p) {
-        for (Building b : s.buildings) if (b.bounds().isInside(p)) return true;
+        for (Building b : s.buildings) if (b.type != BuildingType.WALL && b.bounds().isInside(p)) return true;
         return false;
     }
 

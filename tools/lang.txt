@@ -146,3 +146,32 @@ talk.~.guard_morning|Доброго ранку, %1$s! Варта на посту
 talk.~.guard_day|Слава, %1$s! Усе спокійно|Слава, %1$s! Всё спокойно|Hail, %1$s! All is quiet
 talk.~.guard_evening|Доброго вечора, %1$s|Добрый вечер, %1$s|Good evening, %1$s
 talk.~.guard_night|Тиха ніч, %1$s. Ми пильнуємо|Тихая ночь, %1$s. Мы бдим|A quiet night, %1$s. We keep watch
+profession.~.hunter|Мисливець|Охотник|Hunter
+profession.~.fisher|Рибалка|Рыбак|Fisher
+profession.~.innkeeper|Шинкар|Трактирщик|Innkeeper
+profession.~.priest|Жрець|Жрец|Priest
+good.~.meat|М'ясо|Мясо|Meat
+good.~.fish|Риба|Рыба|Fish
+good.~.leather|Шкіра|Кожа|Leather
+gui.~.raise|Звести|Возвести|Raise
+gui.~.needs_village|Потрібне село|Нужна деревня|Needs a village
+gui.~.level|Рівень %1$s|Уровень %1$s|Level %1$s
+gui.~.yesterday|Казна за вчора|Казна за вчера|Treasury yesterday
+gui.~.ledger_main|Найбільше: %1$s / %2$s|Больше всего: %1$s / %2$s|Mostly: %1$s / %2$s
+gui.~.ledger.wages|зарплати|зарплаты|wages
+gui.~.ledger.food|продаж хліба|продажа хлеба|bread sales
+gui.~.ledger.fuel|продаж дров|продажа дров|firewood sales
+gui.~.ledger.export|каравани|караваны|caravans
+gui.~.ledger.import|закупівля їжі|закупка еды|food imports
+gui.~.ledger.build|будівництво|стройка|construction
+gui.~.ledger.upgrade|поліпшення|улучшения|upgrades
+gui.~.ledger.guards|платня варті|жалованье страже|guard pay
+gui.~.ledger.market|торгівля з тобою|торговля с тобой|trade with you
+msg.~.no_money|У казні бракує грошей: потрібно %1$s мідяків|В казне не хватает денег: нужно %1$s медяков|Not enough money in the treasury: %1$s copper needed
+msg.~.no_upgrade|Немає готової будівлі цього типу для поліпшення|Нет готового здания этого типа для улучшения|No finished building of this type to upgrade
+msg.~.busy|Будівельник зайнятий: спершу добудуйте почате|Строитель занят: сначала достройте начатое|The builder is busy: finish the current construction first
+msg.~.upgrade_stage|Для цього рівня поселення має вирости|Для этого уровня поселение должно вырасти|The settlement must grow for this level
+msg.~.upgrading|Почали поліпшувати: %1$s до рівня %2$s|Начали улучшать: %1$s до уровня %2$s|Upgrading %1$s to level %2$s
+msg.~.wall_building|Мур ще будується|Стена ещё строится|The wall is still being built
+msg.~.wall_max|Мур уже охоплює всю територію|Стена уже охватывает всю территорию|The wall already covers the whole territory
+msg.~.on_wall|Тут проходить мур|Здесь проходит стена|The wall runs here

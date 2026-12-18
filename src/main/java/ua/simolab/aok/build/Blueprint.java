@@ -42,6 +42,13 @@ public final class Blueprint {
     public final List<BlockPos> work = new ArrayList<>();
     public final List<BlockPos> beds = new ArrayList<>();
     public final List<BlockPos> crops = new ArrayList<>();
+    /** Пости варти: де стоять вартові (у місцевих координатах). */
+    public final List<BlockPos> posts = new ArrayList<>();
+    /** Мур кладуть стовпчик за стовпчиком уздовж кільця, а не шарами. */
+    private boolean ordered;
+    private int level = 1;
+    /** Розмір основної коробки для прибудов під час поліпшення. */
+    private int bw, bd;
     private final Culture culture;
     private final Style s;
     private int lift;
@@ -53,8 +60,11 @@ public final class Blueprint {
         this.s = Style.of(culture);
     }
 
-    public static Blueprint of(Culture culture, BuildingType type) {
+    public static Blueprint of(Culture culture, BuildingType type) { return of(culture, type, 1); }
+
+    public static Blueprint of(Culture culture, BuildingType type, int level) {
         Blueprint b = new Blueprint(culture);
+        b.level = level;
         switch (type) {
             case TOWN_HALL -> b.townHall();
             case HOUSE -> b.house();
@@ -65,7 +75,24 @@ public final class Blueprint {
             case SMITHY -> b.smithy();
             case MARKET -> b.market();
             case BARRACKS -> b.barracks();
+            case WELL -> b.well();
+            case WAREHOUSE -> b.warehouse();
+            case GRANARY -> b.granary();
+            case HUNTER_LODGE -> b.hunterLodge();
+            case FISHERY -> b.fishery();
+            case WATCHTOWER -> b.watchtower();
+            case TAVERN -> b.tavern();
+            case TEMPLE -> b.temple();
+            case BATHHOUSE -> b.bathhouse();
+            case WALL -> {}
         }
+        if (type != BuildingType.TOWN_HALL && type != BuildingType.WALL) b.improve(type);
+        b.bounds();
+        return b;
+    }
+
+    private void bounds() {
+        Blueprint b = this;
         int x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0;
         for (Step st : b.steps()) {
             x0 = Math.min(x0, st.pos.getX()); x1 = Math.max(x1, st.pos.getX());
@@ -74,14 +101,13 @@ public final class Blueprint {
         }
         b.min = new BlockPos(x0, y0, z0);
         b.max = new BlockPos(x1, y1, z1);
-        return b;
     }
 
     /** Знизу вгору, а двері, ліжка, світло та прикраси наприкінці. */
     public List<Step> steps() {
         List<Step> out = new ArrayList<>();
         main.forEach((p, st) -> out.add(new Step(p, st)));
-        out.sort(Comparator.comparingInt(st -> st.pos.getY()));
+        if (!ordered) out.sort(Comparator.comparingInt(st -> st.pos.getY()));
         late.forEach((p, st) -> out.add(new Step(p, st)));
         return out;
     }
@@ -175,6 +201,8 @@ public final class Blueprint {
 
     private void work(int x, int z) { work.add(new BlockPos(x, lift, z)); }
 
+    private void post(int x, int y, int z) { posts.add(new BlockPos(x, y + lift, z)); }
+
     // ---- частини будівель
 
     private void floor(int hw, int d) {
@@ -261,6 +289,8 @@ public final class Blueprint {
     }
 
     private void basicHouse(int hw, int d, int h) {
+        bw = hw;
+        bd = d;
         if (culture == Culture.JAPANESE) h++;
         floor(hw, d);
         if (culture == Culture.ENGLISH) {
@@ -365,6 +395,56 @@ public final class Blueprint {
         banner(-hw - 1, front);
         banner(hw + 1, front);
         for (int z = front; z < (culture == Culture.ROMAN ? -4 : culture == Culture.JAPANESE ? -2 : 0); z++) for (int x = -1; x <= 1; x++) put(x, -1, z, s.path());
+        if (level >= 2) hallCourt(hw, d, front);
+    }
+
+    /** Ратуша 2 і 3 рівня: обнесений двір, варта біля входу, оздоблення всередині, на 3 рівні башточки. */
+    private void hallCourt(int hw, int d, int front) {
+        int lx = 12, z0 = front - 3, z1 = d + 2;
+        int iy = culture == Culture.ROMAN || culture == Culture.JAPANESE ? 1 : 0;
+        Block base = switch (culture) { case NORD -> Blocks.STRIPPED_SPRUCE_LOG; case ENGLISH -> Blocks.COBBLESTONE; case ROMAN -> ModContent.MARBLE.full().get(); case JAPANESE -> ModContent.PLASTER.get(); };
+        for (int z = z0; z <= z1; z++) for (int x = -lx; x <= lx; x++) {
+            if (Math.abs(x) != lx && z != z0 && z != z1) continue;
+            if (z == z0 && Math.abs(x) <= 1) { put(x, -1, z, s.path()); continue; }
+            put(x, -1, z, s.foundation());
+            put(x, 0, z, base);
+            BlockState top = switch (culture) {
+                case NORD -> Blocks.SPRUCE_FENCE.defaultBlockState();
+                case ENGLISH -> Blocks.COBBLESTONE_WALL.defaultBlockState();
+                case ROMAN -> Blocks.STONE_BRICK_WALL.defaultBlockState();
+                case JAPANESE -> slab(s.roof().slab().get(), false);
+            };
+            put(x, 1, z, top);
+        }
+        for (int sx : new int[] {-2, 2}) {
+            for (int y = 0; y <= 2; y++) put(sx, y, z0, s.post());
+            deco(sx, 3, z0, Blocks.LANTERN.defaultBlockState());
+            post(sx, 0, z0 + 1);
+        }
+        for (int z = z0; z < front; z++) for (int x = -1; x <= 1; x++) put(x, -1, z, s.path());
+        // Усередині: доріжка-килим, світильники, книги на 3 рівні.
+        lift = iy;
+        for (int z = 1; z <= d - 6; z++) if (culture != Culture.NORD || z % 4 != 1) deco(0, 0, z, carpet().defaultBlockState());
+        for (int sx : new int[] {-2, 2}) {
+            put(sx, 0, d / 2 - 1, s.fence());
+            deco(sx, 1, d / 2 - 1, Blocks.LANTERN.defaultBlockState());
+        }
+        shield(-hw + 1, 2, d - 2);
+        if (level >= 3) {
+            for (int x = -2; x <= 2; x++) if (x != 0) for (int y = 0; y <= 1; y++) put(x, y, d - 2, Blocks.BOOKSHELF);
+            put(-1, 0, d - 3, Blocks.LECTERN);
+        }
+        lift = 0;
+        if (level >= 3) for (int sx : new int[] {-lx, lx}) for (int z : new int[] {z0, z1}) {
+            for (int x = -1; x <= 1; x++) for (int dz = -1; dz <= 1; dz++) {
+                put(sx + x, -1, z + dz, s.foundation());
+                for (int y = 0; y < 5; y++) put(sx + x, y, z + dz, Math.abs(x) == 1 && Math.abs(dz) == 1 ? s.post() : base);
+                put(sx + x, 5, z + dz, (x + dz) % 2 == 0 ? s.fence() : Blocks.AIR);
+            }
+            deco(sx, 6, z, Blocks.LANTERN.defaultBlockState());
+            if (z == z0) post(sx, 5, z);
+        }
+        if (level >= 3) { banner(-4, z0 - 1); banner(4, z0 - 1); }
     }
 
     private void house() {
@@ -410,6 +490,8 @@ public final class Blueprint {
     }
 
     private void shed(int hw, int d, int h) {
+        bw = hw;
+        bd = d;
         for (int z = 0; z < d; z++) for (int x = -hw; x <= hw; x++) put(x, -1, z, s.foundation());
         for (int x : new int[] {-hw, hw}) for (int z : new int[] {0, d - 1}) for (int y = 0; y < h; y++) put(x, y, z, s.post());
         for (int z = 0; z < d; z++) for (int x : new int[] {-hw, hw}) put(x, h - 1, z, s.planks());
@@ -483,5 +565,347 @@ public final class Blueprint {
         }
         banner(0, 4);
         work(-4, 2); work(4, 2);
+    }
+
+    // ---- поліпшення
+
+    private Block carpet() {
+        return switch (culture) {
+            case NORD -> Blocks.BLUE_CARPET;
+            case ENGLISH -> Blocks.GREEN_CARPET;
+            case ROMAN -> Blocks.RED_CARPET;
+            case JAPANESE -> Blocks.WHITE_CARPET;
+        };
+    }
+
+    private Block flower() {
+        return switch (culture) {
+            case NORD -> Blocks.POTTED_CORNFLOWER;
+            case ENGLISH -> Blocks.POTTED_RED_TULIP;
+            case ROMAN -> Blocks.POTTED_ALLIUM;
+            case JAPANESE -> Blocks.POTTED_CHERRY_SAPLING;
+        };
+    }
+
+    /** Рівні 2 і 3: прибудова з ліжками чи робочим місцем, ліхтарі, квіти, герб. */
+    private void improve(BuildingType type) {
+        if (level < 2) return;
+        switch (type) {
+            case FARM -> {
+                // Поле подовжується: більше грядок для другого й третього фермера.
+                int z1 = 10 + (level - 1) * 4;
+                for (int z = 11; z <= z1; z++) for (int x = -5; x <= 5; x++) {
+                    boolean edge = Math.abs(x) == 5 || z == z1;
+                    if (edge) put(x, -1, z, s.post() == ModContent.MARBLE_PILLAR.get() ? s.foundation() : s.post());
+                    else if (x == 0) put(x, -1, z, Blocks.WATER);
+                    else {
+                        put(x, -1, z, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
+                        deco(x, 0, z, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, (x + z) % 7));
+                        crops.add(new BlockPos(x, 0, z));
+                    }
+                }
+                put(-5, 0, 10, Blocks.AIR); put(5, 0, 10, Blocks.AIR);
+                for (int sx : new int[] {-5, 5}) { put(sx, 0, z1, s.fence()); lantern(sx, 1, z1, false); }
+                return;
+            }
+            case WELL -> {
+                for (int z = -1; z <= 3; z++) for (int x = -2; x <= 2; x++) if (Math.abs(x) == 2 || z == -1 || z == 3) put(x, -1, z, s.path());
+                if (level >= 3) for (int sx : new int[] {-2, 2}) { put(sx, 0, -1, s.fence()); lantern(sx, 1, -1, false); }
+                return;
+            }
+            case WATCHTOWER, MARKET, MINE, LUMBER_CAMP -> {
+                for (int sx : new int[] {-1, 1}) deco(sx * (Math.max(bw, 3) + 1), 0, -1, flower().defaultBlockState());
+                if (level >= 3) crest(0, 3, -1);
+                return;
+            }
+            default -> {}
+        }
+        if (bw == 0) return;
+        boolean sleep = type.beds > 0 || type == BuildingType.HOUSE;
+        annex(1, sleep);
+        if (level >= 3) annex(-1, sleep);
+        deco(-2, 0, -1, flower().defaultBlockState());
+        deco(2, 0, -1, flower().defaultBlockState());
+        lantern(-1, 0, -1, false);
+        lantern(1, 0, -1, false);
+        if (level >= 3) {
+            crest(0, 3, -1);
+            banner(-bw - 1, -2);
+            banner(bw + 1, -2);
+        }
+    }
+
+    /** Прибудова збоку: дві ліжка або ще одне робоче місце. */
+    private void annex(int side, boolean sleep) {
+        int x0 = side > 0 ? bw : -bw - 4;
+        for (int z = 1; z <= 6; z++) for (int x = x0; x <= x0 + 4; x++) {
+            boolean edge = x == x0 || x == x0 + 4 || z == 1 || z == 6;
+            put(x, -1, z, edge ? s.foundation() : s.floor());
+            if (x == (side > 0 ? x0 : x0 + 4)) continue;
+            if (edge) for (int y = 0; y < 3; y++) {
+                boolean post = (x == x0 || x == x0 + 4) && (z == 1 || z == 6);
+                put(x, y, z, post ? s.post() : y == 1 && z == 3 ? s.window() : s.wall());
+            }
+            put(x, 3, z, slab(s.roof().slab().get(), false));
+        }
+        for (int z = 0; z <= 7; z++) for (int x = x0; x <= x0 + 4; x++) if (z == 0 || z == 7 || x == (side > 0 ? x0 + 4 : x0) ) put(x, 3, z, slab(s.roof().slab().get(), false));
+        // Прохід із головної кімнати.
+        int wx = side > 0 ? bw : -bw;
+        put(wx, 0, 3, Blocks.AIR);
+        put(wx, 1, 3, Blocks.AIR);
+        int in = side > 0 ? x0 + 2 : x0 + 2;
+        if (sleep) {
+            bed(in - 1, 4);
+            bed(in + 1, 4);
+        } else {
+            work(in, 4);
+            barrel(in + 1, 0, 2);
+            put(in - 1, 0, 2, Blocks.CRAFTING_TABLE);
+        }
+        lantern(in, 2, 5, true);
+    }
+
+    // ---- нові будівлі
+
+    private void well() {
+        for (int z = 0; z <= 2; z++) for (int x = -1; x <= 1; x++) {
+            boolean mid = x == 0 && z == 1;
+            put(x, -2, z, s.foundation());
+            put(x, -1, z, mid ? Blocks.WATER : s.foundation());
+            if (!mid) put(x, 0, z, culture == Culture.NORD ? Blocks.COBBLESTONE_WALL : culture == Culture.ROMAN ? ModContent.MARBLE.slab().get() : Blocks.STONE_BRICK_WALL);
+        }
+        put(0, -3, 1, s.foundation());
+        for (int x : new int[] {-1, 1}) for (int z : new int[] {0, 2}) for (int y = 1; y <= 2; y++) put(x, y, z, s.fence());
+        for (int z = -1; z <= 3; z++) for (int x = -2; x <= 2; x++) put(x, 3, z, slab(s.roof().slab().get(), Math.abs(x) < 2 && z > -1 && z < 3));
+        put(0, 2, 1, s.fence());
+        deco(0, 1, 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        bw = 1;
+    }
+
+    private void warehouse() {
+        basicHouse(4, 9, 4);
+        for (int z = 1; z <= 7; z += 2) for (int sx : new int[] {-3, 3}) { barrel(sx, 0, z); barrel(sx, 1, z); }
+        for (int z = 2; z <= 6; z += 2) put(0, 0, z, Blocks.CHEST);
+        put(-1, 0, 7, Blocks.HAY_BLOCK); put(1, 0, 7, Blocks.HAY_BLOCK);
+        shield(2, 1, -1);
+    }
+
+    private void granary() {
+        basicHouse(3, 7, 3);
+        for (int x = -2; x <= 2; x++) for (int z = 2; z <= 5; z++) if (Math.abs(x) == 2 || z == 5) put(x, 0, z, Blocks.HAY_BLOCK);
+        put(0, 0, 5, Blocks.COMPOSTER); barrel(-2, 1, 5); barrel(2, 1, 5);
+        crest(2, 1, -1);
+    }
+
+    private void hunterLodge() {
+        basicHouse(3, 6, 3);
+        put(-2, 0, 4, Blocks.SMOKER); barrel(2, 0, 4);
+        bed(-2, 2);
+        // Сушарка для шкур перед входом.
+        for (int x : new int[] {-4, -2}) for (int y = 0; y < 2; y++) put(x, y, -2, s.fence());
+        put(-3, 1, -2, s.fence());
+        deco(-3, 0, -2, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        work(1, -2); work(2, -2);
+        shield(1, 1, -1);
+    }
+
+    private void fishery() {
+        shed(3, 5, 3);
+        barrel(-2, 0, 3); barrel(2, 0, 3); barrel(2, 1, 3);
+        put(-2, 0, 1, Blocks.COMPOSTER);
+        work(0, 2); work(1, 2);
+    }
+
+    private void watchtower() {
+        int h = 8 + (level - 1) * 2;
+        Block body = culture == Culture.NORD ? Blocks.SPRUCE_LOG : culture == Culture.JAPANESE ? s.wall() : culture == Culture.ROMAN ? Blocks.STONE_BRICKS : Blocks.COBBLESTONE;
+        for (int z = 0; z <= 4; z++) for (int x = -2; x <= 2; x++) {
+            put(x, -1, z, s.foundation());
+            boolean edge = Math.abs(x) == 2 || z == 0 || z == 4;
+            for (int y = 0; y < h; y++) if (edge) put(x, y, z, (Math.abs(x) == 2 && (z == 0 || z == 4)) ? s.post() : y % 4 == 2 ? s.window() : body);
+            put(x, h, z, x == 0 && z == 3 ? Blocks.AIR : s.planks());
+            if (edge) put(x, h + 1, z, (x + z) % 2 == 0 ? s.fence() : Blocks.AIR);
+        }
+        for (int y = 0; y <= h; y++) put(0, y, 3, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.NORTH));
+        for (int x : new int[] {-2, 2}) for (int z : new int[] {0, 4}) for (int y = h + 1; y <= h + 2; y++) put(x, y, z, s.post());
+        for (int z = -1; z <= 5; z++) for (int x = -3; x <= 3; x++) put(x, h + 3, z, slab(s.roof().slab().get(), false));
+        for (int z = 0; z <= 4; z++) for (int x = -2; x <= 2; x++) put(x, h + 3, z, s.roof().full().get());
+        door(0, 0);
+        lantern(0, h + 1, 1, false);
+        post(0, h + 1, 2);
+        banner(-3, -1);
+        bw = 2;
+    }
+
+    private void tavern() {
+        basicHouse(4, 9, 3);
+        for (int z = 2; z <= 4; z += 2) for (int x : new int[] {-2, 2}) {
+            put(x, 0, z, s.fence());
+            put(x, 1, z, culture == Culture.JAPANESE ? Blocks.BAMBOO_PRESSURE_PLATE : Blocks.OAK_PRESSURE_PLATE);
+        }
+        for (int x = -3; x <= 3; x++) put(x, 0, 6, x == 0 ? Blocks.AIR.defaultBlockState() : barrelState());
+        put(0, 0, 7, Blocks.CAMPFIRE);
+        bed(-3, 7); bed(3, 7);
+        work(0, 5);
+        crest(0, 3, -1);
+    }
+
+    private BlockState barrelState() { return Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP); }
+
+    private void temple() {
+        switch (culture) {
+            case NORD -> {
+                basicHouse(4, 12, 4);
+                horns(9, -1);
+                horns(9, 12);
+                for (int z = 3; z <= 9; z += 3) for (int sx : new int[] {-2, 2}) for (int y = 0; y < 4; y++) put(sx, y, z, ModContent.CARVED_TIMBER.get());
+                put(0, -1, 9, Blocks.CAMPFIRE);
+            }
+            case ENGLISH -> {
+                basicHouse(4, 12, 5);
+                for (int y = 0; y < 14; y++) for (int x = -1; x <= 1; x++) for (int z = -3; z <= -1; z++) {
+                    boolean edge = Math.abs(x) == 1 || z != -2;
+                    if (edge || y == 0) put(x, y, z, y > 9 && y < 12 && !(Math.abs(x) == 1 && z != -2) ? Blocks.AIR : Blocks.STONE_BRICKS);
+                }
+                put(0, 10, -2, Blocks.BELL);
+                put(0, 0, -2, Blocks.AIR); put(0, 1, -2, Blocks.AIR); put(0, 0, -3, Blocks.AIR); put(0, 1, -3, Blocks.AIR);
+                for (int x = -1; x <= 1; x++) for (int z = -3; z <= -1; z++) put(x, 14, z, slab(s.roof().slab().get(), false));
+            }
+            case ROMAN -> {
+                for (int z = -4; z <= 12; z++) for (int x = -6; x <= 6; x++) put(x, -1, z, s.foundation());
+                lift = 1;
+                floor(5, 11);
+                walls(5, 11, 0, 6, s.wall(), false);
+                for (int x : new int[] {-5, -3, 3, 5}) for (int y = 0; y < 6; y++) put(x, y, -3, ModContent.MARBLE_PILLAR.get());
+                for (int z = -3; z < 0; z++) for (int x = -5; x <= 5; x++) put(x, -1, z, s.foundation());
+                lowRoof(5, 11, 6, 4);
+                lift = 0;
+                for (int x = -2; x <= 2; x++) put(x, 0, -4, stair(ModContent.MARBLE.stairs().get(), Direction.SOUTH));
+                lift = 1;
+                door(0, 0);
+                put(0, 0, 8, Blocks.CAMPFIRE);
+                lift = 0;
+                bw = 5; bd = 11;
+                work(0, -5);
+                return;
+            }
+            case JAPANESE -> {
+                basicHouse(3, 7, 3);
+                // Торії перед святилищем.
+                for (int sx : new int[] {-3, 3}) for (int y = 0; y < 5; y++) put(sx, y, -4, Blocks.RED_TERRACOTTA);
+                for (int x = -4; x <= 4; x++) put(x, 5, -4, Blocks.BLACK_TERRACOTTA);
+                for (int x = -3; x <= 3; x++) put(x, 3, -4, Blocks.RED_TERRACOTTA);
+                put(0, 4, -4, Blocks.DARK_OAK_PLANKS);
+                for (int z = -5; z <= -1; z++) put(0, -1, z, s.path());
+                lantern(-2, 0, -2, false); lantern(2, 0, -2, false);
+            }
+        }
+        work(0, 5);
+        crest(0, 3, -1);
+    }
+
+    private void bathhouse() {
+        basicHouse(4, 8, 3);
+        for (int z = 2; z <= 5; z++) for (int x = -2; x <= 2; x++) {
+            put(x, -2, z, s.foundation());
+            put(x, -1, z, Math.abs(x) == 2 || z == 2 || z == 5 ? s.foundation() : Blocks.WATER);
+        }
+        put(-3, 0, 6, culture == Culture.NORD ? Blocks.SMOKER : Blocks.FURNACE);
+        barrel(3, 0, 6);
+        crest(0, 3, -1);
+    }
+
+    // ---- мур
+
+    /**
+     * Мур навколо поселення: квадратне кільце з півшириною r, ворота посередині кожної сторони, башти по кутах.
+     * floor і top для кожної клітинки з Walls.cells: висота землі та верх (вода) відносно центру.
+     */
+    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top) {
+        Blueprint b = new Blueprint(culture);
+        b.ordered = true;
+        List<int[]> cells = ua.simolab.aok.world.Walls.cells(r);
+        java.util.Map<Long, Integer> at = new java.util.HashMap<>();
+        for (int i = 0; i < cells.size() && i < floor.length; i++) at.put(key(cells.get(i)[0], cells.get(i)[1]), i);
+        int ring = 8 * r;
+        for (int i = 0; i < ring && i < floor.length; i++) {
+            int x = cells.get(i)[0], z = cells.get(i)[1];
+            if (floor[i] == Integer.MIN_VALUE || Math.abs(x) > r - 3 && Math.abs(z) > r - 3) continue;
+            int along = Math.abs(x) == r ? z : x;
+            b.column(x, z, floor[i], top[i], i, Math.abs(along) <= 1, Math.abs(along) == 2);
+        }
+        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) b.tower(sx, sz, r, at, floor, top);
+        b.bounds();
+        return b;
+    }
+
+    private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
+
+    private BlockState wallBody(int y, int top, int i) {
+        return switch (culture) {
+            case NORD -> Blocks.SPRUCE_LOG.defaultBlockState();
+            case ENGLISH -> (y < top + 2 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS).defaultBlockState();
+            case ROMAN -> (y == top + 3 ? ModContent.MARBLE.full().get() : Blocks.STONE_BRICKS).defaultBlockState();
+            case JAPANESE -> (y < top + 2 ? Blocks.COBBLESTONE : ModContent.PLASTER.get()).defaultBlockState();
+        };
+    }
+
+    private void column(int x, int z, int floor, int top, int i, boolean gate, boolean gatePost) {
+        Direction out = Math.abs(x) > Math.abs(z) ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
+        if (gate) {
+            put(x, floor - 1, z, s.path());
+            for (int y = floor; y < top; y++) put(x, y, z, s.foundation());
+            for (int y = top; y < top + 4; y++) put(x, y, z, Blocks.AIR);
+            for (int y = top + 4; y <= top + 5; y++) put(x, y, z, wallBody(top + 3, top, i));
+            if (culture == Culture.JAPANESE) put(x, top + 6, z, slab(s.roof().slab().get(), false));
+            if (x == 0 || z == 0) deco(x + out.getStepX(), top + 5, z + out.getStepZ(), wall(ModContent.CRESTS.get(culture).get(), out));
+            return;
+        }
+        int h = gatePost ? 6 : 4;
+        for (int y = floor - 1; y < top + h; y++) put(x, y, z, wallBody(y, top, i));
+        BlockState cap = switch (culture) {
+            case NORD -> i % 2 == 0 ? Blocks.SPRUCE_FENCE.defaultBlockState() : null;
+            case ENGLISH, ROMAN -> i % 2 == 0 ? Blocks.STONE_BRICK_WALL.defaultBlockState() : null;
+            case JAPANESE -> slab(s.roof().slab().get(), false);
+        };
+        if (gatePost) {
+            cap = Blocks.LANTERN.defaultBlockState();
+            // Вартовий стоїть біля воріт з внутрішнього боку.
+            posts.add(new BlockPos(x - out.getStepX(), top, z - out.getStepZ()));
+        }
+        if (cap != null) put(x, top + h, z, cap);
+    }
+
+    private void tower(int sx, int sz, int r, java.util.Map<Long, Integer> at, int[] floor, int[] top) {
+        int cx = sx * r, cz = sz * r, f = Integer.MAX_VALUE, t = Integer.MIN_VALUE;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            Integer i = at.get(key(cx + x, cz + z));
+            if (i == null || i >= floor.length || floor[i] == Integer.MIN_VALUE) continue;
+            f = Math.min(f, floor[i]);
+            t = Math.max(t, top[i]);
+        }
+        if (f == Integer.MAX_VALUE) return;
+        int h = 8;
+        Block body = culture == Culture.NORD ? Blocks.SPRUCE_LOG : culture == Culture.JAPANESE ? ModContent.PLASTER.get() : Blocks.STONE_BRICKS;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            boolean edge = Math.abs(x) == 2 || Math.abs(z) == 2, corner = Math.abs(x) == 2 && Math.abs(z) == 2;
+            for (int y = f - 1; y < t; y++) put(cx + x, y, cz + z, s.foundation());
+            for (int y = t; y < t + h; y++) put(cx + x, y, cz + z, edge ? (corner ? s.post() : y - t == 5 && (x == 0 || z == 0) ? s.window() : body) : Blocks.AIR);
+            put(cx + x, t + h, cz + z, s.planks());
+            if (edge) put(cx + x, t + h + 1, cz + z, culture == Culture.ENGLISH || culture == Culture.ROMAN ? ((x + z) % 2 == 0 ? Blocks.STONE_BRICK_WALL : Blocks.AIR) : corner ? s.post() : s.fence());
+        }
+        // Вхід з боку міста й драбина нагору.
+        int dx = -sx * 2;
+        put(cx + dx, t, cz, Blocks.AIR);
+        put(cx + dx, t + 1, cz, Blocks.AIR);
+        Direction face = sx > 0 ? Direction.WEST : Direction.EAST;
+        for (int y = t; y <= t + h; y++) put(cx + sx, y, cz + sz, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, face));
+        if (culture != Culture.ENGLISH) {
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) put(cx + x, t + h + 3, cz + z, slab(s.roof().slab().get(), false));
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) if (Math.abs(x) == 2 && Math.abs(z) == 2) put(cx + x, t + h + 2, cz + z, s.post());
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) put(cx + x, t + h + 4, cz + z, slab(s.roof().slab().get(), false));
+        }
+        deco(cx, t + h + 1, cz, Blocks.LANTERN.defaultBlockState());
+        posts.add(new BlockPos(cx - sx, t + h + 1, cz - sz));
     }
 }

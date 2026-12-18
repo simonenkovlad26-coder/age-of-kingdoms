@@ -27,6 +27,13 @@ public final class Building {
     public int paidLogs, paidCobble;
     /** Товар, якого бракує будові просто зараз, або null. */
     public String waiting;
+    /** Рівень будівлі, 1..3. Поліпшення перебудовує її за новим кресленням. */
+    public int level = 1;
+    /** Скільки матеріалу коштує поточна будова чи поліпшення. */
+    public int costLogs, costCobble;
+    /** Для муру: півширина кільця та виміряний рельєф під кожною клітинкою. */
+    public int wallRadius;
+    public int[] wallFloor = new int[0], wallTop = new int[0];
     private final Culture culture;
     private Blueprint print;
     private List<Blueprint.Step> steps;
@@ -37,10 +44,24 @@ public final class Building {
         this.culture = culture;
         this.origin = origin.immutable();
         this.front = front;
+        this.costLogs = type.logs;
+        this.costCobble = type.cobble;
+    }
+
+    /** Переводить на наступний рівень: будівельник пройде нове креслення, однакові блоки пропустить. */
+    public void upgrade() {
+        keep = bounds();
+        level++;
+        print = null;
+        steps = null;
+        progress = 0;
+        paidLogs = paidCobble = 0;
+        costLogs = type == BuildingType.TOWN_HALL ? 40 * level : type.logs * level / 2;
+        costCobble = type == BuildingType.TOWN_HALL ? 60 * level : type.cobble * level / 2;
     }
 
     public Blueprint print() {
-        if (print == null) print = Blueprint.of(culture, type);
+        if (print == null) print = type == BuildingType.WALL ? Blueprint.wall(culture, wallRadius, wallFloor, wallTop) : Blueprint.of(culture, type, level);
         return print;
     }
 
@@ -79,8 +100,13 @@ public final class Building {
         return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SANDSTONE);
     }
 
-    private static boolean covered(int x, int z, List<Building> others, int grow) {
+    /** Старий контур будівлі, що поліпшується: його не рівняють і не рубають. */
+    private BoundingBox keep;
+
+    private boolean covered(int x, int z, List<Building> others, int grow) {
+        if (keep != null && x >= keep.minX() - grow && x <= keep.maxX() + grow && z >= keep.minZ() - grow && z <= keep.maxZ() + grow) return true;
         for (Building o : others) {
+            if (o.type == BuildingType.WALL || o == this) continue;
             BoundingBox b = o.bounds();
             if (x >= b.minX() - grow && x <= b.maxX() + grow && z >= b.minZ() - grow && z <= b.maxZ() + grow) return true;
         }
@@ -153,10 +179,10 @@ public final class Building {
      * @return false, якщо на складі бракує, і тоді будова чекає
      */
     public boolean pay(ua.simolab.aok.core.economy.Market m) {
-        if (type == BuildingType.TOWN_HALL || done()) return true;
+        if (type == BuildingType.TOWN_HALL && level == 1 || done()) return true;
         int step = progress + 1;
-        int logs = (int) Math.ceil(type.logs * (double) step / total()) - paidLogs;
-        int cobble = (int) Math.ceil(type.cobble * (double) step / total()) - paidCobble;
+        int logs = (int) Math.ceil(costLogs * (double) step / total()) - paidLogs;
+        int cobble = (int) Math.ceil(costCobble * (double) step / total()) - paidCobble;
         if (logs > 0 && m.stock("log") < logs) {
             if (!"log".equals(waiting)) m.request("log", logs);
             waiting = "log";
@@ -176,6 +202,9 @@ public final class Building {
     }
 
     /** Ставить наступний блок. Порожні кроки не витрачають часу будівельника. */
+    /** Де стоїть наступний блок: до муру будівельник ходить уздовж кільця. */
+    public BlockPos nextPos() { return done() ? entrance() : toWorld(steps().get(progress).pos()); }
+
     public BlockPos buildNext(ServerLevel level) {
         Rotation r = Blueprint.facing(front);
         while (!done()) {
@@ -204,6 +233,14 @@ public final class Building {
         t.putInt("progress", progress);
         t.putInt("paid_logs", paidLogs);
         t.putInt("paid_cobble", paidCobble);
+        t.putInt("level", level);
+        t.putInt("cost_logs", costLogs);
+        t.putInt("cost_cobble", costCobble);
+        if (type == BuildingType.WALL) {
+            t.putInt("wall_r", wallRadius);
+            t.putIntArray("wall_floor", wallFloor);
+            t.putIntArray("wall_top", wallTop);
+        }
         return t;
     }
 
@@ -214,6 +251,12 @@ public final class Building {
         // Старі збереження: будову оплачували наперед.
         b.paidLogs = t.getIntOr("paid_logs", b.type.logs);
         b.paidCobble = t.getIntOr("paid_cobble", b.type.cobble);
+        b.level = t.getIntOr("level", 1);
+        b.costLogs = t.getIntOr("cost_logs", b.type.logs);
+        b.costCobble = t.getIntOr("cost_cobble", b.type.cobble);
+        b.wallRadius = t.getIntOr("wall_r", 0);
+        b.wallFloor = t.getIntArray("wall_floor").orElse(new int[0]);
+        b.wallTop = t.getIntArray("wall_top").orElse(new int[0]);
         return b;
     }
 }

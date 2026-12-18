@@ -19,6 +19,7 @@ import ua.simolab.aok.world.BuildingType;
 import ua.simolab.aok.world.CitizenData;
 import ua.simolab.aok.world.Goods;
 import ua.simolab.aok.world.Settlement;
+import ua.simolab.aok.world.Walls;
 import ua.simolab.aok.world.WorldState;
 
 /** Чотири поселення, усі будівлі, кілька діб, збереження та набіг. Помилка завершує процес кодом 1. */
@@ -58,7 +59,7 @@ final class ServerScenario {
                 int cx = s.center.getX() >> 4, cz = s.center.getZ() >> 4;
                 for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) level.setChunkForced(cx + x, cz + z, true);
             }
-            for (BuildingType t : BuildingType.values()) if (t != BuildingType.TOWN_HALL) QUEUE.add(t);
+            for (BuildingType t : BuildingType.values()) if (t != BuildingType.TOWN_HALL && t != BuildingType.WALL) QUEUE.add(t);
             QUEUE.add(BuildingType.HOUSE);
             QUEUE.add(BuildingType.HOUSE);
             server.tickRateManager().requestGameToSprint(200000);
@@ -72,9 +73,10 @@ final class ServerScenario {
                 s.economy.market.add("log", 600);
                 s.economy.market.add("cobblestone", 600);
                 s.economy.market.add("bread", 300);
+                s.economy.treasury += 3000;
                 for (BuildingType t : QUEUE) check(place(level, w, s, t), s.culture.id + " place " + t.id);
             }
-            next(2, 26000);
+            next(2, 40000);
         } else if (phase == 2) {
             long t = level.getDayTime() % 24000;
             boolean all = true;
@@ -127,9 +129,36 @@ final class ServerScenario {
                 log("{} logs {} chopped today {}", s.culture.id, s.economy.market.stock("log"), chopped);
                 check(s.economy.treasury >= 0, s.culture.id + " treasury is not negative");
             }
-            level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 3000);
-            next(7, 200);
-        } else if (phase == 7 && ticks > until) {
+            for (Settlement s : w.settlements) {
+                // 0.3: поліпшення ратуші та мур. Матеріал підкладаємо потроху, як привозив би гравець.
+                s.economy.treasury += 2000;
+                check(s.upgradeNearest(level, s.center, BuildingType.TOWN_HALL) == null, s.culture.id + " town hall upgrade ordered");
+                check(Walls.order(level, s) == null, s.culture.id + " wall ordered r" + Walls.current(s).wallRadius);
+            }
+            level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 300);
+            next(7, 60000);
+        } else if (phase == 7) {
+            boolean all = true;
+            for (Settlement s : w.settlements) {
+                all &= s.unfinished() == null;
+                if (ticks % 200 == 0) {
+                    if (s.economy.market.stock("log") < 60) s.economy.market.add("log", 60);
+                    if (s.economy.market.stock("cobblestone") < 60) s.economy.market.add("cobblestone", 60);
+                    if (s.economy.market.stock("bread") < 40) s.economy.market.add("bread", 40);
+                }
+            }
+            long t = level.getDayTime() % 24000;
+            if (t > 10500 && !all && t < 11000) level.setDayTime(level.getDayTime() - 6000);
+            if (!all && ticks <= until) return;
+            next(70, 0);
+        } else if (phase == 70) {
+            for (Settlement s : w.settlements) {
+                Building wall = Walls.current(s);
+                check(s.buildings.getFirst().level == 2 && s.buildings.getFirst().done(), s.culture.id + " town hall level 2 built");
+                check(wall != null && wall.done(), s.culture.id + " wall built " + (wall == null ? "" : wall.progress + "/" + wall.total()));
+                check(s.guardPosts().size() >= 10, s.culture.id + " guard posts " + s.guardPosts().size());
+                log("{} ledger {} comfort {} cap {}", s.culture.id, s.economy.yesterday, s.economy.comfort, s.economy.capFactor);
+            }
             // Перевірка лічильника днів: вечір, а потім /time set day.
             for (Settlement s : w.settlements) DAYS.put(s.id, s.economy.day());
             level.setDayTime(level.getDayTime() / 24000 * 24000 + 20000);
