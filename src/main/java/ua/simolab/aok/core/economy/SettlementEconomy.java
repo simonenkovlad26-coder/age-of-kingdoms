@@ -190,6 +190,8 @@ public final class SettlementEconomy {
     public java.util.Set<String> foodGoods = java.util.Set.of();
     /** Затишок від колодязів, таверни, храму, лазні: додається до бажаного щастя. */
     public double comfort;
+    /** Надбавка караванам від союзів. */
+    public double exportBonus;
 
     public int productionCap(String good) {
         double f = foodGoods.contains(good) ? foodCapFactor : capFactor;
@@ -246,7 +248,7 @@ public final class SettlementEconomy {
         for (String g : byValue) {
             int n = Math.min(Math.min(space, exports.get(g)), market.stock(g) - market.targetStock(g));
             if (n <= 0) continue;
-            long sum = Math.round(n * market.basePrice(g) * EXPORT_RATE);
+            long sum = Math.round(n * market.basePrice(g) * EXPORT_RATE * (1 + exportBonus));
             market.export(g, n);
             treasury += sum;
             ledger("export", sum);

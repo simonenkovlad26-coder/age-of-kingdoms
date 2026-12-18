@@ -114,6 +114,12 @@ public final class CitizenEntity extends PathfinderMob {
         setHealth(getMaxHealth());
     }
 
+    private boolean atWarWith(Player p) {
+        if (p.isCreative() || p.isSpectator() || !(level() instanceof ServerLevel sl)) return false;
+        var w = ua.simolab.aok.world.WorldState.get(sl.getServer());
+        return w.diplomacy.status(ua.simolab.aok.world.Diplomacy.realm(w, p), settlement.culture) == ua.simolab.aok.world.Diplomacy.Status.WAR;
+    }
+
     /** Великий стрій не штовхається: зіткнення сотень істот коштують найбільше. */
     @Override protected void pushEntities() {
         if (!isWarrior()) super.pushEntities();
@@ -193,6 +199,10 @@ public final class CitizenEntity extends PathfinderMob {
         });
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, CitizenEntity.class, 10, true, false, (target, level) -> target instanceof CitizenEntity o && hostile(this, o)) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }
+        });
+        // Варта й дружина держави б'ють гравця, з яким держава воює.
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> target instanceof Player pl && atWarWith(pl)) {
+            @Override public boolean canUse() { return isGuard() && settlement != null && ua.simolab.aok.world.States.CROWN.equals(settlement.owner) && super.canUse(); }
         });
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> true) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }

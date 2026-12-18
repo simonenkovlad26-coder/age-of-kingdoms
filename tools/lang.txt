@@ -249,3 +249,38 @@ msg.~.victory|Усі столиці взято. Перемога за %1$s!|Вс
 msg.~.victory_title|Перемога|Победа|Victory
 msg.~.state_unknown|ще не знайдено|ещё не найдено|not discovered yet
 msg.~.state_taken|узято, тепер %1$s|взято, теперь %1$s|taken, now %1$s
+gui.~.tab.diplo|Дипломатія|Дипломатия|Diplomacy
+gui.~.diplo.title|Держави|Государства|States
+gui.~.diplo.strength|Твоє військо: %1$s|Твоё войско: %1$s|Your army: %1$s
+gui.~.diplo.unknown|Ще не знайдена|Ещё не найдено|Not discovered yet
+gui.~.diplo.mood|настрій %1$s|настрой %1$s|mood %1$s
+gui.~.diplo.army|військо %1$s|войско %1$s|army %1$s
+gui.~.diplo.status.peace|Мир|Мир|Peace
+gui.~.diplo.status.war|Війна|Война|War
+gui.~.diplo.status.ally|Союз|Союз|Alliance
+gui.~.diplo.status.tribute|Платить данину|Платит дань|Pays tribute
+gui.~.diplo.gift|Дар|Дар|Gift
+gui.~.diplo.peace|Мир|Мир|Peace
+gui.~.diplo.war|Війна|Война|War
+gui.~.diplo.ally|Союз|Союз|Ally
+gui.~.diplo.tribute|Дань|Дань|Tribute
+gui.~.ledger.gifts|дари|дары|gifts
+gui.~.ledger.tribute|данина|дань|tribute
+msg.~.raid_ally|Це твій союзник|Это твой союзник|This is your ally
+msg.~.diplo_owner|Дипломатію веде лише господар поселення|Дипломатию ведёт только хозяин поселения|Only the settlement owner conducts diplomacy
+msg.~.diplo_unknown|Цю державу ще не знайдено|Это государство ещё не найдено|This state has not been discovered yet
+msg.~.diplo_gift|%1$s приймає дар. Настрій: %2$s|%1$s принимает дар. Настрой: %2$s|%1$s accepts the gift. Mood: %2$s
+msg.~.diplo_already_peace|З %1$s і так мир|С %1$s и так мир|You are already at peace with %1$s
+msg.~.diplo_peace_yes|%1$s погоджується на мир|%1$s соглашается на мир|%1$s agrees to peace
+msg.~.diplo_peace_no|%1$s відкидає мир: замало сили чи доброї волі|%1$s отвергает мир: мало силы или доброй воли|%1$s rejects peace: not enough strength or goodwill
+msg.~.diplo_already_war|З %1$s уже війна|С %1$s уже война|You are already at war with %1$s
+msg.~.diplo_war|Ти оголосив війну: %1$s|Ты объявил войну: %1$s|You declared war on %1$s
+msg.~.diplo_war_on_you|%1$s оголошує тобі війну!|%1$s объявляет тебе войну!|%1$s declares war on you!
+msg.~.diplo_ally_war|Спершу помирись із %1$s|Сначала помирись с %1$s|Make peace with %1$s first
+msg.~.diplo_ally_no|%1$s ще не довіряє тобі (настрій %2$s, потрібно 60)|%1$s ещё не доверяет тебе (настрой %2$s, нужно 60)|%1$s does not trust you yet (mood %2$s, 60 needed)
+msg.~.diplo_ally_yes|%1$s укладає з тобою союз|%1$s заключает с тобой союз|%1$s forms an alliance with you
+msg.~.diplo_already_tribute|%1$s уже платить данину|%1$s уже платит дань|%1$s already pays tribute
+msg.~.diplo_tribute_yes|%1$s скоряється й платитиме данину|%1$s покоряется и будет платить дань|%1$s submits and will pay tribute
+msg.~.diplo_tribute_no|%1$s сміється: твоє військо %2$s проти їхнього %3$s|%1$s смеётся: твоё войско %2$s против их %3$s|%1$s laughs: your army %2$s against their %3$s
+msg.~.diplo_tribute_paid|%1$s сплачує данину: %2$s мідяків|%1$s платит дань: %2$s медяков|%1$s pays tribute: %2$s copper
+msg.~.diplo_campaign|Військо %1$s (%2$s) іде на %3$s!|Войско %1$s (%2$s) идёт на %3$s!|The army of %1$s (%2$s) marches on %3$s!

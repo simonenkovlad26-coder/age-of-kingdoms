@@ -246,12 +246,33 @@ final class ServerScenario {
                         Walls.current(CAPITAL) != null, CAPITAL.citizens.size(), CAPITAL.warriors());
                 check(done >= 18 && !CAPITAL.instant, "capital built instantly " + done);
                 check(CAPITAL.warriors() >= 30, "capital has a retinue " + CAPITAL.warriors());
+                // 0.6: дипломатія.
                 Settlement a = w.settlements.getFirst();
+                var dip = w.diplomacy;
+                dip.act(level, w, a, CAPITAL.culture, "gift");
+                check(dip.get(a.owner, CAPITAL.culture).attitude == 15, "gift raises mood " + dip.get(a.owner, CAPITAL.culture).attitude);
+                dip.act(level, w, a, CAPITAL.culture, "tribute");
+                check(dip.status(a.owner, CAPITAL.culture) != ua.simolab.aok.world.Diplomacy.Status.TRIBUTE, "weak realm gets no tribute");
+                dip.act(level, w, a, CAPITAL.culture, "war");
+                check(dip.status(a.owner, CAPITAL.culture) == ua.simolab.aok.world.Diplomacy.Status.WAR, "war declared");
+                check(dip.campaignNow(level, w, a.owner, CAPITAL.culture) == 1, "state campaign launched");
+            }
+            next(12, 600);
+        } else if (phase == 12 && ticks > until) {
+            if (CAPITAL != null) {
+                Settlement a = w.settlements.getFirst();
+                long near = CAPITAL.citizens.stream().filter(d -> d.warrior() && CitizenEntity.live(d.id) != null && CitizenEntity.live(d.id).blockPosition().distSqr(a.center) < 150 * 150).count();
+                log("campaign: {} raiders near {}, {} warriors left in the capital, {} treasury", near, a.name, CAPITAL.warriors(), a.economy.treasury);
+                check(near > 0 || CAPITAL.warriors() < 40, "raiders reached the realm or fell fighting");
+                var dip = w.diplomacy;
+                dip.get(a.owner, CAPITAL.culture).attitude = 0;
+                dip.act(level, w, a, CAPITAL.culture, "peace");
+                check(dip.status(a.owner, CAPITAL.culture) == ua.simolab.aok.world.Diplomacy.Status.PEACE, "peace made");
                 a.plunder(level, CAPITAL);
                 check(a.owner.equals(CAPITAL.owner), "capital captured");
             }
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
-            phase = 12;
+            phase = 13;
             server.halt(false);
         }
     }

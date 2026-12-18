@@ -20,6 +20,7 @@ import ua.simolab.aok.world.BuildingType;
 import ua.simolab.aok.world.CitizenData;
 import ua.simolab.aok.world.Goods;
 import ua.simolab.aok.world.Settlement;
+import ua.simolab.aok.world.States;
 import ua.simolab.aok.world.WorldState;
 
 /** Клієнт лише просить, сервер перевіряє права, відстань і суми та надсилає свіжий знімок. */
@@ -65,6 +66,23 @@ public final class Net {
             targets.add(e);
         }
         t.put("targets", targets);
+        // Дипломатія: усі держави, з якими можна мати справу.
+        WorldState w = WorldState.get(p.level().getServer());
+        net.minecraft.nbt.ListTag dip = new net.minecraft.nbt.ListTag();
+        for (ua.simolab.aok.culture.Culture c : ua.simolab.aok.culture.Culture.values()) {
+            Settlement seat = ua.simolab.aok.world.Diplomacy.seat(w, c);
+            net.minecraft.nbt.CompoundTag e = new net.minecraft.nbt.CompoundTag();
+            e.putString("culture", c.id);
+            e.putBoolean("known", seat != null);
+            if (seat != null) e.putString("name", States.stateName(seat).getString());
+            var r = w.diplomacy.get(s.owner, c);
+            e.putString("status", r.status.name());
+            e.putInt("attitude", r.attitude);
+            e.putInt("theirs", ua.simolab.aok.world.Diplomacy.strength(w, c));
+            dip.add(e);
+        }
+        t.put("diplomacy", dip);
+        t.putInt("strength", ua.simolab.aok.world.Diplomacy.strength(w, s.owner));
         channel.send(new Snapshot(t), PacketDistributor.PLAYER.with(p));
     }
 
@@ -121,13 +139,25 @@ public final class Net {
                         }
                         case "raid" -> {
                             if (t == null || t.owner.equals(s.owner)) error = msg("raid_own");
+                            else if (States.CROWN.equals(t.owner) && world.diplomacy.status(s.owner, t.culture) == ua.simolab.aok.world.Diplomacy.Status.ALLY) error = msg("raid_ally");
                             else {
+                                // Набіг на державу означає війну з нею.
+                                if (States.CROWN.equals(t.owner)) world.diplomacy.declare(level, world, s.owner, t.culture, false);
                                 s.army.set(ua.simolab.aok.world.Army.Mode.RAID, p.getUUID(), null, t.id);
                                 t.tell(level, msg("raid_coming", s.name, t.name));
                             }
                         }
                         default -> {}
                     }
+                    world.setDirty();
+                }
+            }
+            case "diplo" -> {
+                String[] part = a.arg.split(":", 2);
+                if (!manage || !p.getUUID().equals(s.owner) && !p.hasPermissions(2)) error = msg("diplo_owner");
+                else if (part.length == 2) {
+                    Component r = world.diplomacy.act(level, world, s, ua.simolab.aok.culture.Culture.byId(part[1]), part[0]);
+                    if (r != null) p.sendSystemMessage(r);
                     world.setDirty();
                 }
             }

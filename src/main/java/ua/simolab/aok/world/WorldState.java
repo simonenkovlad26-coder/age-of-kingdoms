@@ -29,6 +29,7 @@ public final class WorldState extends SavedData {
 
     public final List<Settlement> settlements = new ArrayList<>();
     public States states = new States();
+    public Diplomacy diplomacy = new Diplomacy();
     /** Пошкоджені записи не губляться, а повертаються у файл без змін. */
     private final List<CompoundTag> broken = new ArrayList<>();
 
@@ -37,6 +38,7 @@ public final class WorldState extends SavedData {
     private static WorldState load(CompoundTag t) {
         WorldState w = new WorldState();
         w.states = States.load(t.getCompoundOrEmpty("states"));
+        w.diplomacy = Diplomacy.load(t.getCompoundOrEmpty("diplomacy"));
         ListTag l = t.getListOrEmpty("settlements");
         for (int i = 0; i < l.size(); i++) {
             CompoundTag e = l.getCompoundOrEmpty(i);
@@ -58,6 +60,7 @@ public final class WorldState extends SavedData {
         l.addAll(broken);
         t.put("settlements", l);
         t.put("states", states.save());
+        t.put("diplomacy", diplomacy.save());
         return t;
     }
 
@@ -69,6 +72,7 @@ public final class WorldState extends SavedData {
         if (level.getGameTime() % 20 == 0) announce(level);
         // У самоперевірці держав не будуємо: вона рахує лише свої тестові поселення.
         if (!ua.simolab.aok.test.SelfTest.MODE.equals("server")) states.tick(level, this);
+        diplomacy.tick(level, this);
     }
 
     private final java.util.Map<UUID, UUID> where = new java.util.HashMap<>();

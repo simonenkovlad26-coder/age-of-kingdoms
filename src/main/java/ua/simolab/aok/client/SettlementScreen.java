@@ -34,7 +34,7 @@ public final class SettlementScreen extends Screen {
     private static final int GOLD = 0xFFEEBF5E;
     private static final int GREEN = 0xFFA9CF74;
     private static final int RED = 0xFFE58A6C;
-    private static final String[] TABS = {"overview", "people", "economy", "build", "army"};
+    private static final String[] TABS = {"overview", "people", "economy", "build", "army", "diplo"};
 
     private CompoundTag data;
     private int tab;
@@ -120,9 +120,10 @@ public final class SettlementScreen extends Screen {
         int x = 97;
         for (int i = 0; i < TABS.length; i++) {
             Component t = gui("tab." + TABS[i]);
-            int w = Math.max(44, font.width(font(t, BOLD)) + 10), n = i;
-            addRenderableWidget(new Board(x, 69, w, 15, t, tab == i, tab == i ? BOLD : UI, () -> show(n)));
-            x += w + 4;
+            // Шість вкладок: ширина за звичайним шрифтом, щоб усі влізли в рамку.
+            int w = font.width(font(t, UI)) + 8, n = i;
+            addRenderableWidget(new Board(x, 69, w, 15, t, tab == i, UI, () -> show(n)));
+            x += w + 3;
         }
         switch (TABS[tab]) {
             case "people" -> {
@@ -160,6 +161,20 @@ public final class SettlementScreen extends Screen {
                 }
                 board(288, 176, 88, 13, gui("put"), false, () -> ask("coins_in", "", shift() ? 2304 : 100));
                 if (manage()) board(288, 191, 88, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
+            }
+            case "diplo" -> {
+                if (!manage()) break;
+                ListTag l = data.getListOrEmpty("diplomacy");
+                for (int i = 0; i < l.size(); i++) {
+                    CompoundTag e = l.getCompoundOrEmpty(i);
+                    if (!e.getBooleanOr("known", false)) continue;
+                    String c = e.getStringOr("culture", "nord"), st = e.getStringOr("status", "PEACE");
+                    int y = 104 + i * 26;
+                    board(238, y, 33, 12, gui("diplo.gift"), false, () -> ask("diplo", "gift:" + c, 1));
+                    board(273, y, 33, 12, gui(st.equals("WAR") ? "diplo.peace" : "diplo.war"), false, () -> ask("diplo", (st.equals("WAR") ? "peace:" : "war:") + c, 1));
+                    board(308, y, 33, 12, gui("diplo.ally"), false, () -> ask("diplo", "ally:" + c, 1));
+                    board(343, y, 33, 12, gui("diplo.tribute"), false, () -> ask("diplo", "tribute:" + c, 1));
+                }
             }
             case "army" -> {
                 if (!manage()) break;
@@ -257,6 +272,7 @@ public final class SettlementScreen extends Screen {
             case "economy" -> economy(g);
             case "build" -> build(g);
             case "army" -> army(g);
+            case "diplo" -> diplo(g);
             default -> overview(g);
         }
     }
@@ -404,6 +420,28 @@ public final class SettlementScreen extends Screen {
         }
         int pages = (all.length + ROWS - 1) / ROWS;
         if (pages > 1) middle(g, n((page + 1) + " / " + pages), 333, 202);
+    }
+
+    private void diplo(GuiGraphics g) {
+        at(g, gui("diplo.title"), BOLD, 98, 88, GOLD);
+        right(g, gui("diplo.strength", data.getIntOr("strength", 0)), UI, 376, 89, DIM);
+        ListTag l = data.getListOrEmpty("diplomacy");
+        for (int i = 0; i < l.size(); i++) {
+            CompoundTag e = l.getCompoundOrEmpty(i);
+            int y = 102 + i * 26;
+            String c = e.getStringOr("culture", "nord");
+            if (!e.getBooleanOr("known", false)) {
+                at(g, Component.translatable("culture." + AgeOfKingdoms.ID + "." + c), BOLD, 98, y, DIM);
+                at(g, gui("diplo.unknown"), UI, 98, y + 11, DIM);
+                continue;
+            }
+            String st = e.getStringOr("status", "PEACE");
+            int att = e.getIntOr("attitude", 0);
+            at(g, n(e.getStringOr("name", "?")), BOLD, 98, y, BRIGHT);
+            int col = st.equals("WAR") ? RED : st.equals("ALLY") ? GREEN : st.equals("TRIBUTE") ? GOLD : TEXT;
+            at(g, gui("diplo.status." + st.toLowerCase(java.util.Locale.ROOT)).copy().append("  ").append(gui("diplo.mood", att)).append("  ").append(gui("diplo.army", e.getIntOr("theirs", 0))), UI, 98, y + 11, col);
+            if (i < l.size() - 1) line(g, 98, 376, y + 23);
+        }
     }
 
     private void army(GuiGraphics g) {
