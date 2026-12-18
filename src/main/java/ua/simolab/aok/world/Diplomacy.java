@@ -221,7 +221,7 @@ public final class Diplomacy {
         if (from == null) return;
         int size = Math.min(30, 8 + r.warDays);
         double a = level.random.nextDouble() * Math.PI * 2;
-        BlockPos camp = Settlement.surface(level, target.center.offset((int) (Math.cos(a) * 70), 0, (int) (Math.sin(a) * 70)));
+        BlockPos camp = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, target.center.offset((int) (Math.cos(a) * 70), 0, (int) (Math.sin(a) * 70)));
         if (!level.isLoaded(camp)) return;
         int n = 0;
         for (CitizenData d : from.citizens) {
@@ -229,7 +229,7 @@ public final class Diplomacy {
             if (!d.warrior() || CitizenEntity.isLive(d.id)) continue;
             CitizenEntity e = new CitizenEntity(ModContent.CITIZEN.get(), level);
             e.bind(from, d);
-            BlockPos at = Settlement.surface(level, camp.offset(level.random.nextInt(9) - 4, 0, level.random.nextInt(9) - 4));
+            BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, camp.offset(level.random.nextInt(9) - 4, 0, level.random.nextInt(9) - 4));
             e.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
             level.addFreshEntity(e);
             n++;

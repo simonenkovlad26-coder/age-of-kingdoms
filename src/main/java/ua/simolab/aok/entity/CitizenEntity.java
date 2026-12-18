@@ -313,7 +313,10 @@ public final class CitizenEntity extends PathfinderMob {
         // Стіну могли звести просто на жителеві: він виходить назовні, а не гине.
         if (source.is(DamageTypes.IN_WALL) && settlement != null) {
             if (isSleeping()) return false;
-            BlockPos out = Settlement.surface(level, settlement.buildings.getFirst().entrance());
+            // Застряг у блоці: піднімаємо на поверхню тут же, а вдома — до входу ратуші.
+            boolean home = blockPosition().closerThan(settlement.center, Settlement.RADIUS);
+            BlockPos out = home ? Settlement.surface(level, settlement.buildings.getFirst().entrance())
+                    : level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, blockPosition());
             getNavigation().stop();
             teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
             return false;
