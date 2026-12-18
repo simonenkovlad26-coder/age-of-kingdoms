@@ -319,5 +319,19 @@
  "item.age_of_kingdoms.roman_armor": "Lorica Segmentata",
  "item.age_of_kingdoms.japanese_helmet": "Kabuto",
  "item.age_of_kingdoms.japanese_armor": "Dō",
- "tooltip.age_of_kingdoms.war_horn": "Air: follow me. Sneak: go home. Block: hold here. Creature: attack"
+ "tooltip.age_of_kingdoms.war_horn": "Air: follow me. Sneak: go home. Block: hold here. Creature: attack",
+ "state.age_of_kingdoms.nord": "Kingdom of %1$s",
+ "state.age_of_kingdoms.english": "Realm of %1$s",
+ "state.age_of_kingdoms.roman": "Empire of %1$s",
+ "state.age_of_kingdoms.japanese": "Shogunate of %1$s",
+ "msg.age_of_kingdoms.capital_found": "Ahead lies %1$s, capital of %2$s",
+ "msg.age_of_kingdoms.town_found": "Ahead lies %1$s, a town of %2$s",
+ "msg.age_of_kingdoms.near_capital": "Capital %1$s (%2$s). Take it to conquer the state",
+ "msg.age_of_kingdoms.near_state": "Town %1$s (%2$s)",
+ "msg.age_of_kingdoms.capital_taken": "The capital %1$s was taken by %2$s!",
+ "msg.age_of_kingdoms.town_taken": "%1$s now belongs to %2$s",
+ "msg.age_of_kingdoms.victory": "All capitals have fallen. Victory to %1$s!",
+ "msg.age_of_kingdoms.victory_title": "Victory",
+ "msg.age_of_kingdoms.state_unknown": "not discovered yet",
+ "msg.age_of_kingdoms.state_taken": "taken, now %1$s"
 }

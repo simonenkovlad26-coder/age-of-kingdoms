@@ -75,7 +75,7 @@ final class LifeGoal extends Goal {
             return;
         }
         if (c.isSleeping()) c.stopSleeping();
-        c.chatter(t < 11000 && !guard);
+        if (!marching) c.chatter(t < 11000 && !guard);
         if (c.data.child()) play();
         else if (warrior) army(t < 11000);
         else if (guard) patrol();
@@ -280,13 +280,14 @@ final class LifeGoal extends Goal {
     // ---- дружина
 
     private BlockPos slot(BlockPos at, Direction facing) {
-        List<java.util.UUID> army = c.settlement.citizens.stream().filter(o -> o.warrior()).map(o -> o.id).sorted().toList();
-        int i = Math.max(0, army.indexOf(c.data.id));
+        int i = c.settlement.armyIndex(c.data.id, level().getGameTime());
         // Шеренги по п'ять позаду ватажка.
         int row = i / 5 + 1, col = i % 5 - 2;
         Direction side = facing.getClockWise();
         return at.relative(facing.getOpposite(), row * 2).relative(side, col * 2);
     }
+
+    private BlockPos formAt;
 
     private void army(boolean day) {
         var a = c.settlement.army;
@@ -305,12 +306,14 @@ final class LifeGoal extends Goal {
                     c.teleportTo(leader.getX(), leader.getY(), leader.getZ());
                     return;
                 }
-                BlockPos at = Settlement.surface(level(), slot(leader.blockPosition(), leader.getDirection()));
-                go(at, 1.5, c.distanceToSqr(leader) > 100 ? 1.3 : 1.0);
+                // Місце в строю перераховується раз на пів секунди: для великої дружини це помітно дешевше.
+                if (formAt == null || (c.tickCount + c.getId()) % 10 == 0) formAt = Settlement.surface(level(), slot(leader.blockPosition(), leader.getDirection()));
+                go(formAt, 1.5, c.distanceToSqr(leader) > 100 ? 1.3 : 1.0);
             }
             case HOLD -> {
                 if (c.getTarget() != null || a.point == null) return;
-                go(Settlement.surface(level(), slot(a.point, Direction.NORTH)), 1.5, 1.1);
+                if (formAt == null || (c.tickCount + c.getId()) % 20 == 0) formAt = Settlement.surface(level(), slot(a.point, Direction.NORTH));
+                go(formAt, 1.5, 1.1);
             }
             case ATTACK -> {
                 net.minecraft.world.entity.Entity t = a.target == null ? null : level().getEntity(a.target);

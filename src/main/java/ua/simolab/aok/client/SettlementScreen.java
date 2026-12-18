@@ -274,7 +274,7 @@ public final class SettlementScreen extends Screen {
     }
 
     private void overview(GuiGraphics g) {
-        int pop = data.getListOrEmpty("citizens").size();
+        int pop = data.getIntOr("civilians", data.getListOrEmpty("citizens").size());
         at(g, gui("population"), BOLD, 98, 92, GOLD);
         right(g, n(pop + " / " + data.getIntOr("beds", 0)), BOLD, 186, 92, BRIGHT);
         happiness(g, 98, 108);

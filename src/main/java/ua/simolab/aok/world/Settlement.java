@@ -51,6 +51,9 @@ public final class Settlement {
     private boolean raidToday;
     /** Наказ дружині. */
     public Army army = new Army();
+    /** Столиця держави; поселення держави будується одразу (instant), рівень ратуші до crownPlan. */
+    public boolean capital, instant;
+    public int crownPlan;
 
     public Settlement(UUID id, Culture culture, BlockPos center, String name, UUID owner) {
         this.id = id;
@@ -89,16 +92,65 @@ public final class Settlement {
         return c;
     }
 
+    /** Державне поселення з'являється готовим: кілька тисяч блоків за тік, потім поліпшена ратуша й мур. */
+    private void buildInstantly(ServerLevel level) {
+        int budget = 4000;
+        for (Building b : buildings) {
+            while (!b.done() && budget-- > 0) b.buildNext(level);
+            if (b.done() && !builtOnce.contains(b.id)) {
+                builtOnce.add(b.id);
+                finished(level, b);
+            }
+            if (budget <= 0) return;
+        }
+        Building hall = buildings.getFirst();
+        if (hall.level < crownPlan) {
+            hall.upgrade();
+            hall.prepareGround(level, List.copyOf(buildings));
+            return;
+        }
+        if (capital && Walls.current(this) == null) {
+            economy.treasury += 2000;
+            Walls.order(level, this);
+            return;
+        }
+        instant = false;
+        builtOnce.clear();
+    }
+
+    private final Set<UUID> builtOnce = new HashSet<>();
+
     /** Повідомлення для гравця за ключем msg.*. */
     public static net.minecraft.network.chat.MutableComponent text(String key, Object... args) { return msg(key, args); }
 
     /** Скільки людей може жити: росте зі ступенем поселення. */
     public int maxPopulation() { return 24 * stage; }
 
+    /** Скільки дружинників тренується у світі, коли дружина вдома. */
+    public static final int GARRISON_OUT = 12;
+    public static final int ARMY_CAP = 200;
+
+    public int civilians() { return (int) citizens.stream().filter(c -> !c.warrior()).count(); }
+
+    private java.util.Map<UUID, Integer> armyIndex = java.util.Map.of();
+    private long armyIndexAt = -1;
+
+    /** Місце бійця в строю. Рахується раз на секунду для всієї дружини, а не кожним бійцем щотіку. */
+    public int armyIndex(UUID id, long now) {
+        if (now - armyIndexAt > 20 || armyIndexAt < 0) {
+            java.util.Map<UUID, Integer> m = new java.util.HashMap<>();
+            citizens.stream().filter(CitizenData::warrior).map(c -> c.id).sorted().forEach(u -> m.put(u, m.size()));
+            armyIndex = m;
+            armyIndexAt = now;
+        }
+        return armyIndex.getOrDefault(id, 0);
+    }
+
     public int warriors() { return (int) citizens.stream().filter(CitizenData::warrior).count(); }
 
     /** Шість дружинників на кожну казарму (і більше з її рівнем). */
-    public int maxWarriors() { return buildings.stream().filter(b -> b.type == BuildingType.BARRACKS && b.done()).mapToInt(b -> 4 + 2 * b.level).sum(); }
+    /** Казарма вміщує 10 бійців на рівень (до 30), уся дружина до 200. */
+    public int maxWarriors() { return Math.min(ARMY_CAP, buildings.stream().filter(b -> b.type == BuildingType.BARRACKS && b.done()).mapToInt(b -> 10 * b.level).sum()); }
 
     /** Бере вільного дорослого в дружину. Зброя й обладунок зі складу, якщо є. @return помилка або null */
     public Component recruit() {
@@ -155,6 +207,8 @@ public final class Settlement {
         enemy.news(Component.translatable("talk.age_of_kingdoms.plundered", name));
         for (CitizenData c : citizens) if (c.warrior()) c.xp += 2;
         army.set(army.player != null ? Army.Mode.FOLLOW : Army.Mode.HOME, null, null, null);
+        // Поселення держави без оборонців переходить до переможця.
+        if (States.CROWN.equals(enemy.owner)) WorldState.get(level.getServer()).states.captured(level, enemy, this);
     }
 
     public void removeCitizen(CitizenData c) {
@@ -253,12 +307,10 @@ public final class Settlement {
         for (CitizenData c : citizens) {
             if (building(c.home) == null) c.home = null;
             if (building(c.job) == null && !c.warrior() && !c.child()) setJob(c, null);
-            // Дружина спить у казармі, якщо там є місце.
-            if (c.home == null && c.warrior()) for (Building b : buildings) {
-                if (b.type == BuildingType.BARRACKS && b.done() && citizens.stream().filter(o -> b.id.equals(o.home)).count() < beds(b)) {
-                    c.home = b.id;
-                    break;
-                }
+            // Дружина живе в казармах окремо від мирних і ліжок у домах не займає.
+            if (c.warrior()) {
+                c.home = null;
+                continue;
             }
             if (c.home == null) for (Building b : buildings) {
                 if ((b.done() || b.type == BuildingType.TOWN_HALL) && citizens.stream().filter(o -> b.id.equals(o.home)).count() < beds(b)) {
@@ -337,6 +389,7 @@ public final class Settlement {
         }
         if (!live) return dirty;
 
+        if (instant) buildInstantly(level);
         // Ратуша зводиться сама: засновники прийшли з готовим планом.
         Building hall = buildings.getFirst();
         if (!hall.done() && hall.level == 1) {
@@ -350,9 +403,25 @@ public final class Settlement {
             raid(level);
         }
         if (level.getGameTime() % 40 == 0) {
+            // Дружина вдома здебільшого сидить у казармі: у світі лише загін на тренуванні, а вночі ніхто.
+            // Так 200 бійців не навантажують сервер, поки не потрібні.
+            long tod = Math.floorMod(level.getDayTime(), 24000L);
+            boolean home = army.mode == Army.Mode.HOME, night = tod >= 13500 && tod < 23300;
+            int spawned = 0, squad = 0;
             for (CitizenData c : citizens) {
+                if (c.warrior() && home) {
+                    boolean out = !night && squad++ < GARRISON_OUT;
+                    CitizenEntity e = CitizenEntity.live(c.id);
+                    if (!out) {
+                        if (e != null) e.discard();
+                        continue;
+                    }
+                }
                 if (c.respawnDelay > 0) c.respawnDelay--;
-                else if (!CitizenEntity.isLive(c.id)) spawn(level, c);
+                else if (!CitizenEntity.isLive(c.id) && spawned < 24) {
+                    spawn(level, c);
+                    spawned++;
+                }
             }
             dirty = true;
         }
@@ -397,7 +466,8 @@ public final class Settlement {
         // Платня варті понад звичайну зарплату: військо коштує грошей.
         for (CitizenData c : citizens) if (c.res.profession.id().equals("guard") && !economy.spend("guards", Math.max(1, economy.wage / 2))) break;
         growUp(level);
-        int n = citizens.size(), room = Math.min(beds(), maxPopulation()) - n;
+        // Межа й ліжка рахуються лише для мирних: дружина живе в казармах окремо.
+        int n = civilians(), room = Math.min(beds(), maxPopulation()) - n;
         int taverns = count(BuildingType.TAVERN);
         if (room > 0 && economy.happiness >= 45 && economy.market.stock("bread") >= n / 2) {
             // Переселенці: чим щасливіше й більше поселення, тим охочіше йдуть. Таверна поширює славу.
@@ -426,7 +496,7 @@ public final class Settlement {
 
     /** Народження: двоє дорослих у домі, вільне ліжко, хліб із запасом і щастя від 60. */
     private void births(ServerLevel level, int room) {
-        if (room <= 0 || economy.happiness < 60 || economy.market.stock("bread") < citizens.size()) return;
+        if (room <= 0 || economy.happiness < 60 || economy.market.stock("bread") < civilians()) return;
         for (Building b : buildings) {
             if (room <= 0) return;
             if (b.type != BuildingType.HOUSE || !b.done()) continue;
@@ -518,6 +588,9 @@ public final class Settlement {
         t.putInt("raid_days", daysSinceRaid);
         t.putBoolean("raid_today", raidToday);
         t.put("army", army.save());
+        t.putBoolean("capital", capital);
+        t.putBoolean("instant", instant);
+        t.putInt("crown_plan", crownPlan);
         SettlementEconomy.State s = economy.save();
         CompoundTag e = new CompoundTag();
         e.putInt("version", s.version());
@@ -554,6 +627,9 @@ public final class Settlement {
         s.daysSinceRaid = t.getIntOr("raid_days", 0);
         s.raidToday = t.getBooleanOr("raid_today", false);
         s.army = Army.load(t.getCompoundOrEmpty("army"));
+        s.capital = t.getBooleanOr("capital", false);
+        s.instant = t.getBooleanOr("instant", false);
+        s.crownPlan = t.getIntOr("crown_plan", 0);
         CompoundTag e = t.getCompoundOrEmpty("economy");
         Map<String, Integer> stock = new TreeMap<>();
         Map<String, Double> demand = new TreeMap<>();
@@ -587,6 +663,7 @@ public final class Settlement {
         t.putLong("treasury", economy.treasury);
         t.putDouble("happiness", economy.happiness);
         t.putInt("beds", Math.min(beds(), maxPopulation()));
+        t.putInt("civilians", civilians());
         t.putInt("wage", economy.wage);
         t.putInt("tax", economy.taxPercent);
         t.putLong("trade", economy.tradeBalance);

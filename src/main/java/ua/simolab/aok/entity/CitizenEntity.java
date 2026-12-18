@@ -114,6 +114,11 @@ public final class CitizenEntity extends PathfinderMob {
         setHealth(getMaxHealth());
     }
 
+    /** Великий стрій не штовхається: зіткнення сотень істот коштують найбільше. */
+    @Override protected void pushEntities() {
+        if (!isWarrior()) super.pushEntities();
+    }
+
     /** Англійська дружина наполовину складається з лучників із довгими луками. */
     public boolean archer() { return data != null && data.warrior() && settlement.culture == Culture.ENGLISH && (data.id.hashCode() & 1) == 0; }
 

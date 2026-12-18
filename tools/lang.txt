@@ -235,3 +235,17 @@ item.~.roman_armor|Лоріка сегментата|Лорика сегмент
 item.~.japanese_helmet|Кабуто|Кабуто|Kabuto
 item.~.japanese_armor|До|До|Dō
 tooltip.~.war_horn|У повітря: за мною. Shift: додому. По блоку: стояти тут. По істоті: атакувати|В воздух: за мной. Shift: домой. По блоку: стоять здесь. По существу: атаковать|Air: follow me. Sneak: go home. Block: hold here. Creature: attack
+state.~.nord|Конунгство %1$s|Конунгство %1$s|Kingdom of %1$s
+state.~.english|Королівство %1$s|Королевство %1$s|Realm of %1$s
+state.~.roman|Імперія %1$s|Империя %1$s|Empire of %1$s
+state.~.japanese|Сьоґунат %1$s|Сёгунат %1$s|Shogunate of %1$s
+msg.~.capital_found|Попереду столиця: %1$s, серце держави «%2$s»|Впереди столица: %1$s, сердце государства «%2$s»|Ahead lies %1$s, capital of %2$s
+msg.~.town_found|Попереду місто держави «%2$s»: %1$s|Впереди город государства «%2$s»: %1$s|Ahead lies %1$s, a town of %2$s
+msg.~.near_capital|Столиця %1$s (%2$s). Візьми її, щоб підкорити державу|Столица %1$s (%2$s). Возьми её, чтобы покорить государство|Capital %1$s (%2$s). Take it to conquer the state
+msg.~.near_state|Місто %1$s (%2$s)|Город %1$s (%2$s)|Town %1$s (%2$s)
+msg.~.capital_taken|Столицю %1$s узяло %2$s!|Столица %1$s взята поселением %2$s!|The capital %1$s was taken by %2$s!
+msg.~.town_taken|%1$s тепер належить %2$s|%1$s теперь принадлежит %2$s|%1$s now belongs to %2$s
+msg.~.victory|Усі столиці взято. Перемога за %1$s!|Все столицы взяты. Победа за %1$s!|All capitals have fallen. Victory to %1$s!
+msg.~.victory_title|Перемога|Победа|Victory
+msg.~.state_unknown|ще не знайдено|ещё не найдено|not discovered yet
+msg.~.state_taken|узято, тепер %1$s|взято, теперь %1$s|taken, now %1$s

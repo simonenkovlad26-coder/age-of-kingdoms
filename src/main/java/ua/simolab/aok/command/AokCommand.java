@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import ua.simolab.aok.AgeOfKingdoms;
 import ua.simolab.aok.network.Net;
 import ua.simolab.aok.world.Settlement;
+import ua.simolab.aok.world.States;
 import ua.simolab.aok.world.WorldState;
 
 /** /aok menu, add, rename, list, raid */
@@ -51,6 +52,17 @@ public final class AokCommand {
                         c.getSource().sendSuccess(() -> Component.literal(s.name + ": " + p.getX() + " " + p.getY() + " " + p.getZ() + ", " + s.citizens.size()), false);
                     }
                     return all.size();
+                }))
+                .then(Commands.literal("states").executes(c -> {
+                    WorldState w = WorldState.get(c.getSource().getServer());
+                    for (States.Site site : w.states.sites) {
+                        Settlement s = w.byId(site.settlement);
+                        BlockPos p = s != null ? s.center : site.pos;
+                        Component who = s == null ? Settlement.text("state_unknown") : States.CROWN.equals(s.owner) ? States.stateName(s) : Settlement.text("state_taken", s.name);
+                        c.getSource().sendSuccess(() -> Component.literal((site.capital ? "★ " : "• ") + site.culture.title().getString() + " ").append(who)
+                                .append(Component.literal(": " + p.getX() + " " + p.getZ())), false);
+                    }
+                    return w.states.sites.size();
                 }))
                 .then(Commands.literal("raid").requires(s -> s.hasPermission(2)).executes(c -> {
                     Settlement s = own(c);

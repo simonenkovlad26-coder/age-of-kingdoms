@@ -319,5 +319,19 @@
  "item.age_of_kingdoms.roman_armor": "Лоріка сегментата",
  "item.age_of_kingdoms.japanese_helmet": "Кабуто",
  "item.age_of_kingdoms.japanese_armor": "До",
- "tooltip.age_of_kingdoms.war_horn": "У повітря: за мною. Shift: додому. По блоку: стояти тут. По істоті: атакувати"
+ "tooltip.age_of_kingdoms.war_horn": "У повітря: за мною. Shift: додому. По блоку: стояти тут. По істоті: атакувати",
+ "state.age_of_kingdoms.nord": "Конунгство %1$s",
+ "state.age_of_kingdoms.english": "Королівство %1$s",
+ "state.age_of_kingdoms.roman": "Імперія %1$s",
+ "state.age_of_kingdoms.japanese": "Сьоґунат %1$s",
+ "msg.age_of_kingdoms.capital_found": "Попереду столиця: %1$s, серце держави «%2$s»",
+ "msg.age_of_kingdoms.town_found": "Попереду місто держави «%2$s»: %1$s",
+ "msg.age_of_kingdoms.near_capital": "Столиця %1$s (%2$s). Візьми її, щоб підкорити державу",
+ "msg.age_of_kingdoms.near_state": "Місто %1$s (%2$s)",
+ "msg.age_of_kingdoms.capital_taken": "Столицю %1$s узяло %2$s!",
+ "msg.age_of_kingdoms.town_taken": "%1$s тепер належить %2$s",
+ "msg.age_of_kingdoms.victory": "Усі столиці взято. Перемога за %1$s!",
+ "msg.age_of_kingdoms.victory_title": "Перемога",
+ "msg.age_of_kingdoms.state_unknown": "ще не знайдено",
+ "msg.age_of_kingdoms.state_taken": "узято, тепер %1$s"
 }

@@ -19,6 +19,7 @@ import ua.simolab.aok.world.BuildingType;
 import ua.simolab.aok.world.CitizenData;
 import ua.simolab.aok.world.Goods;
 import ua.simolab.aok.world.Settlement;
+import ua.simolab.aok.world.States;
 import ua.simolab.aok.world.Walls;
 import ua.simolab.aok.world.WorldState;
 
@@ -26,6 +27,8 @@ import ua.simolab.aok.world.WorldState;
 final class ServerScenario {
     private static int ticks;
     private static int phase;
+    private static final List<CitizenData> BIG = new ArrayList<>();
+    private static long START;
     private static final java.util.Map<java.util.UUID, Integer> DAYS = new java.util.HashMap<>(), POP = new java.util.HashMap<>();
     private static int until;
     private static final List<BuildingType> QUEUE = new ArrayList<>();
@@ -153,6 +156,35 @@ final class ServerScenario {
             long t = level.getDayTime() % 24000;
             if (t > 10500 && !all && t < 11000) level.setDayTime(level.getDayTime() - 6000);
             if (!all && ticks <= until) return;
+            next(65, 0);
+        } else if (phase == 65) {
+            // Навантаження: 200 дружинників стоять строєм біля ратуші норд.
+            Settlement s = w.settlements.getFirst();
+            for (int i = 0; i < 200; i++) {
+                CitizenData c = s.addCitizen(level.random);
+                c.res.profession = Goods.PROFESSIONS.get("warrior");
+                c.res.employed = true;
+                c.armed = true;
+                BIG.add(c);
+            }
+            s.army.set(ua.simolab.aok.world.Army.Mode.HOLD, null, s.buildings.getFirst().entrance().relative(s.buildings.getFirst().front, 20), null);
+            next(66, 600);
+        } else if (phase == 66 && ticks > until) {
+            START = server.getAverageTickTimeNanos();
+            next(67, 400);
+        } else if (phase == 67 && ticks > until) {
+            Settlement s = w.settlements.getFirst();
+            long live = BIG.stream().filter(c -> CitizenEntity.isLive(c.id)).count();
+            double ms = server.getAverageTickTimeNanos() / 1e6;
+            log("army 200: live {} mspt {} (before {})", live, ms, START / 1e6);
+            check(live >= 190, "200 warriors spawned: " + live);
+            check(ms < 50, "200 warriors keep the server under 50 ms per tick: " + ms);
+            for (CitizenData c : BIG) {
+                CitizenEntity e = CitizenEntity.live(c.id);
+                if (e != null) e.discard();
+                s.removeCitizen(c);
+            }
+            s.army.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null);
             next(70, 0);
         } else if (phase == 70) {
             // 0.4: дружина, здобич, нові жителі.
@@ -194,11 +226,37 @@ final class ServerScenario {
             }
             check(w.settlements.stream().mapToLong(s -> s.citizens.stream().filter(c -> c.child()).count()).sum() > 0, "children were born");
             for (Settlement s : w.settlements) check(s.economy.day() == DAYS.get(s.id) + 1, s.culture.id + " day counted after time set day: " + DAYS.get(s.id) + " -> " + s.economy.day());
+            // 0.5: держави. Намічаємо місця й ставимо одну столицю вручну.
+            long t0 = System.nanoTime();
+            w.states.plan(level);
+            log("states planned: {} sites in {} ms, border {}", w.states.sites.size(), (System.nanoTime() - t0) / 1_000_000, level.getWorldBorder().getSize());
+            check(w.states.sites.size() >= 12, "state sites planned " + w.states.sites.size());
+            States.Site cap = w.states.sites.stream().filter(x -> x.capital).findFirst().orElse(null);
+            if (cap != null) {
+                for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) level.setChunkForced((cap.pos.getX() >> 4) + x, (cap.pos.getZ() >> 4) + z, true);
+                w.states.foundNow(level, w, cap);
+                CAPITAL = w.byId(cap.settlement);
+            }
+            check(CAPITAL != null, "capital founded");
+            next(11, 1200);
+        } else if (phase == 11 && ticks > until) {
+            if (CAPITAL != null) {
+                long done = CAPITAL.buildings.stream().filter(Building::done).count();
+                log("capital {} buildings {}/{} hall level {} wall {} people {} warriors {}", CAPITAL.name, done, CAPITAL.buildings.size(), CAPITAL.buildings.getFirst().level,
+                        Walls.current(CAPITAL) != null, CAPITAL.citizens.size(), CAPITAL.warriors());
+                check(done >= 18 && !CAPITAL.instant, "capital built instantly " + done);
+                check(CAPITAL.warriors() >= 30, "capital has a retinue " + CAPITAL.warriors());
+                Settlement a = w.settlements.getFirst();
+                a.plunder(level, CAPITAL);
+                check(a.owner.equals(CAPITAL.owner), "capital captured");
+            }
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
-            phase = 10;
+            phase = 12;
             server.halt(false);
         }
     }
+
+    private static Settlement CAPITAL;
 
     private static void next(int p, int wait) {
         phase = p;

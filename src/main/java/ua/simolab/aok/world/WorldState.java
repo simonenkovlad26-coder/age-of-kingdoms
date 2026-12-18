@@ -28,6 +28,7 @@ public final class WorldState extends SavedData {
     private static final SavedDataType<WorldState> TYPE = new SavedDataType<>(AgeOfKingdoms.ID, WorldState::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     public final List<Settlement> settlements = new ArrayList<>();
+    public States states = new States();
     /** Пошкоджені записи не губляться, а повертаються у файл без змін. */
     private final List<CompoundTag> broken = new ArrayList<>();
 
@@ -35,6 +36,7 @@ public final class WorldState extends SavedData {
 
     private static WorldState load(CompoundTag t) {
         WorldState w = new WorldState();
+        w.states = States.load(t.getCompoundOrEmpty("states"));
         ListTag l = t.getListOrEmpty("settlements");
         for (int i = 0; i < l.size(); i++) {
             CompoundTag e = l.getCompoundOrEmpty(i);
@@ -55,6 +57,7 @@ public final class WorldState extends SavedData {
         for (Settlement s : settlements) l.add(s.save());
         l.addAll(broken);
         t.put("settlements", l);
+        t.put("states", states.save());
         return t;
     }
 
@@ -64,6 +67,8 @@ public final class WorldState extends SavedData {
         for (Settlement s : settlements) dirty |= s.tick(level);
         if (dirty) setDirty();
         if (level.getGameTime() % 20 == 0) announce(level);
+        // У самоперевірці держав не будуємо: вона рахує лише свої тестові поселення.
+        if (!ua.simolab.aok.test.SelfTest.MODE.equals("server")) states.tick(level, this);
     }
 
     private final java.util.Map<UUID, UUID> where = new java.util.HashMap<>();
@@ -77,7 +82,9 @@ public final class WorldState extends SavedData {
             if (now == null) where.remove(p.getUUID());
             else where.put(p.getUUID(), now);
             if (s == null) continue;
-            Component m = p.getUUID().equals(s.owner) || s.members.contains(p.getUUID())
+            Component m = States.CROWN.equals(s.owner)
+                    ? Settlement.msg(s.capital ? "near_capital" : "near_state", s.name, States.stateName(s)).withStyle(net.minecraft.ChatFormatting.RED)
+                    : p.getUUID().equals(s.owner) || s.members.contains(p.getUUID())
                     ? Settlement.msg("near_own", s.name).withStyle(net.minecraft.ChatFormatting.GOLD)
                     : Settlement.msg("near_other", s.name, s.culture.title()).withStyle(net.minecraft.ChatFormatting.YELLOW);
             p.sendSystemMessage(m);
@@ -119,6 +126,17 @@ public final class WorldState extends SavedData {
         setDirty();
         s.tell(level, Settlement.msg("founded", s.name));
         return null;
+    }
+
+    /** Шукає місце для будівлі навколо ратуші, як гравець, що обходить поселення. */
+    public boolean autoPlace(ServerLevel level, Settlement s, BuildingType t) {
+        for (int r = 18; r < 80; r += 4) for (int a = 0; a < 16; a++) {
+            BlockPos g = Settlement.surface(level, s.center.offset((int) (Math.cos(a * 0.3927 + r) * r), 0, (int) (Math.sin(a * 0.3927 + r) * r))).below();
+            if (!level.isLoaded(g) || !level.getFluidState(g).isEmpty()) continue;
+            Direction look = Direction.getApproximateNearest(g.getX() - s.center.getX(), 0, g.getZ() - s.center.getZ());
+            if (placeBuilding(level, g, look, t, null, true) == null) return true;
+        }
+        return false;
     }
 
     public Component placeBuilding(ServerLevel level, BlockPos ground, Direction look, BuildingType type, ServerPlayer player, boolean confirm) {
