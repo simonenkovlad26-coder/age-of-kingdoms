@@ -229,6 +229,8 @@ final class LifeGoal extends Goal {
 
     private BlockPos post(Building b) {
         List<BlockPos> w = b.toWorld(b.print().work);
+        // Будівля без робочих місць у кресленні: стоять біля входу.
+        if (w.isEmpty()) return b.entrance();
         int n = 0;
         for (var o : c.settlement.citizens) {
             if (o == c.data) break;

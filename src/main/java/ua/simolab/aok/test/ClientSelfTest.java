@@ -114,6 +114,27 @@ public final class ClientSelfTest {
         shot(mc, "shield_3_front");
         later(10, () -> mc.player.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND));
         shot(mc, "shield_4_front_block");
+        // 200 дружинників у строю перед камерою: скільки кадрів тримає клієнт.
+        later(10, () -> {
+            mc.player.stopUsingItem();
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server.execute(() -> {
+                for (int i = 0; i < 200; i++) {
+                    ua.simolab.aok.world.CitizenData d = first.addCitizen(server.overworld().random);
+                    d.res.profession = ua.simolab.aok.world.Goods.PROFESSIONS.get("warrior");
+                    d.res.employed = true;
+                    d.armed = true;
+                }
+                BlockPos hold = c.relative(first.buildings.getFirst().front, 24);
+                first.army.set(ua.simolab.aok.world.Army.Mode.HOLD, null, hold, null);
+                look(p, hold.getX() + 16, hold.getY() + 10, hold.getZ() + 16, hold.getX(), hold.getY(), hold.getZ());
+            });
+        });
+        later(500, () -> {
+            long live = first.citizens.stream().filter(d -> d.warrior() && ua.simolab.aok.entity.CitizenEntity.isLive(d.id)).count();
+            AgeOfKingdoms.LOG.info("[selftest] client army: live {} fps {} server mspt {}", live, mc.getFps(), server.getAverageTickTimeNanos() / 1e6);
+        });
+        shot(mc, "army_200");
     }
 
     private static void view(MinecraftServer server, ServerPlayer p, double x, double y, double z, double tx, double ty, double tz, int wait) {
