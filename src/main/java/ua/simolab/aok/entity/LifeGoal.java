@@ -512,6 +512,8 @@ final class LifeGoal extends Goal {
 
     private void dig(Building b) {
         BlockPos at = post(b);
+        if (!SelfTest.MODE.isEmpty() && c.tickCount % 1200 == 0)
+            AgeOfKingdoms.LOG.info("[selftest] miner {} at {} post {} next {} cobble full {}", c.settlement.culture.id, c.blockPosition(), at, nextInQuarry(b), c.settlement.economy.full("cobblestone"));
         if (!go(at, 1.4, 0.9)) return;
         BlockPos target = nextInQuarry(b);
         if (target == null) {
