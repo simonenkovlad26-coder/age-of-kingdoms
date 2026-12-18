@@ -512,8 +512,6 @@ final class LifeGoal extends Goal {
 
     private void dig(Building b) {
         BlockPos at = post(b);
-        if (!SelfTest.MODE.isEmpty() && c.tickCount % 1200 == 0)
-            AgeOfKingdoms.LOG.info("[selftest] miner {} at {} post {} next {} cobble full {}", c.settlement.culture.id, c.blockPosition(), at, nextInQuarry(b), c.settlement.economy.full("cobblestone"));
         if (!go(at, 1.4, 0.9)) return;
         BlockPos target = nextInQuarry(b);
         if (target == null) {
@@ -536,7 +534,9 @@ final class LifeGoal extends Goal {
         if (good != null && good.equals("cobblestone") && c.settlement.economy.full(good) && c.getRandom().nextInt(3) != 0) return;
         act(target, s.getSoundType().getBreakSound(), true);
         level().removeBlock(target, false);
-        if (good != null && c.settlement.economy.gather(good, n) > 0) c.data.res.cyclesToday++;
+        // Робота зарахована й тоді, коли йде порожня порода: пісок, земля, гравій.
+        c.data.res.cyclesToday++;
+        if (good != null) c.settlement.economy.gather(good, n);
         if ("raw_iron".equals(good)) c.settlement.news(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.ore", c.data.res.name));
     }
 
