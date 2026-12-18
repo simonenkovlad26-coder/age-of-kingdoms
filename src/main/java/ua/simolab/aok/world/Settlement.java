@@ -417,6 +417,8 @@ public final class Settlement {
                         continue;
                     }
                 }
+                // Похід держави виводить вояків біля цілі сам; решта лишається в казармах, а не йде пішки через пів карти.
+                if (c.warrior() && army.mode == Army.Mode.RAID && States.CROWN.equals(owner) && !CitizenEntity.isLive(c.id)) continue;
                 if (c.respawnDelay > 0) c.respawnDelay--;
                 else if (!CitizenEntity.isLive(c.id) && spawned < 24) {
                     spawn(level, c);
