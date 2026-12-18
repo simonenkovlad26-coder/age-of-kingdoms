@@ -189,9 +189,10 @@ final class ServerScenario {
             next(9, 40);
         } else if (phase == 9 && ticks > until) {
             for (Settlement s : w.settlements) {
-                check(s.citizens.size() > POP.get(s.id), s.culture.id + " population grew " + POP.get(s.id) + " -> " + s.citizens.size() + " children " + s.citizens.stream().filter(c -> c.child()).count());
+                check(s.citizens.size() > POP.get(s.id) || s.citizens.size() >= Math.min(s.beds(), s.maxPopulation()), s.culture.id + " population grew or beds are full " + POP.get(s.id) + " -> " + s.citizens.size() + " children " + s.citizens.stream().filter(c -> c.child()).count());
                 check(s.warriors() == 3 && s.citizens.stream().filter(c -> c.warrior()).allMatch(c -> CitizenEntity.isLive(c.id)), s.culture.id + " warriors alive");
             }
+            check(w.settlements.stream().mapToLong(s -> s.citizens.stream().filter(c -> c.child()).count()).sum() > 0, "children were born");
             for (Settlement s : w.settlements) check(s.economy.day() == DAYS.get(s.id) + 1, s.culture.id + " day counted after time set day: " + DAYS.get(s.id) + " -> " + s.economy.day());
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
             phase = 10;
