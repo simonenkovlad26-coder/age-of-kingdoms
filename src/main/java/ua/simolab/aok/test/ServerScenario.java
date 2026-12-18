@@ -90,6 +90,9 @@ final class ServerScenario {
                     s.assign();
                     for (String g : Goods.ORDER) s.economy.market.export(g, s.economy.market.stock(g));
                     s.economy.market.add("bread", 12);
+                    // Ковалю потрібна сировина з першого ж циклу: інакше перевірка залежить від того, хто першим приніс камінь.
+                    s.economy.market.add("cobblestone", 6);
+                    s.economy.market.add("log", 2);
                 }
                 level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 200);
                 next(3, 10500);
