@@ -1,0 +1,692 @@
+
+> Configure project :
+Minecraft Maven is up-to-date, took 0:00.632
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :slimeLauncherMetadataForForge FROM-CACHE
+
+> Task :runServer
+Slime Launcher setup is up-to-date, took 896ms
+Launching using main class: net.minecraftforge.bootstrap.ForgeBootstrap
+2026-12-19T12:53:32.642789489Z main WARN Advanced terminal features are not available in this environment
+[12:53:32] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forge_userdev_server, --gameDir, ., --nogui]
+[12:53:32] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[12:53:32] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.2.4 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1021-aws
+[12:53:32] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/age-of-kingdoms/age-of-kingdoms/run/config/fml.toml is not correct. Correcting
+[12:53:32] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[12:53:32] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[12:53:32] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[12:53:32] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[12:53:32] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forge_userdev_server
+[12:53:32] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=jar:file:///home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.7/8ab114ac385e6dbdad5efafe28aba4df8120915f/mixin-0.8.7.jar!/ Service=ModLauncher Env=SERVER
+[12:53:33] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[12:53:33] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forge_userdev_server' with arguments [--gameDir, ., --nogui]
+[12:53:38] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 60.1.18, for MC 1.21.10 with MCP 20251007.101210
+[12:53:38] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v60.1.18 Initialized
+[12:53:38] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Opening jdk.naming.dns/com.sun.jndi.dns to java.naming
+[12:53:38] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/age-of-kingdoms/age-of-kingdoms/run/config/forge-common.toml is not correct. Correcting
+[12:53:38] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general was corrected from null to its default, SynchronizedConfig{DataHolder:{}}. 
+[12:53:38] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.logLegacyTagWarnings was corrected from null to its default, OFF. 
+[12:53:38] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.channelListLimit was corrected from null to its default, 1024. 
+[12:53:38] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[12:53:39] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[12:53:39] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: UP_TO_DATE Current: 60.1.18 Target: null
+[12:53:39] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/age-of-kingdoms/age-of-kingdoms/.gradle/mavenizer/repo/net/minecraftforge/forge/1.21.10-60.1.18/forge-1.21.10-60.1.18.jar%230!/assets/.mcassetsroot' uses unexpected schema
+[12:53:39] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/age-of-kingdoms/age-of-kingdoms/.gradle/mavenizer/repo/net/minecraftforge/forge/1.21.10-60.1.18/forge-1.21.10-60.1.18.jar%230!/data/.mcassetsroot' uses unexpected schema
+[12:53:39] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[12:53:40] [main/INFO] [minecraft/RecipeManager]: Loaded 1516 recipes
+[12:53:40] [main/INFO] [minecraft/AdvancementTree]: Loaded 1574 advancements
+[12:53:40] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.10
+[12:53:40] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[12:53:40] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[12:53:40] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[12:53:40] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[12:53:40] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[12:53:40] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[12:53:40] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[12:53:40] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[12:53:40] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SynchronizedConfig{DataHolder:{}}. 
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[12:53:40] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[12:53:40] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[12:53:40] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Selecting global world spawn...
+[12:53:44] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Loading 0 persistent chunks...
+[12:53:44] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Preparing spawn area: 100%
+[12:53:44] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Time elapsed: 3546 ms
+[12:53:44] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.823s)! For help, type "help"
+[12:53:44] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[12:53:54] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   found nord
+[12:53:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   found english
+[12:54:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   found roman
+[12:54:04] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   found japanese
+[12:54:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 1 at tick 41
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord town hall built
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord citizens in world 4
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place house
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place builder_yard
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place farm
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place bakery
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place lumber_camp
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place mine
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place smithy
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place market
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place barracks
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place well
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place sawmill
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place stonemason
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place tannery
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place siege_yard
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place warehouse
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place treasury
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place granary
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place hunter_lodge
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place fishery
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place watchtower
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place tavern
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place temple
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place bathhouse
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place shipyard
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place house
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord place house
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english town hall built
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english citizens in world 4
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place house
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place builder_yard
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place farm
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place bakery
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place lumber_camp
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place mine
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place smithy
+[12:54:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place market
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place barracks
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place well
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place sawmill
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place stonemason
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place tannery
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place siege_yard
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place warehouse
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place treasury
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place granary
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place hunter_lodge
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place fishery
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place watchtower
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place tavern
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place temple
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place bathhouse
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place shipyard
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place house
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english place house
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman town hall built
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman citizens in world 4
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place house
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place builder_yard
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place farm
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place bakery
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place lumber_camp
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place mine
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place smithy
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place market
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place barracks
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place well
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place sawmill
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place stonemason
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place tannery
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place siege_yard
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place warehouse
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place treasury
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place granary
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place hunter_lodge
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place fishery
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place watchtower
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place tavern
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place temple
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place bathhouse
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place shipyard
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place house
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman place house
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese town hall built
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese citizens in world 4
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place house
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place builder_yard
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place farm
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place bakery
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place lumber_camp
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place mine
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place smithy
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place market
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place barracks
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place well
+[12:54:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place sawmill
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place stonemason
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place tannery
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place siege_yard
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place warehouse
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place treasury
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place granary
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place hunter_lodge
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place fishery
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place watchtower
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place tavern
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place temple
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place bathhouse
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place shipyard
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place house
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese place house
+[12:54:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 2 at tick 842
+[12:57:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord all built 
+[12:57:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english all built 
+[12:57:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman all built 
+[12:57:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] FAIL japanese all built house 302/316
+[12:57:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 3 at tick 40843
+[12:57:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 6 grown 0 unreachable 0
+[12:57:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:26] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:28] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:57:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 9 grown 0 unreachable 0
+[12:57:37] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 1 unreachable 0
+[12:57:37] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 0 unreachable 0
+[12:57:42] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 3 unreachable 0
+[12:57:42] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:57:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 9 grown 0 unreachable 0
+[12:57:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[12:57:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:57:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[12:57:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[12:57:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[12:57:54] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:57:57] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:57:58] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 3 unreachable 0
+[12:57:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:57:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[12:58:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:58:04] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[12:58:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:58:06] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 4 unreachable 0
+[12:58:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:58:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 5 unreachable 0
+[12:58:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:58:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[12:58:15] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:58:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:58:19] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] nord day 1 stock {weapon=0, fish=0, meat=0, leather=0, bread=14, raw_iron=0, wheat=1, stone_axe=3, iron_axe=0, armor=0, treasure=0, coal=8, log=325, cobblestone=109} | builder:0 builder:0 builder:0 builder:0 farmer:52 sawyer:19 stonemason:15 tanner:0 baker:14 lumberjack:12 trader:0 miner:175 blacksmith:3 hunter:0 
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord works: farmer
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord works: lumberjack
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord works: miner
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord works: baker
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord works: blacksmith
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] english day 1 stock {weapon=0, fish=0, meat=5, leather=2, bread=14, raw_iron=1, wheat=1, stone_axe=3, iron_axe=0, armor=0, treasure=0, coal=0, log=450, cobblestone=168} | builder:0 builder:0 builder:0 builder:0 farmer:55 sawyer:19 stonemason:15 tanner:0 baker:14 lumberjack:30 trader:0 miner:176 blacksmith:3 hunter:3 
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english works: farmer
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english works: miner
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english works: baker
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] roman day 1 stock {weapon=0, fish=0, meat=8, leather=2, bread=15, raw_iron=0, wheat=0, stone_axe=3, iron_axe=0, armor=0, treasure=0, coal=0, log=185, cobblestone=161} | builder:0 builder:0 builder:0 builder:0 farmer:48 sawyer:19 stonemason:15 tanner:0 baker:15 lumberjack:25 trader:0 miner:160 blacksmith:3 hunter:14 
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman works: farmer
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman works: miner
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman works: baker
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] japanese day 1 stock {weapon=0, fish=0, meat=5, leather=0, bread=11, raw_iron=0, wheat=8, stone_axe=3, iron_axe=0, armor=0, treasure=0, coal=0, log=110, cobblestone=112} | builder:0 builder:0 builder:0 builder:0 farmer:54 sawyer:19 stonemason:11 tanner:0 baker:11 lumberjack:12 trader:0 miner:166 blacksmith:3 hunter:4 
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese works: farmer
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese works: miner
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese works: baker
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 4 at tick 51344
+[12:58:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:58:22] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[12:58:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:58:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 9 planted 0 grown 2 unreachable 0
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord asleep 14/14
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord save and load are equal
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english asleep 14/14
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english save and load are equal
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman asleep 14/14
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman save and load are equal
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese asleep 14/14
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese save and load are equal
+[12:59:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 5 at tick 57845
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] nord after raid: bandits 2 citizens 14 treasury 3726
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord survived the raid
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] english after raid: bandits 2 citizens 14 treasury 3472
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english survived the raid
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] roman after raid: bandits 2 citizens 14 treasury 3248
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman survived the raid
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] japanese after raid: bandits 2 citizens 14 treasury 3816
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese survived the raid
+[12:59:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 6 at tick 60246
+[12:59:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:26] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:59:28] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:29] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:59:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[12:59:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:31] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:59:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[12:59:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[12:59:34] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:59:34] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[12:59:36] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:36] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[12:59:37] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 4 unreachable 0
+[12:59:37] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 2 unreachable 0
+[12:59:40] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:40] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[12:59:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 12 grown 0 unreachable 0
+[12:59:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[12:59:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 2 unreachable 0
+[12:59:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 5 unreachable 0
+[12:59:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 1 unreachable 0
+[12:59:49] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 1 unreachable 0
+[12:59:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:55] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:57] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[12:59:58] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 4 unreachable 0
+[13:00:00] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:00:04] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:00:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:00:06] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:00:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:00:09] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:00:09] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[13:00:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:00:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[13:00:15] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:00:16] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:00:19] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:00:22] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:01:19] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Хильда Блэквуд'/2083, l='ServerLevel[world]', x=419.94, y=64.00, z=-56.44] died: Хильда Блэквуд was slain by Bandit
+[13:01:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:01:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:01:22] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 2 unreachable 0
+[13:01:28] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 0 unreachable 0
+[13:01:30] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Эмилий Приск'/2089, l='ServerLevel[world]', x=823.45, y=62.44, z=9.43] died: Эмилий Приск was slain by Bandit
+[13:01:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 1 unreachable 0
+[13:01:31] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:01:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 3 unreachable 0
+[13:01:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:01:34] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 4 unreachable 0
+[13:01:37] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:01:40] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 3 unreachable 0
+[13:01:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 0 unreachable 0
+[13:01:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:01:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 0 unreachable 0
+[13:01:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Ода Ёсико'/2092, l='ServerLevel[world]', x=1268.53, y=71.00, z=-15.48] died: Ода Ёсико was slain by Bandit
+[13:01:50] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 4 unreachable 0
+[13:01:52] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 0 unreachable 0
+[13:01:55] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[13:01:58] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 0 unreachable 0
+[13:02:01] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[13:02:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:02:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 1 unreachable 0
+[13:02:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 0 unreachable 0
+[13:02:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 3 unreachable 0
+[13:02:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 7 unreachable 0
+[13:02:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:02:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 0 grown 4 unreachable 0
+[13:02:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:02:22] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:02:50] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Ходзё Оити'/2093, l='ServerLevel[world]', x=1247.88, y=66.00, z=-17.17] died: Ходзё Оити was slain by Bandit
+[13:03:36] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 5 planted 0 grown 0 unreachable 0
+[13:03:36] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 3 unreachable 0
+[13:03:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:03:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:03:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:03:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 1 unreachable 0
+[13:03:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:03:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 9 planted 0 grown 2 unreachable 0
+[13:03:49] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:03:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:03:52] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:03:54] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 4 unreachable 0
+[13:03:55] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:03:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:03:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:04:01] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:03] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:04:07] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:09] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:04:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:04:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 4 unreachable 0
+[13:04:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:16] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:04:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:22] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 1 unreachable 0
+[13:04:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 2 grown 1 unreachable 0
+[13:04:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 6 planted 0 grown 0 unreachable 0
+[13:04:53] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Торстейн Ворон'/2078, l='ServerLevel[world]', x=-7.34, y=89.00, z=-96.53] died: Торстейн Ворон was slain by Bandit
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] nord day 4 stage 2 pop 21 treasury 3381 happiness 64.9328 stock {weapon=0, fish=0, meat=0, leather=0, bread=53, raw_iron=0, wheat=7, stone_axe=8, iron_axe=0, armor=0, treasure=0, coal=8, log=758, cobblestone=415}
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord has bread
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord lumberjacks work or the log store is full
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] nord logs 758 chopped today 15.0
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord treasury is not negative
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] english day 4 stage 2 pop 23 treasury 3412 happiness 65.89750588235295 stock {weapon=0, fish=15, meat=8, leather=5, bread=53, raw_iron=1, wheat=14, stone_axe=6, iron_axe=0, armor=0, treasure=0, coal=0, log=1247, cobblestone=494}
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english has bread
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english lumberjacks work or the log store is full
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] english logs 1247 chopped today 35.0
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english treasury is not negative
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] roman day 4 stage 2 pop 20 treasury 3166 happiness 65.89750588235295 stock {weapon=0, fish=0, meat=8, leather=2, bread=53, raw_iron=3, wheat=13, stone_axe=8, iron_axe=0, armor=0, treasure=0, coal=0, log=701, cobblestone=855}
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman has bread
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman lumberjacks work or the log store is full
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] roman logs 701 chopped today 15.0
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman treasury is not negative
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] japanese day 4 stage 2 pop 20 treasury 3522 happiness 60.8328 stock {weapon=0, fish=0, meat=5, leather=0, bread=53, raw_iron=0, wheat=10, stone_axe=8, iron_axe=0, armor=0, treasure=0, coal=0, log=388, cobblestone=689}
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese has bread
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese lumberjacks work or the log store is full
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] japanese logs 388 chopped today 10.0
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese treasury is not negative
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord town hall upgrade ordered
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord wall ordered r60
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english town hall upgrade ordered
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english wall ordered r86
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman town hall upgrade ordered
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman wall ordered r77
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese town hall upgrade ordered
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese wall ordered r62
+[13:05:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 7 at tick 132247
+[13:05:34] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:35] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 3 planted 0 grown 0 unreachable 0
+[13:05:40] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:42] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:49] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 6 planted 0 grown 2 unreachable 0
+[13:05:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:54] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 1 unreachable 0
+[13:05:55] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:57] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:05:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:01] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:01] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[13:06:03] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:06:11] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:11] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:06:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:26] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:28] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 1 unreachable 0
+[13:06:29] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:06:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:35] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:38] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 3 unreachable 0
+[13:06:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:06:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 1 grown 3 unreachable 0
+[13:06:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:54] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:06:56] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:06:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 1 unreachable 0
+[13:06:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:01] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:07:06] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:07:07] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 0 unreachable 0
+[13:07:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:07:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:07:26] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:29] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 3 unreachable 0
+[13:07:31] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:34] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:36] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:38] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:43] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[13:07:49] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:07:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:07:56] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:08:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[13:08:04] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:08:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 0 grown 2 unreachable 0
+[13:08:11] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[13:08:16] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 4 unreachable 0
+[13:08:19] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:22] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:24] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:26] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[13:08:27] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:08:35] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:37] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:40] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:42] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:43] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:08:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 1 unreachable 0
+[13:08:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:56] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:08:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:08:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:09:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 5 unreachable 0
+[13:09:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 2 unreachable 0
+[13:09:15] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:09:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:27] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:09:28] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:29] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 8 planted 0 grown 0 unreachable 0
+[13:09:30] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:31] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:09:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:09:39] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:09:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 7 planted 0 grown 3 unreachable 0
+[13:09:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:49] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 8 planted 0 grown 0 unreachable 0
+[13:09:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:55] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:57] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:09:58] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:09:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:00] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:10:00] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:04] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:06] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:09] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:10:09] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:11] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:10:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:15] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:19] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:10:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:23] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:25] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:10:27] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:29] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:31] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:31] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 2 planted 0 grown 0 unreachable 0
+[13:10:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:33] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:10:34] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:35] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:36] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:38] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:39] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:10:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:41] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 0 grown 2 unreachable 0
+[13:10:43] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 0 unreachable 0
+[13:10:44] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 4 unreachable 0
+[13:10:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:49] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:51] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:53] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:54] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:10:55] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:57] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:10:57] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:10:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:01] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:03] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:03] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:11:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:07] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:09] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:11:11] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:14] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:16] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove roman at BlockPos{x=818, y=70, z=58} saplings 1 planted 0 grown 0 unreachable 0
+[13:11:16] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 65 at tick 177248
+[13:11:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 66 at tick 177249
+[13:11:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 2 unreachable 0
+[13:11:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:29] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:32] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 67 at tick 177850
+[13:11:39] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:45] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove nord at BlockPos{x=-7, y=89, z=-55} saplings 12 planted 1 grown 2 unreachable 0
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] army 200: live 200 mspt 34.595147 (before 35.255392)
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   200 warriors spawned: 200
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   200 warriors keep the server under 50 ms per tick: 34.595147
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 70 at tick 178251
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   all blueprints build (1200) 
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   emerald cap 60/60 overflow to coins 450
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   emeralds can be spent
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   legendary weapons registered
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   wave raid started
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   town hall gives several builder jobs
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   main gate guards stand outside 10
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord recruited 3 of max 10
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english recruited 3 of max 10
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman recruited 3 of max 10
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese recruited 3 of max 10
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   plunder moves treasury 1931
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord town hall level 2 built
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord wall going up 4975/5142
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] nord ledger {build=-180, food=240, guards=-10, market=36, tax=18, upgrade=-60, wages=-162} comfort 22.0 cap 1.75
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english town hall level 2 built
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english wall going up 2963/5423
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] english ledger {build=-258, food=220, guards=-5, market=88, tax=17, upgrade=-60, wages=-153} comfort 22.0 cap 1.75
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman town hall level 2 built
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman wall going up 4874/5304
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] roman ledger {build=-231, food=220, guards=-5, market=36, tax=17, upgrade=-60, wages=-153} comfort 22.0 cap 1.75
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese town hall level 2 built
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese wall going up 4340/4340
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese guard posts 19
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] japanese ledger {build=-186, food=200, market=48, tax=16, upgrade=-60, wages=-144} comfort 22.0 cap 1.75
+[13:11:46] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 8 at tick 178252
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 9 at tick 178293
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord population grew or beds are full 23 -> 26 children 1
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord warriors alive
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english population grew or beds are full 23 -> 26 children 3
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english warriors alive
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman population grew or beds are full 23 -> 26 children 0
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman warriors alive
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese population grew or beds are full 22 -> 26 children 2
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese warriors alive
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   children were born
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   nord day counted after time set day: 5 -> 6
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   english day counted after time set day: 5 -> 6
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   roman day counted after time set day: 5 -> 6
+[13:11:47] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   japanese day counted after time set day: 5 -> 6
+[13:11:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: Age of Kingdoms: 50 state sites planned within a 6000 block map
+[13:11:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] states planned: 50 sites in 286 ms, border 6000.0
+[13:11:48] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   state sites planned 50
+[13:11:56] [Server thread/WARN] [ua.si.ao.AgeOfKingdoms/]: Age of Kingdoms: no room for a nord settlement at BlockPos{x=-96, y=64, z=-908}
+[13:11:56] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] FAIL capital founded
+[13:11:56] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 11 at tick 178334
+[13:11:56] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Рагна Хаконсдоттир'/3123, l='ServerLevel[world]', x=21.89, y=94.00, z=-94.67] died: Рагна Хаконсдоттир was slain by Bandit
+[13:11:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Ингвар Ингварсон'/4723, l='ServerLevel[world]', x=19.97, y=92.47, z=-91.52] died: Ингвар Ингварсон was slain by Bandit
+[13:11:59] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Далла Торстейнсдоттир'/4724, l='ServerLevel[world]', x=17.30, y=90.00, z=-87.30] died: Далла Торстейнсдоттир was slain by Bandit
+[13:11:59] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:11:59] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Фроди Эрлингсон'/4725, l='ServerLevel[world]', x=16.60, y=91.64, z=-90.25] died: Фроди Эрлингсон was slain by Bandit
+[13:12:01] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CitizenEntity['Сигрид Кетильсдоттир'/2079, l='ServerLevel[world]', x=1.36, y=92.94, z=-79.30] died: Сигрид Кетильсдоттир was slain by Bandit
+[13:12:02] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:05] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:08] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 3 unreachable 0
+[13:12:10] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:12] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:13] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 12 at tick 180335
+[13:12:15] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:15] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:12:17] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   expedition sent 10
+[13:12:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   expedition came back with loot 47
+[13:12:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] ship launched: english at BlockPos{x=489, y=62, z=-100}
+[13:12:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] catapult placed for Медиоланум at BlockPos{x=833, y=66, z=78}
+[13:12:18] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] phase 14 at tick 180936
+[13:12:19] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove japanese at BlockPos{x=1241, y=67, z=-2} saplings 4 planted 0 grown 0 unreachable 0
+[13:12:20] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] grove english at BlockPos{x=386, y=63, z=-56} saplings 10 planted 0 grown 1 unreachable 0
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] ship after 200 ticks: alive true in water true y 62.438889312744145 (water 62) passengers 3
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   ship floats
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   ship carries passengers
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] catapult: crew 3 shot 101 ticks ago
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   siege engine gathers a crew 3
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] OK   siege engine fires at a monster in range
+[13:12:21] [Server thread/INFO] [ua.si.ao.AgeOfKingdoms/]: [selftest] RESULT 2 failed: [japanese all built house 302/316, capital founded]
+[13:12:21] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[13:12:21] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[13:12:21] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[13:12:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:12:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[13:12:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[13:12:24] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[13:12:24] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[13:12:24] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[13:12:24] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797684808873.json
+
+BUILD SUCCESSFUL in 18m 57s
+4 actionable tasks: 1 executed, 1 from cache, 2 up-to-date
