@@ -34,6 +34,8 @@ public final class Building {
     /** Для муру: півширина кільця та виміряний рельєф під кожною клітинкою. */
     public int wallRadius;
     public int[] wallFloor = new int[0], wallTop = new int[0];
+    /** Для муру: з якого боку головні ворота з двома баштами (бік, куди дивиться ратуша); -1 — без них. */
+    public int gateSide = -1;
     private final Culture culture;
     private Blueprint print;
     private List<Blueprint.Step> steps;
@@ -61,7 +63,7 @@ public final class Building {
     }
 
     public Blueprint print() {
-        if (print == null) print = type == BuildingType.WALL ? Blueprint.wall(culture, wallRadius, wallFloor, wallTop) : Blueprint.of(culture, type, level);
+        if (print == null) print = type == BuildingType.WALL ? Blueprint.wall(culture, wallRadius, wallFloor, wallTop, gateSide) : Blueprint.of(culture, type, level, variant());
         return print;
     }
 
@@ -71,6 +73,31 @@ public final class Building {
     }
 
     public int total() { return steps().size(); }
+
+    /** Кожна хата трохи інша: вид креслення залежить від самої будівлі, тож не змінюється після перезаходу. */
+    public int variant() { return Math.floorMod(id.hashCode(), 4); }
+
+    /** Задати рівень одразу (будівлю, перенесену на нове місце, будують уже такою, якою вона була). */
+    public void setLevel(int lv) {
+        level = Math.max(1, Math.min(BuildingType.MAX_LEVEL, lv));
+        print = null;
+        steps = null;
+        progress = 0;
+    }
+
+    /** Розбирає будівлю: блоки креслення прибираються, фундамент лишається. @return скільки блоків прибрано */
+    public int demolish(net.minecraft.server.level.ServerLevel level) {
+        int n = 0;
+        for (Blueprint.Step st : steps()) {
+            if (st.pos().getY() < 0) continue;
+            BlockPos p = toWorld(st.pos());
+            if (!level.isLoaded(p) || level.getBlockState(p).isAir()) continue;
+            level.removeBlockEntity(p);
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            n++;
+        }
+        return n;
+    }
 
     public boolean done() { return progress >= total(); }
 
@@ -87,7 +114,7 @@ public final class Building {
     /** Місце, яке будівля займе на найвищому рівні: інші будівлі туди не ставляться. */
     public BoundingBox future() {
         if (type == BuildingType.WALL || !type.upgradable()) return bounds();
-        Blueprint top = Blueprint.of(culture, type, BuildingType.MAX_LEVEL);
+        Blueprint top = Blueprint.of(culture, type, BuildingType.MAX_LEVEL, variant());
         return BoundingBox.fromCorners(toWorld(top.min), toWorld(top.max)).encapsulate(bounds());
     }
 
@@ -245,6 +272,7 @@ public final class Building {
         t.putInt("cost_cobble", costCobble);
         if (type == BuildingType.WALL) {
             t.putInt("wall_r", wallRadius);
+            t.putInt("gate_side", gateSide);
             t.putIntArray("wall_floor", wallFloor);
             t.putIntArray("wall_top", wallTop);
         }
@@ -262,6 +290,7 @@ public final class Building {
         b.costLogs = t.getIntOr("cost_logs", b.type.logs);
         b.costCobble = t.getIntOr("cost_cobble", b.type.cobble);
         b.wallRadius = t.getIntOr("wall_r", 0);
+        b.gateSide = t.getIntOr("gate_side", -1);
         b.wallFloor = t.getIntArray("wall_floor").orElse(new int[0]);
         b.wallTop = t.getIntArray("wall_top").orElse(new int[0]);
         return b;

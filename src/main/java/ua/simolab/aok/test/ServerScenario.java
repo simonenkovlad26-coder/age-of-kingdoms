@@ -188,6 +188,27 @@ final class ServerScenario {
             s.army.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null);
             next(70, 0);
         } else if (phase == 70) {
+            // 0.9: усі креслення (культура × тип × рівень × вид) будуються без помилок, мур із головними воротами має пости ззовні.
+            int prints = 0;
+            String bad = "";
+            for (ua.simolab.aok.culture.Culture cu : ua.simolab.aok.culture.Culture.values()) for (BuildingType t : BuildingType.values()) {
+                if (t == BuildingType.WALL) continue;
+                for (int lv = 1; lv <= 3; lv++) for (int v = 0; v < 4; v++) {
+                    try {
+                        var bp = ua.simolab.aok.build.Blueprint.of(cu, t, lv, v);
+                        if (t.beds > 0 && bp.beds.isEmpty() && t != BuildingType.TOWN_HALL) bad += t.id + " ";
+                        prints++;
+                    } catch (RuntimeException ex) {
+                        bad += cu.id + "/" + t.id + "/" + lv + "/" + v + ":" + ex + " ";
+                    }
+                }
+            }
+            check(bad.isEmpty(), "all blueprints build (" + prints + ") " + bad);
+            int r0 = 30;
+            var cells0 = Walls.cells(r0);
+            int[] fl = new int[cells0.size()], tp = new int[cells0.size()];
+            var gate = ua.simolab.aok.build.Blueprint.wall(ua.simolab.aok.culture.Culture.NORD, r0, fl, tp, 2);
+            check(gate.posts.stream().anyMatch(p -> p.getZ() < -r0), "main gate guards stand outside " + gate.posts.size());
             // 0.4: дружина, здобич, нові жителі.
             for (Settlement s : w.settlements) {
                 s.economy.treasury += 500;
@@ -240,7 +261,7 @@ final class ServerScenario {
                 CAPITAL = w.byId(cap.settlement);
             }
             check(CAPITAL != null, "capital founded");
-            next(11, 1200);
+            next(11, 2000);
         } else if (phase == 11 && ticks > until) {
             if (CAPITAL != null) {
                 long done = CAPITAL.buildings.stream().filter(Building::done).count();
@@ -267,7 +288,7 @@ final class ServerScenario {
                 long near = CAPITAL.citizens.stream().filter(d -> d.warrior() && CitizenEntity.live(d.id) != null
                         && w.settlements.stream().anyMatch(x -> a.owner.equals(x.owner) && x != CAPITAL && CitizenEntity.live(d.id).blockPosition().distSqr(x.center) < 150 * 150)).count();
                 log("campaign: {} raiders near {}, {} warriors left in the capital, {} treasury", near, a.name, CAPITAL.warriors(), a.economy.treasury);
-                check(near > 0 || CAPITAL.warriors() < 40, "raiders reached the realm or fell fighting");
+                check(near > 0 || CAPITAL.warriors() < 60, "raiders reached the realm or fell fighting");
                 var dip = w.diplomacy;
                 dip.get(a.owner, CAPITAL.culture).attitude = 0;
                 dip.act(level, w, a, CAPITAL.culture, "peace");

@@ -225,6 +225,13 @@ public final class SettlementScreen extends Screen {
                     int lv = data.getCompoundOrEmpty("levels").getIntOr(t.id, 0);
                     if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(361, by, 15, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
                 }
+                // Кожна будівля окремо: поліпшити, перенести, знести (список у чаті з кнопками).
+                if (manage()) board(98, 200, 80, 12, gui("mybuildings"), false, () -> {
+                    if (minecraft != null && minecraft.player != null) {
+                        minecraft.player.connection.sendCommand("aok buildings");
+                        onClose();
+                    }
+                });
                 if (pages > 1) {
                     board(290, 200, 16, 12, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
                     board(360, 200, 16, 12, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });

@@ -144,7 +144,7 @@ public final class WorldState extends SavedData {
 
     /** Шукає місце для будівлі навколо ратуші, як гравець, що обходить поселення. */
     public boolean autoPlace(ServerLevel level, Settlement s, BuildingType t) {
-        for (int r = 18; r < 80; r += 4) for (int a = 0; a < 16; a++) {
+        for (int r = 18; r < (s.capital ? 92 : 80); r += 4) for (int a = 0; a < 16; a++) {
             BlockPos g = Settlement.surface(level, s.center.offset((int) (Math.cos(a * 0.3927 + r) * r), 0, (int) (Math.sin(a * 0.3927 + r) * r))).below();
             if (!level.isLoaded(g) || !level.getFluidState(g).isEmpty()) continue;
             Direction look = Direction.getApproximateNearest(g.getX() - s.center.getX(), 0, g.getZ() - s.center.getZ());
@@ -165,7 +165,15 @@ public final class WorldState extends SavedData {
             outline(level, b);
             return null;
         }
-        if (!s.economy.spend("build", type.coins(1))) return Settlement.msg("no_money", type.coins(1));
+        boolean moved = s.moving == type;
+        if (!moved && !s.economy.spend("build", type.coins(1))) return Settlement.msg("no_money", type.coins(1));
+        if (moved) {
+            // Перенесена будівля: безкоштовно, з тим самим рівнем і без нових витрат матеріалу.
+            b.setLevel(s.movingLevel);
+            b.paidLogs = b.costLogs = 0;
+            b.paidCobble = b.costCobble = 0;
+            s.moving = null;
+        }
         // Дерева з будмайданчика йдуть на склад, а не зникають.
         int logs = b.prepareGround(level, List.copyOf(s.buildings));
         if (logs > 0) s.economy.market.add("log", logs);

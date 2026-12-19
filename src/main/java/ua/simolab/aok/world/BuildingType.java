@@ -6,6 +6,8 @@ import ua.simolab.aok.AgeOfKingdoms;
 public enum BuildingType {
     TOWN_HALL("town_hall", 0, 0, 1, 4, "builder", 1),
     HOUSE("house", 24, 16, 1, 4, "", 0),
+    /** Двір будівельників: кожен рівень — ще двоє майстрів, які беруть окремі будови. */
+    BUILDER_YARD("builder_yard", 20, 12, 1, 2, "builder", 2),
     FARM("farm", 8, 0, 1, 0, "farmer", 2),
     BAKERY("bakery", 24, 32, 1, 0, "baker", 2),
     LUMBER_CAMP("lumber_camp", 12, 0, 1, 0, "lumberjack", 2),

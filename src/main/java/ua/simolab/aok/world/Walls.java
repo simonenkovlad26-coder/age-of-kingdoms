@@ -72,6 +72,7 @@ public final class Walls {
         BlockPos origin = new BlockPos(c.getX(), hall.origin.getY(), c.getZ());
         Building b = new Building(UUID.randomUUID(), BuildingType.WALL, s.culture, origin, Direction.NORTH);
         b.wallRadius = r;
+        b.gateSide = hall.front.get2DDataValue();
         List<int[]> cells = cells(r);
         b.wallFloor = new int[cells.size()];
         b.wallTop = new int[cells.size()];

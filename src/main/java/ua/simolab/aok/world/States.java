@@ -37,12 +37,17 @@ public final class States {
         public final Culture culture;
         public final BlockPos pos;
         public final boolean capital;
+        /** 0 — село, 1 — місто, 2 — столиця. */
+        public final int tier;
         public UUID settlement;
 
-        Site(Culture culture, BlockPos pos, boolean capital) {
+        Site(Culture culture, BlockPos pos, boolean capital) { this(culture, pos, capital ? 2 : 1); }
+
+        Site(Culture culture, BlockPos pos, int tier) {
             this.culture = culture;
             this.pos = pos;
-            this.capital = capital;
+            this.tier = tier;
+            this.capital = tier == 2;
         }
 
         CompoundTag save() {
@@ -50,12 +55,14 @@ public final class States {
             t.putString("culture", culture.id);
             t.putLong("pos", pos.asLong());
             t.putBoolean("capital", capital);
+            t.putInt("tier", tier);
             if (settlement != null) t.putString("settlement", settlement.toString());
             return t;
         }
 
         static Site load(CompoundTag t) {
-            Site s = new Site(Culture.byId(t.getStringOr("culture", "nord")), BlockPos.of(t.getLongOr("pos", 0)), t.getBooleanOr("capital", false));
+            boolean cap = t.getBooleanOr("capital", false);
+            Site s = new Site(Culture.byId(t.getStringOr("culture", "nord")), BlockPos.of(t.getLongOr("pos", 0)), t.getIntOr("tier", cap ? 2 : 1));
             t.getString("settlement").ifPresent(u -> s.settlement = UUID.fromString(u));
             return s;
         }
@@ -105,15 +112,25 @@ public final class States {
                 double a = Math.PI * 2 * i / TOWNS + culture.ordinal();
                 BlockPos g = capital.offset((int) (Math.cos(a) * 520), 0, (int) (Math.sin(a) * 520));
                 BlockPos town = find(level, fits, clamp(g, c, half), 320, c, half);
-                add(new Site(culture, town == null ? clamp(g, c, half) : town, false));
+                BlockPos at = town == null ? clamp(g, c, half) : town;
+                add(new Site(culture, at, false));
+                // Біля кожного міста — по два села: держава — це столиця, міста й села навколо, в одному краю.
+                for (int k = 0; k < 2; k++) {
+                    double b = a + (k == 0 ? 1.1 : -1.1);
+                    BlockPos v = clamp(at.offset((int) (Math.cos(b) * 280), 0, (int) (Math.sin(b) * 280)), c, half);
+                    add(new Site(culture, v, 0));
+                }
             }
+            // І село під самою столицею.
+            add(new Site(culture, clamp(capital.offset(260, 0, -260), c, half), 0));
         }
         AgeOfKingdoms.LOG.info("Age of Kingdoms: {} state sites planned within a {} block map", sites.size(), (int) border.getSize());
     }
 
     private void add(Site s) {
-        // Не ближче 300 блоків до іншого місця.
-        for (Site o : sites) if (o.pos.distSqr(s.pos) < 300 * 300) return;
+        // Не ближче 300 блоків до іншого міста (села — не ближче 220).
+        int gap = s.tier == 0 ? 220 : 300;
+        for (Site o : sites) if (o.pos.distSqr(s.pos) < (long) gap * gap) return;
         sites.add(s);
     }
 
@@ -162,21 +179,27 @@ public final class States {
             return;
         }
         s.capital = site.capital;
-        s.stage = site.capital ? 3 : 2;
+        s.stage = site.tier + 1;
         s.economy.treasury = site.capital ? 3000 : 900;
         s.economy.market.add("bread", 200);
         s.economy.market.add("log", 300);
         s.economy.market.add("cobblestone", 300);
-        List<BuildingType> plan = new ArrayList<>(List.of(BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.FARM, BuildingType.BAKERY, BuildingType.HOUSE,
+        List<BuildingType> plan = site.tier == 0
+                // Село: кілька хат, поле, лісоруби й криниця.
+                ? new ArrayList<>(List.of(BuildingType.HOUSE, BuildingType.FARM, BuildingType.HOUSE, BuildingType.LUMBER_CAMP, BuildingType.WELL, BuildingType.HOUSE))
+                : new ArrayList<>(List.of(BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.FARM, BuildingType.BAKERY, BuildingType.HOUSE,
                 BuildingType.LUMBER_CAMP, BuildingType.MARKET, BuildingType.BARRACKS, BuildingType.WELL, BuildingType.MINE));
+        // Столиця — найбільше місто держави: удвічі більше дворів, храм, лазня, склади, вежі, мур.
         if (site.capital) plan.addAll(List.of(BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.SMITHY, BuildingType.FARM, BuildingType.BARRACKS, BuildingType.WAREHOUSE,
-                BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.WATCHTOWER, BuildingType.HOUSE, BuildingType.HOUSE));
+                BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.WATCHTOWER, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.GRANARY, BuildingType.BATHHOUSE,
+                BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.MARKET, BuildingType.WATCHTOWER, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.WELL,
+                BuildingType.FARM, BuildingType.BAKERY, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.WATCHTOWER, BuildingType.HOUSE));
         s.economy.treasury += 5000;
         for (BuildingType t : plan) world.autoPlace(level, s, t);
         s.instant = true;
-        s.crownPlan = site.capital ? 3 : 2;
-        for (int i = s.citizens.size(); i < (site.capital ? 36 : 16); i++) s.addCitizen(level.random);
-        for (int i = 0; i < (site.capital ? 40 : 10); i++) {
+        s.crownPlan = site.tier + 1;
+        for (int i = s.citizens.size(); i < (site.capital ? 60 : site.tier == 1 ? 18 : 8); i++) s.addCitizen(level.random);
+        for (int i = 0; i < (site.capital ? 60 : site.tier == 1 ? 12 : 3); i++) {
             CitizenData c = s.addCitizen(level.random);
             c.res.profession = Goods.PROFESSIONS.get("warrior");
             c.res.employed = true;
@@ -187,7 +210,7 @@ public final class States {
         s.economy.treasury = site.capital ? 3000 : 900;
         s.assign();
         for (ServerPlayer p : level.players()) if (p.blockPosition().distSqr(site.pos) < 400 * 400)
-            p.sendSystemMessage(Settlement.msg(site.capital ? "capital_found" : "town_found", s.name, stateName(s)).withStyle(net.minecraft.ChatFormatting.GOLD));
+            p.sendSystemMessage(Settlement.msg(site.capital ? "capital_found" : site.tier == 0 ? "village_found" : "town_found", s.name, stateName(s)).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     /** Рівна суха ділянка поблизу. */

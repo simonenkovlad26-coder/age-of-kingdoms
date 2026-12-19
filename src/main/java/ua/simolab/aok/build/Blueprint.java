@@ -44,6 +44,8 @@ public final class Blueprint {
     public final List<BlockPos> crops = new ArrayList<>();
     /** Пости варти: де стоять вартові (у місцевих координатах). */
     public final List<BlockPos> posts = new ArrayList<>();
+    /** Вид будівлі (0..3): різні хати в одному селі. */
+    private int variant;
     /** Мур кладуть стовпчик за стовпчиком уздовж кільця, а не шарами. */
     private boolean ordered;
     private int level = 1;
@@ -62,9 +64,12 @@ public final class Blueprint {
 
     public static Blueprint of(Culture culture, BuildingType type) { return of(culture, type, 1); }
 
-    public static Blueprint of(Culture culture, BuildingType type, int level) {
+    public static Blueprint of(Culture culture, BuildingType type, int level) { return of(culture, type, level, 0); }
+
+    public static Blueprint of(Culture culture, BuildingType type, int level, int variant) {
         Blueprint b = new Blueprint(culture);
         b.level = level;
+        b.variant = variant;
         switch (type) {
             case TOWN_HALL -> b.townHall();
             case HOUSE -> b.house();
@@ -79,6 +84,7 @@ public final class Blueprint {
             case WAREHOUSE -> b.warehouse();
             case GRANARY -> b.granary();
             case HUNTER_LODGE -> b.hunterLodge();
+            case BUILDER_YARD -> b.builderYard();
             case FISHERY -> b.fishery();
             case WATCHTOWER -> b.watchtower();
             case TAVERN -> b.tavern();
@@ -480,10 +486,64 @@ public final class Blueprint {
     }
 
     private void house() {
-        basicHouse(3, 8, 3);
-        bed(-2, 5); bed(2, 5); bed(-2, 2); bed(2, 2);
-        put(0, 0, 6, Blocks.CRAFTING_TABLE);
+        switch (variant) {
+            case 1 -> {
+                // Широка хата з городом збоку.
+                basicHouse(4, 7, 3);
+                bed(-3, 4); bed(3, 4); bed(-3, 2); bed(3, 2);
+                put(0, 0, 5, Blocks.CRAFTING_TABLE); barrel(-1, 0, 5);
+                garden(-2, bd + 1);
+            }
+            case 2 -> {
+                // Висока вузька хата з горищем.
+                basicHouse(3, 7, 4);
+                bed(-2, 5); bed(2, 5); bed(-2, 2); bed(2, 2);
+                put(0, 0, 5, Blocks.CRAFTING_TABLE);
+                lantern(0, 3, 3, true);
+            }
+            case 3 -> {
+                // Хата з ґанком, дровітнею й комином.
+                basicHouse(3, 8, 3);
+                bed(-2, 5); bed(2, 5); bed(-2, 2); bed(2, 2);
+                put(0, 0, 6, Blocks.CRAFTING_TABLE); put(2, 0, 6, culture == Culture.NORD ? Blocks.SMOKER : Blocks.FURNACE);
+                for (int y = 0; y < 6; y++) put(3, y, 7, Blocks.COBBLESTONE);
+                deco(3, 6, 7, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
+                for (int z = 2; z <= 5; z++) for (int y = 0; y < 2; y++) put(-5, y, z, s.post());
+            }
+            default -> {
+                basicHouse(3, 8, 3);
+                bed(-2, 5); bed(2, 5); bed(-2, 2); bed(2, 2);
+                put(0, 0, 6, Blocks.CRAFTING_TABLE);
+            }
+        }
         shield(-2, 1, -1);
+        // Подвір'я з парканом з'являється на другому рівні, город — на третьому.
+        if (level >= 2) yard();
+        if (level >= 3 && variant != 1) garden(-2, bd + 1);
+    }
+
+    /** Огорожене подвір'я перед хатою з хвірткою. */
+    private void yard() {
+        int hw = Math.max(bw, 3) + 2;
+        for (int x = -hw; x <= hw; x++) for (int z = -5; z <= -1; z++) {
+            boolean edge = Math.abs(x) == hw || z == -5;
+            if (edge && !(z == -5 && Math.abs(x) <= 1)) deco(x, 0, z, s.fence().defaultBlockState());
+        }
+        deco(-hw + 1, 0, -4, Blocks.COMPOSTER.defaultBlockState());
+        deco(hw - 1, 0, -4, Blocks.HAY_BLOCK.defaultBlockState());
+    }
+
+    /** Город: грядки з морквою, картоплею й буряком, огороджені парканом. */
+    private void garden(int x0, int z0) {
+        for (int x = x0; x <= x0 + 4; x++) for (int z = z0; z <= z0 + 5; z++) {
+            boolean edge = x == x0 || x == x0 + 4 || z == z0 || z == z0 + 5;
+            if (edge) { put(x, -1, z, s.foundation()); deco(x, 0, z, s.fence().defaultBlockState()); continue; }
+            put(x, -1, z, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
+            Block crop = (x + z) % 3 == 0 ? Blocks.CARROTS : (x + z) % 3 == 1 ? Blocks.POTATOES : Blocks.BEETROOTS;
+            deco(x, 0, z, crop.defaultBlockState());
+        }
+        put(x0 + 2, -1, z0 + 2, Blocks.WATER);
+        deco(x0 + 2, 0, z0 + 2, Blocks.AIR.defaultBlockState());
     }
 
     private void bakery() {
@@ -501,6 +561,16 @@ public final class Blueprint {
         work(0, 3); work(-2, -3); work(2, -3);
         shield(-2, 1, -1); shield(2, 1, -1);
         banner(-5, -3); banner(5, -3);
+        // Плац перед казармою: утоптана земля, ряд опудал (тюк сіна на стовпі) і мішені для лучників.
+        int far = -9 - level;
+        for (int z = far; z <= -2; z++) for (int x = -6; x <= 6; x++) put(x, -1, z, s.path());
+        for (int x = -4; x <= 4; x += 2) {
+            put(x, 0, far, s.fence());
+            put(x, 1, far, Blocks.HAY_BLOCK);
+        }
+        put(-6, 0, far, Blocks.TARGET); put(6, 0, far, Blocks.TARGET);
+        if (level >= 2) { put(-6, 1, far, Blocks.TARGET); put(6, 1, far, Blocks.TARGET); barrel(-6, 0, -3); barrel(6, 0, -3); }
+        for (int sx : new int[] {-6, 6}) { put(sx, 0, -2, s.fence()); lantern(sx, 1, -2, false); }
     }
 
     private void farm() {
@@ -741,6 +811,22 @@ public final class Blueprint {
         shield(1, 1, -1);
     }
 
+    /** Двір будівельників: хата майстрів, верстак, штабелі колод і каменю, риштування. */
+    private void builderYard() {
+        basicHouse(3, 6, 3);
+        put(-2, 0, 4, Blocks.CRAFTING_TABLE); barrel(2, 0, 4);
+        bed(-2, 2); bed(2, 2);
+        // Штабелі матеріалу на подвір'ї.
+        for (int x = -5; x <= -3; x++) for (int y = 0; y < 2; y++) put(x, y, -3, s.post());
+        for (int x = 3; x <= 4; x++) put(x, 0, -3, Blocks.COBBLESTONE);
+        put(3, 1, -3, Blocks.COBBLESTONE);
+        // Риштування — знак, що тут живуть ті, хто будує місто.
+        for (int y = 0; y < 3 + level; y++) put(5, y, 1, Blocks.SCAFFOLDING);
+        work(0, -2); work(1, -2);
+        if (level >= 2) { for (int y = 0; y < 3; y++) put(-5, y, 1, Blocks.SCAFFOLDING); put(-4, 0, 1, Blocks.STONECUTTER); }
+        if (level >= 3) { put(4, 0, 0, Blocks.ANVIL); lantern(5, 4 + level, 1, false); }
+    }
+
     private void fishery() {
         shed(3, 5, 3);
         barrel(-2, 0, 3); barrel(2, 0, 3); barrel(2, 1, 3);
@@ -872,7 +958,9 @@ public final class Blueprint {
      * Мур навколо поселення: квадратне кільце з півшириною r, ворота посередині кожної сторони, башти по кутах.
      * floor і top для кожної клітинки з Walls.cells: висота землі та верх (вода) відносно центру.
      */
-    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top) {
+    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top) { return wall(culture, r, floor, top, -1); }
+
+    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top, int gateSide) {
         Blueprint b = new Blueprint(culture);
         b.ordered = true;
         List<int[]> cells = ua.simolab.aok.world.Walls.cells(r);
@@ -886,8 +974,53 @@ public final class Blueprint {
             b.column(x, z, floor[i], top[i], i, Math.abs(along) <= 1, Math.abs(along) == 2);
         }
         for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) b.tower(sx, sz, r, at, floor, top);
+        if (gateSide >= 0) b.mainGate(Direction.from2DDataValue(gateSide), r, at, floor, top);
         b.bounds();
         return b;
+    }
+
+    /**
+     * Головні ворота: дві надбрамні башти обабіч проїзду, прапорці-герби, ліхтарі.
+     * Вартові стоять ззовні біля воріт і впускають людей, ще двоє — на баштах.
+     */
+    private void mainGate(Direction side, int r, java.util.Map<Long, Integer> at, int[] floor, int[] top) {
+        Direction along = side.getClockWise();
+        int gx = side.getStepX() * r, gz = side.getStepZ() * r;
+        int f = Integer.MAX_VALUE, t = Integer.MIN_VALUE;
+        for (int k = -6; k <= 6; k++) {
+            Integer i = at.get(key(gx + along.getStepX() * k, gz + along.getStepZ() * k));
+            if (i == null || i >= floor.length || floor[i] == Integer.MIN_VALUE) continue;
+            f = Math.min(f, floor[i]);
+            t = Math.max(t, top[i]);
+        }
+        if (f == Integer.MAX_VALUE) return;
+        int h = 10;
+        Block body = culture == Culture.NORD ? Blocks.SPRUCE_LOG : culture == Culture.JAPANESE ? ModContent.PLASTER.get() : Blocks.STONE_BRICKS;
+        for (int sgn = -1; sgn <= 1; sgn += 2) {
+            // Башта 3×3 на відстані 4 від середини воріт, трохи виступає назовні.
+            int cx = gx + along.getStepX() * 4 * sgn + side.getStepX(), cz = gz + along.getStepZ() * 4 * sgn + side.getStepZ();
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+                int x = cx + a, z = cz + b;
+                boolean edge = Math.abs(a) == 1 || Math.abs(b) == 1, corner = Math.abs(a) == 1 && Math.abs(b) == 1;
+                for (int y = f - 1; y < t; y++) put(x, y, z, s.foundation());
+                for (int y = t; y < t + h; y++) put(x, y, z, edge ? (corner ? s.post() : y - t == 6 ? s.window() : body) : Blocks.AIR);
+                put(x, t + h, z, s.planks());
+                if (edge) put(x, t + h + 1, z, corner ? s.post() : s.fence());
+            }
+            // Драбина всередині, вхід з боку міста.
+            int ix = cx - side.getStepX(), iz = cz - side.getStepZ();
+            put(ix, t, iz, Blocks.AIR);
+            put(ix, t + 1, iz, Blocks.AIR);
+            for (int y = t; y < t + h; y++) put(cx, y, cz, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, side.getOpposite()));
+            put(cx, t + h, cz, Blocks.AIR);
+            deco(cx, t + h + 1, cz, Blocks.LANTERN.defaultBlockState());
+            // Герб над зовнішньою стіною башти.
+            deco(cx + side.getStepX() * 2, t + h - 2, cz + side.getStepZ() * 2, wall(ModContent.CRESTS.get(culture).get(), side));
+            posts.add(new BlockPos(cx + along.getStepX() * sgn, t + h + 1, cz + along.getStepZ() * sgn));
+            // Ззовні біля проїзду — вартовий, що зустрічає й впускає гостей.
+            posts.add(0, new BlockPos(gx + side.getStepX() * 3 + along.getStepX() * 2 * sgn, t, gz + side.getStepZ() * 3 + along.getStepZ() * 2 * sgn));
+            deco(gx + side.getStepX() * 2 + along.getStepX() * 2 * sgn, t, gz + side.getStepZ() * 2 + along.getStepZ() * 2 * sgn, Blocks.LANTERN.defaultBlockState());
+        }
     }
 
     private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }

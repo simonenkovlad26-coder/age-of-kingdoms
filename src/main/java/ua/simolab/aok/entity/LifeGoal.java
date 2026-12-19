@@ -133,6 +133,8 @@ final class LifeGoal extends Goal {
     private void sleep() {
         if (c.isSleeping()) return;
         Building home = c.settlement.building(c.data.home);
+        // Дружина ночує в казармі.
+        if (c.isWarrior()) home = c.settlement.buildings.stream().filter(x -> x.type == BuildingType.BARRACKS && x.done()).findFirst().orElse(null);
         // Без власного ліжка ночує в ратуші (там є лави й ліжка для прийшлих).
         if (home == null || home.print().beds.isEmpty()) home = c.settlement.buildings.getFirst();
         if (home.print().beds.isEmpty()) {
@@ -143,7 +145,13 @@ final class LifeGoal extends Goal {
         int n = 0;
         for (var o : c.settlement.citizens) {
             if (o == c.data) break;
-            if (home.id.equals(o.home)) n++;
+            if (c.isWarrior() ? o.warrior() : home.id.equals(o.home)) n++;
+        }
+        // Ліжок у казармі на всіх не вистачає: решта лягає на підлозі поруч, кожен на своєму місці.
+        if (c.isWarrior() && n >= beds.size()) {
+            BlockPos spot = near(home.entrance(), (n % 9) - 4, -1 - (n / 9) % 3);
+            if (go(spot, 1.2, 0.9)) c.startSleeping(c.blockPosition());
+            return;
         }
         BlockPos bed = beds.get(n % beds.size());
         BlockState s = level().getBlockState(bed);
@@ -306,7 +314,7 @@ final class LifeGoal extends Goal {
             return;
         }
         switch (b.type) {
-            case TOWN_HALL -> build();
+            case TOWN_HALL, BUILDER_YARD -> build();
             case FARM -> farm(b);
             case LUMBER_CAMP -> chop(b);
             case MINE -> dig(b);
@@ -483,17 +491,36 @@ final class LifeGoal extends Goal {
     /** Удень дружина вчиться біля казарми, увечері відпочиває. */
     private void train(boolean day) {
         Building b = c.settlement.buildings.stream().filter(x -> x.type == BuildingType.BARRACKS && x.done()).findFirst().orElse(null);
-        if (b == null || !day) {
+        if (b == null) {
             leisure();
             return;
         }
-        BlockPos at = post(b);
-        if (!go(at, 2.5, 0.9)) return;
+        // Місце в строю на плацу: першим стоїть десятник (найдосвідченіший), решта — рядами перед опудалами.
+        List<CitizenData> drill = new ArrayList<>();
+        for (CitizenData o : c.settlement.citizens) if (o.warrior() && !o.away && !c.settlement.inSquad(o.id)) drill.add(o);
+        drill.sort((x, y) -> y.xp - x.xp);
+        int i = drill.indexOf(c.data);
+        if (!day) {
+            // Увечері — біля казарми, а не по всьому місту.
+            if (go(near(b.entrance(), (i % 7) - 3, -2 - i % 3), 2, 0.8) && c.tickCount % 120 == 0) look(b.entrance());
+            return;
+        }
+        int far = -9 - b.level;
+        boolean sergeant = i == 0;
+        BlockPos local = sergeant ? new BlockPos(-6, 0, -5) : new BlockPos(-4 + ((i - 1) % 5) * 2, 0, far + 2 + ((i - 1) / 5) % 4 * 2);
+        BlockPos at = b.toWorld(local);
+        if (!go(at, 1.2, 0.9)) return;
         if (--cooldown > 0) return;
         cooldown = 25 + c.getRandom().nextInt(15);
-        look(at.relative(b.front, 2).above());
+        if (sergeant) {
+            // Десятник дивиться на стрій і подає команди.
+            look(b.toWorld(new BlockPos(0, 1, far + 4)));
+            if (c.getRandom().nextInt(6) == 0) c.say(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.drill" + c.getRandom().nextInt(5)));
+            return;
+        }
+        look(b.toWorld(new BlockPos(local.getX(), 1, far)));
         c.swing(InteractionHand.MAIN_HAND);
-        // Удар по дерев'яному опудалу, а не звук бою.
+        // Удар по опудалу — глухий звук сіна й дерева, а не бою.
         level().playSound(null, c.blockPosition(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.25f, 0.8f + c.getRandom().nextFloat() * 0.3f);
         c.data.res.cyclesToday++;
     }

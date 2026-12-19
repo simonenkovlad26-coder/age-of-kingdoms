@@ -122,6 +122,12 @@ public final class AokCommand {
                     }
                     return n;
                 }))
+                .then(Commands.literal("buildings").executes(c -> buildings(c, 0))
+                        .then(Commands.argument("page", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 50)).executes(c -> buildings(c, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "page")))))
+                .then(Commands.literal("building").then(Commands.argument("id", StringArgumentType.word())
+                        .then(Commands.literal("upgrade").executes(c -> building(c, "upgrade")))
+                        .then(Commands.literal("demolish").executes(c -> building(c, "demolish")))
+                        .then(Commands.literal("move").executes(c -> building(c, "move")))))
                 .then(Commands.literal("squads").executes(c -> squads(c)))
                 .then(Commands.literal("squad").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 2))
                         .then(Commands.literal("commander").executes(c -> squad(c, "commander", -1, null, false))
@@ -151,6 +157,55 @@ public final class AokCommand {
 
     private static net.minecraft.network.chat.MutableComponent btn(String key, String cmd, int color) {
         return Settlement.text(key).withStyle(st -> st.withColor(color).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand(cmd)));
+    }
+
+    /** «Мої будівлі»: кожна окремо — № за типом, рівень, хто працює чи живе, кнопки поліпшити, перенести, знести. */
+    private static int buildings(CommandContext<CommandSourceStack> c, int page) throws CommandSyntaxException {
+        Settlement s = own(c);
+        if (s == null) return 0;
+        java.util.Map<ua.simolab.aok.world.BuildingType, Integer> num = new java.util.HashMap<>();
+        java.util.List<ua.simolab.aok.world.Building> list = new java.util.ArrayList<>(s.buildings);
+        int per = 8, from = page * per;
+        c.getSource().sendSuccess(() -> text("bl_title", s.name, page + 1, (list.size() + per - 1) / per), false);
+        for (int i = 0; i < list.size(); i++) {
+            ua.simolab.aok.world.Building b = list.get(i);
+            int n = num.merge(b.type, 1, Integer::sum);
+            if (i < from || i >= from + per) continue;
+            long people = s.citizens.stream().filter(d -> b.id.equals(d.job) || b.id.equals(d.home)).count();
+            net.minecraft.network.chat.MutableComponent line = Component.literal("• ").append(b.type.title()).append(Component.literal(" №" + n + "  ★" + b.level + "  "))
+                    .append(b.done() ? text("bl_people", people) : text("bl_building", b.total() == 0 ? 0 : b.progress * 100 / b.total()));
+            String id = b.id.toString();
+            if (b.done() && b.type.upgradable() && b.level < ua.simolab.aok.world.BuildingType.MAX_LEVEL)
+                line.append(Component.literal(" ")).append(btn("bl_up", "/aok building " + id + " upgrade", 0x7EC850));
+            if (b != s.buildings.getFirst() && b.type != ua.simolab.aok.world.BuildingType.WALL) {
+                line.append(Component.literal(" ")).append(btn("bl_move", "/aok building " + id + " move", 0x7AB8E8));
+                line.append(Component.literal(" ")).append(btn("bl_demolish", "/aok building " + id + " demolish", 0xD06050));
+            }
+            c.getSource().sendSuccess(() -> line, false);
+        }
+        if (from + per < list.size()) c.getSource().sendSuccess(() -> btn("bl_next", "/aok buildings " + (page + 1), 0xE8C25A), false);
+        return 1;
+    }
+
+    private static int building(CommandContext<CommandSourceStack> c, String what) throws CommandSyntaxException {
+        Settlement s = own(c);
+        if (s == null) return 0;
+        java.util.UUID id = ua.simolab.aok.world.Governor.parse(StringArgumentType.getString(c, "id"));
+        ua.simolab.aok.world.Building b = s.building(id);
+        if (b == null) {
+            c.getSource().sendFailure(text("no_settlement"));
+            return 0;
+        }
+        var level = c.getSource().getLevel();
+        Component r = switch (what) {
+            case "upgrade" -> s.upgrade(level, b);
+            case "move" -> s.demolish(level, b, true);
+            default -> s.demolish(level, b, false);
+        };
+        if (r != null) c.getSource().sendSuccess(() -> r, false);
+        else c.getSource().sendSuccess(() -> text("bl_upgrading"), false);
+        WorldState.get(c.getSource().getServer()).setDirty();
+        return 1;
     }
 
     /** Список загонів із кнопками: полководець, +10 воїнів, −10, цілі. */

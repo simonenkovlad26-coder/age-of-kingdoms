@@ -219,6 +219,15 @@ public final class Settlement {
             Walls.order(level, this);
             return;
         }
+        // Столиця й міста ростуть угору: двори й майстерні одразу поліпшені, щоб столиця явно відрізнялась від сіл.
+        int target = capital ? BuildingType.MAX_LEVEL : stage >= 2 ? 2 : 1;
+        for (Building b : buildings) {
+            if (!b.type.upgradable() || b.type == BuildingType.TOWN_HALL || b.level >= target) continue;
+            if (!capital && Math.floorMod(b.id.hashCode(), 2) == 0) continue;
+            b.upgrade();
+            b.prepareGround(level, List.copyOf(buildings));
+            return;
+        }
         instant = false;
         builtOnce.clear();
     }
@@ -347,7 +356,7 @@ public final class Settlement {
         for (Building b : buildings) if (!b.done() && !(b.type == BuildingType.TOWN_HALL && b.level == 1)) open.add(b);
         if (open.isEmpty()) return null;
         List<CitizenData> crew = new ArrayList<>();
-        for (CitizenData c : citizens) if (c.job != null && c.job.equals(buildings.getFirst().id) && !c.warrior() && !c.child()) crew.add(c);
+        for (CitizenData c : citizens) if (c.job != null && c.res.profession.id().equals("builder") && !c.warrior() && !c.child()) crew.add(c);
         int i = crew.indexOf(who);
         if (i < 0) i = Math.floorMod(who.id.hashCode(), Math.max(1, crew.size()));
         // Мур — одна велика будова: на ньому можуть працювати всі, хто не має окремої.
@@ -406,6 +415,43 @@ public final class Settlement {
         return null;
     }
 
+    /** Поліпшити саме цю будівлю (а не найближчу такого типу). */
+    public Component upgrade(ServerLevel level, Building best) {
+        if (!best.type.upgradable() || !best.done() || best.level >= BuildingType.MAX_LEVEL) return msg("no_upgrade");
+        if (best.type != BuildingType.TOWN_HALL && best.level + 1 > stage + 1) return msg("upgrade_stage");
+        if (!economy.spend("upgrade", best.type.coins(best.level + 1))) return msg("no_money", best.type.coins(best.level + 1));
+        best.upgrade();
+        best.prepareGround(level, List.copyOf(buildings));
+        tell(level, msg("upgrading", best.type.title(), best.level));
+        return null;
+    }
+
+    /** Що гравець переносить: тип і рівень. Наступна така будівля ставиться безкоштовно й одразу цього рівня. */
+    public BuildingType moving;
+    public int movingLevel;
+
+    /** Знести (move = перенести): половина матеріалу вертається на склад, жителі звільняються. */
+    public Component demolish(ServerLevel level, Building b, boolean move) {
+        if (b == buildings.getFirst() || b.type == BuildingType.WALL) return msg("no_demolish");
+        int blocks = b.demolish(level);
+        if (!move) {
+            economy.market.add("log", b.type.logs * b.level / 2);
+            economy.market.add("cobblestone", b.type.cobble * b.level / 2);
+        }
+        buildings.remove(b);
+        for (CitizenData c : citizens) {
+            if (b.id.equals(c.job)) setJob(c, null);
+            if (b.id.equals(c.home)) c.home = null;
+        }
+        if (move) {
+            moving = b.type;
+            movingLevel = b.level;
+        }
+        effects();
+        assign();
+        return msg(move ? "moving" : "demolished", b.type.title(), blocks);
+    }
+
     /** Де мають стояти вартові: біля ратуші, біля головних воріт, на баштах. Головні ворота першими. */
     public List<BlockPos> guardPosts() {
         List<BlockPos> out = new ArrayList<>();
@@ -445,7 +491,7 @@ public final class Settlement {
                 }
             }
         }
-        BuildingType[] order = {BuildingType.TOWN_HALL, BuildingType.FARM, BuildingType.BAKERY, BuildingType.LUMBER_CAMP, BuildingType.MARKET,
+        BuildingType[] order = {BuildingType.TOWN_HALL, BuildingType.FARM, BuildingType.BUILDER_YARD, BuildingType.BAKERY, BuildingType.LUMBER_CAMP, BuildingType.MARKET,
                 BuildingType.MINE, BuildingType.SMITHY, BuildingType.HUNTER_LODGE, BuildingType.FISHERY, BuildingType.BARRACKS, BuildingType.WATCHTOWER,
                 BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.SHIPYARD};
         for (int round = 0; round < 5; round++) for (BuildingType t : order) for (Building b : buildings) {
@@ -639,6 +685,7 @@ public final class Settlement {
         madeToday.clear();
         madeBy.clear();
         Governor.day(level, this);
+        Events.day(level, this);
         for (Squad q : squads) q.dayPassed(level, this);
         expedition.dayPassed(level, this);
         if (provinceOf != null) {
