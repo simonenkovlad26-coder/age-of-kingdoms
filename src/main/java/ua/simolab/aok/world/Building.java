@@ -112,10 +112,18 @@ public final class Building {
     public BoundingBox bounds() { return BoundingBox.fromCorners(toWorld(print().min), toWorld(print().max)); }
 
     /** Місце, яке будівля займе на найвищому рівні: інші будівлі туди не ставляться. */
+    private BoundingBox futureBox;
+
     public BoundingBox future() {
         if (type == BuildingType.WALL || !type.upgradable()) return bounds();
-        Blueprint top = Blueprint.of(culture, type, BuildingType.MAX_LEVEL, variant());
-        return BoundingBox.fromCorners(toWorld(top.min), toWorld(top.max)).encapsulate(bounds());
+        // Креслення найвищого рівня будуємо один раз: межі потрібні часто (розміщення, освітлення).
+        if (futureBox == null) {
+            Blueprint top = Blueprint.of(culture, type, BuildingType.MAX_LEVEL, variant());
+            futureBox = BoundingBox.fromCorners(toWorld(top.min), toWorld(top.max));
+        }
+        BoundingBox now = bounds();
+        return new BoundingBox(Math.min(futureBox.minX(), now.minX()), Math.min(futureBox.minY(), now.minY()), Math.min(futureBox.minZ(), now.minZ()),
+                Math.max(futureBox.maxX(), now.maxX()), Math.max(futureBox.maxY(), now.maxY()), Math.max(futureBox.maxZ(), now.maxZ()));
     }
 
     public BlockPos center() {
