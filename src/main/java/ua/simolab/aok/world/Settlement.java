@@ -369,8 +369,8 @@ public final class Settlement {
         List<Building> others = new ArrayList<>();
         for (Building b : open) if (b.type == BuildingType.WALL) wall = b; else others.add(b);
         if (wall == null) return open.get(i % open.size());
-        // Без муру місто беззахисне: щонайменше половина будівельників (і перший) працює на ньому.
-        int onWall = Math.max(1, (crew.size() + 1) / 2);
+        // Половина будівельників на мурі, решта — на інших будовах (один майстер спершу добудовує інше).
+        int onWall = crew.size() / 2;
         if (i < onWall || others.isEmpty()) return wall;
         return others.get((i - onWall) % others.size());
     }
