@@ -88,7 +88,7 @@ public final class ClientSelfTest {
                     all.getLast().capital = true;
                     Net.open(p, s);
                 }));
-                for (int i = 0; i < 6; i++) {
+                for (int i = 0; i < 8; i++) {
                     int n = i;
                     later(15, () -> { if (mc.screen instanceof SettlementScreen m) m.show(n); });
                     shot(mc, "menu_" + i);

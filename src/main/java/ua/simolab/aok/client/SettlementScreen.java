@@ -57,6 +57,11 @@ public final class SettlementScreen extends Screen {
         rebuildWidgets();
     }
 
+    /** Панель королівства — окрема від вкладок (кнопка ліворуч або клавіша K). */
+    public void realm() { show(TABS.length); }
+
+    private String tabName() { return tab < TABS.length ? TABS[tab] : "realm"; }
+
     public void show(int which) {
         tab = which;
         page = 0;
@@ -140,7 +145,8 @@ public final class SettlementScreen extends Screen {
             addRenderableWidget(new Board(x, 69, Math.min(w, 378 - x), 15, t, tab == i, UI, () -> show(n)));
             x += w + gap;
         }
-        switch (TABS[tab]) {
+        board(8, 192, 76, 16, gui("realm_btn"), tab == TABS.length, () -> realm());
+        switch (tabName()) {
             case "people" -> {
                 ListTag l = data.getListOrEmpty("citizens");
                 int pages = Math.max(1, (l.size() + 7) / 8);
@@ -180,6 +186,36 @@ public final class SettlementScreen extends Screen {
                     board(333, 176, 43, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
                     // Королівські смарагди: що можна за них отримати.
                     board(288, 191, 88, 13, gui("emeralds", data.getIntOr("gems", 0)), false, () -> chat("aok emeralds"));
+                }
+            }
+            case "realm" -> {
+                ListTag towns = data.getListOrEmpty("realm");
+                for (int i = 0; i < Math.min(4, towns.size()); i++) {
+                    CompoundTag e = towns.getCompoundOrEmpty(i);
+                    String id = e.getStringOr("id", "");
+                    if (!e.getBooleanOr("here", false)) board(330, 100 + i * 12, 46, 11, gui("realm_tp"), false, () -> chat("aok travel " + id));
+                }
+                ListTag sites = data.getListOrEmpty("sites");
+                int pages = Math.max(1, (sites.size() + 3) / 4);
+                page = Math.min(page, pages - 1);
+                for (int i = 0; i < 4 && page * 4 + i < sites.size(); i++) {
+                    CompoundTag e = sites.getCompoundOrEmpty(page * 4 + i);
+                    int n = e.getIntOr("index", 0);
+                    board(330, 160 + i * 12, 22, 11, gui("realm_way"), false, () -> chat("aok track " + n));
+                    if (data.getBooleanOr("op", false)) {
+                        String tp = "tp @s " + e.getIntOr("x", 0) + " " + (e.getIntOr("y", 64) + 2) + " " + e.getIntOr("z", 0);
+                        board(354, 160 + i * 12, 22, 11, gui("realm_tp_short"), false, () -> chat(tp));
+                    }
+                }
+                if (pages > 1) {
+                    board(290, 150, 16, 9, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
+                    board(360, 150, 16, 9, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });
+                }
+                // Швидкі справи королівства — одним кліком, без команд.
+                String[][] quick = {{"realm_gems", "aok emeralds"}, {"realm_buildings", "aok buildings"}, {"realm_squads", "aok squads"}, {"realm_siege", "aok siege"}};
+                for (int i = 0; i < quick.length; i++) {
+                    String cmd = quick[i][1];
+                    board(98 + i * 70, 211, 68, 12, gui(quick[i][0]), false, () -> chat(cmd));
                 }
             }
             case "chiefs" -> {
@@ -320,13 +356,14 @@ public final class SettlementScreen extends Screen {
         at(g, gui("day", Component.translatable("stage." + AgeOfKingdoms.ID + "." + (data.getBooleanOr("capital", false) ? 4 : data.getIntOr("stage", 1))), data.getIntOr("day", 1)), UI, 98, 56, DIM);
         right(g, gui("treasury"), UI, 376, 43, DIM);
         money(g, data.getLongOr("treasury", 0), 376, 55, BRIGHT);
-        switch (TABS[tab]) {
+        switch (tabName()) {
             case "people" -> people(g);
             case "economy" -> economy(g);
             case "build" -> build(g);
             case "army" -> army(g);
             case "diplo" -> diplo(g);
             case "chiefs" -> chiefs(g);
+            case "realm" -> realmPanel(g);
             default -> overview(g);
         }
     }
@@ -513,6 +550,38 @@ public final class SettlementScreen extends Screen {
         if (font.width(styled) <= width) return c;
         String s = font.substrByWidth(styled, width - font.width(font(n("…"), f))).getString();
         return n(s + "…");
+    }
+
+    /** Панель королівства: мої міста (з телепортом) і всі держави на карті (стежка, телепорт для оператора). */
+    private void realmPanel(GuiGraphics g) {
+        at(g, gui("realm_towns"), BOLD, 98, 88, GOLD);
+        ListTag towns = data.getListOrEmpty("realm");
+        for (int i = 0; i < Math.min(4, towns.size()); i++) {
+            CompoundTag e = towns.getCompoundOrEmpty(i);
+            int y = 101 + i * 12;
+            at(g, clip(n(e.getStringOr("name", "")), UI, 92), UI, 98, y, e.getBooleanOr("here", false) ? GREEN : BRIGHT);
+            at(g, clip(gui("realm_town_info", dir(e), e.getIntOr("pop", 0), e.getStringOr("ruler", "")), UI, 136), UI, 192, y, DIM);
+        }
+        if (towns.size() > 4) at(g, gui("realm_more", towns.size() - 4), UI, 98, 149, DIM);
+        at(g, gui("realm_states"), BOLD, 98, 150, GOLD);
+        ListTag sites = data.getListOrEmpty("sites");
+        for (int i = 0; i < 4 && page * 4 + i < sites.size(); i++) {
+            CompoundTag e = sites.getCompoundOrEmpty(page * 4 + i);
+            int y = 161 + i * 12;
+            String name = e.getStringOr("name", "");
+            Component title = Component.literal((e.getIntOr("tier", 1) == 2 ? "★ " : e.getIntOr("tier", 1) == 1 ? "■ " : "· "))
+                    .append(Component.translatable("culture." + AgeOfKingdoms.ID + "." + e.getStringOr("culture", "nord")))
+                    .append(Component.literal(name.isEmpty() ? "" : " — " + name));
+            at(g, clip(title, UI, 130), UI, 98, y, e.getBooleanOr("mine", false) ? GREEN : TEXT);
+            at(g, clip(dir(e), UI, 96), UI, 230, y, DIM);
+        }
+        if (sites.isEmpty()) at(g, gui("realm_no_states"), UI, 98, 161, DIM);
+    }
+
+    /** «↗ 1450 м» — куди йти від гравця. */
+    private Component dir(CompoundTag e) {
+        String[] arrows = {"↓", "↙", "←", "↖", "↑", "↗", "→", "↘"};
+        return n(arrows[Math.floorMod(e.getIntOr("side", 0), 8)] + " " + e.getIntOr("dist", 0) + " м");
     }
 
     /** Полководці загонів: ім'я, уміння, сила загону, стан; кандидати й накази — кнопками праворуч. */

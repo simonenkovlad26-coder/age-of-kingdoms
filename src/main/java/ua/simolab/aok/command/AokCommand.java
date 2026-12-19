@@ -113,11 +113,7 @@ public final class AokCommand {
                         c.getSource().sendFailure(text("no_settlement"));
                         return 0;
                     }
-                    boolean atHall = w.settlements.stream().anyMatch(s -> s.isMember(p) && s.buildings.getFirst().entrance().closerThan(p.blockPosition(), 40));
-                    if (!atHall && !c.getSource().hasPermission(2)) {
-                        c.getSource().sendFailure(text("travel_need_hall"));
-                        return 0;
-                    }
+                    // Подорож у будь-яке своє місто — звідки завгодно, раз на 30 секунд.
                     Long last = TRAVEL.get(p.getUUID());
                     long now = c.getSource().getServer().getTickCount();
                     if (last != null && now - last < 600 && !c.getSource().hasPermission(2)) {

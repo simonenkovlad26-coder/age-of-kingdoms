@@ -569,3 +569,17 @@ msg.~.assault_won|%s вистояло! Нагорода за оборону: %s 
 msg.~.assault_fled|Розбійники пішли від %s із награбованим.|Разбойники ушли от %s с награбленным.|The raiders left %s with their loot.
 msg.~.bandit_chief|Отаман розбійників|Атаман разбойников|Bandit chief
 msg.~.states_feud|Чутки: %s розорила %s і забрала %s монет.|Слухи: %s разорило %s и забрало %s монет.|Rumour: %s sacked %s and took %s coins.
+key.~.realm|Панель королівства|Панель королевства|Kingdom panel
+gui.~.realm_btn|♛ Королівство|♛ Королевство|♛ Kingdom
+gui.~.realm_towns|Мої міста|Мои города|My towns
+gui.~.realm_town_info|%s · %s ос. %s|%s · %s чел. %s|%s · %s ppl %s
+gui.~.realm_more|…і ще %s у /aok towns|…и ещё %s в /aok towns|…and %s more
+gui.~.realm_states|Держави на карті (найближчі зверху)|Государства на карте (ближайшие сверху)|States on the map (nearest first)
+gui.~.realm_no_states|Держави ще не намічені — відійди від спавну.|Государства ещё не намечены — отойди от спавна.|No states planned yet.
+gui.~.realm_tp|Телепорт|Телепорт|Travel
+gui.~.realm_way|Шлях|Путь|Way
+gui.~.realm_tp_short|ТП|ТП|TP
+gui.~.realm_gems|Смарагди|Изумруды|Emeralds
+gui.~.realm_buildings|Будівлі|Здания|Buildings
+gui.~.realm_squads|Загони|Отряды|Squads
+gui.~.realm_siege|Орудія|Орудия|Siege

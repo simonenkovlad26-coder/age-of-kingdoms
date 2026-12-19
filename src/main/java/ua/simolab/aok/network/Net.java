@@ -69,6 +69,49 @@ public final class Net {
             targets.add(e);
         }
         t.put("targets", targets);
+        // Панель королівства: усі мої міста (з відстанню від гравця) і всі держави на карті.
+        net.minecraft.core.BlockPos me = p.blockPosition();
+        net.minecraft.nbt.ListTag realm = new net.minecraft.nbt.ListTag();
+        for (Settlement o : WorldState.get(p.level().getServer()).settlements) {
+            if (!o.isMember(p)) continue;
+            net.minecraft.nbt.CompoundTag e = new net.minecraft.nbt.CompoundTag();
+            e.putString("id", o.id.toString());
+            e.putString("name", o.name);
+            e.putInt("dist", (int) Math.sqrt(o.center.distSqr(me)));
+            e.putInt("side", ua.simolab.aok.command.Track.side(me, o.center));
+            e.putInt("pop", o.civilians());
+            e.putString("ruler", o.governorName != null && o.governor != null ? o.governorName : "");
+            e.putBoolean("here", o.center.distSqr(me) < (long) (o.territory() + 20) * (o.territory() + 20));
+            realm.add(e);
+        }
+        t.put("realm", realm);
+        net.minecraft.nbt.ListTag sites = new net.minecraft.nbt.ListTag();
+        var all = WorldState.get(p.level().getServer()).states.sites;
+        for (int i = 0; i < all.size(); i++) {
+            var site = all.get(i);
+            Settlement o = site.settlement == null ? null : WorldState.get(p.level().getServer()).byId(site.settlement);
+            net.minecraft.core.BlockPos at = o != null ? o.center : site.pos;
+            net.minecraft.nbt.CompoundTag e = new net.minecraft.nbt.CompoundTag();
+            e.putInt("index", i);
+            e.putString("culture", site.culture.id);
+            e.putInt("tier", site.tier);
+            e.putString("name", o == null ? "" : o.name);
+            e.putBoolean("mine", o != null && o.isMember(p));
+            e.putInt("dist", (int) Math.sqrt(at.distSqr(me)));
+            e.putInt("side", ua.simolab.aok.command.Track.side(me, at));
+            e.putInt("x", at.getX());
+            e.putInt("y", at.getY());
+            e.putInt("z", at.getZ());
+            sites.add(e);
+        }
+        // Найближчі спершу.
+        java.util.List<net.minecraft.nbt.CompoundTag> sorted = new java.util.ArrayList<>();
+        for (int i = 0; i < sites.size(); i++) sorted.add(sites.getCompoundOrEmpty(i));
+        sorted.sort(java.util.Comparator.comparingInt(x -> x.getIntOr("dist", 0)));
+        net.minecraft.nbt.ListTag near = new net.minecraft.nbt.ListTag();
+        near.addAll(sorted);
+        t.put("sites", near);
+        t.putBoolean("op", p.createCommandSourceStack().hasPermission(2) || p.isCreative());
         // Дипломатія: усі держави, з якими можна мати справу.
         WorldState w = WorldState.get(p.level().getServer());
         net.minecraft.nbt.ListTag dip = new net.minecraft.nbt.ListTag();

@@ -7,6 +7,9 @@ import ua.simolab.aok.registry.ModContent;
 import ua.simolab.aok.test.ClientSelfTest;
 
 public final class ClientSetup {
+    public static final net.minecraft.client.KeyMapping REALM = new net.minecraft.client.KeyMapping("key.age_of_kingdoms.realm", org.lwjgl.glfw.GLFW.GLFW_KEY_K,
+            net.minecraft.client.KeyMapping.Category.MISC);
+
     public static void init(BusGroup bus) {
         EntityRenderersEvent.RegisterRenderers.getBus(bus).addListener(e -> {
             e.registerEntityRenderer(ModContent.CITIZEN.get(), CitizenRenderer::new);
@@ -24,6 +27,19 @@ public final class ClientSetup {
             e.registerLayerDefinition(SiegeRenderer.RAM, SiegeRenderer.Model::ram);
             e.registerLayerDefinition(SiegeRenderer.CATAPULT, SiegeRenderer.Model::catapult);
             e.registerLayerDefinition(SiegeRenderer.TREBUCHET, SiegeRenderer.Model::trebuchet);
+        });
+        // Клавіша K — панель королівства: усі міста, держави, телепорт і стежка без жодних команд.
+        net.minecraftforge.client.event.RegisterKeyMappingsEvent.getBus(bus).addListener(e -> e.register(REALM));
+        TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            while (REALM.consumeClick()) {
+                if (mc.player == null) continue;
+                if (mc.screen instanceof SettlementScreen open) open.realm();
+                else {
+                    ClientHooks.wantRealm = true;
+                    mc.player.connection.sendCommand("aok menu");
+                }
+            }
         });
         if (ClientSelfTest.ON) TickEvent.ClientTickEvent.Post.BUS.addListener(e -> ClientSelfTest.tick());
     }

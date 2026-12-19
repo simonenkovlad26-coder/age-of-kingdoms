@@ -667,5 +667,19 @@
  "msg.age_of_kingdoms.assault_won": "%s выстояло! Награда за оборону: %s 💎 и %s монет, дружина набралась опыта.",
  "msg.age_of_kingdoms.assault_fled": "Разбойники ушли от %s с награбленным.",
  "msg.age_of_kingdoms.bandit_chief": "Атаман разбойников",
- "msg.age_of_kingdoms.states_feud": "Слухи: %s разорило %s и забрало %s монет."
+ "msg.age_of_kingdoms.states_feud": "Слухи: %s разорило %s и забрало %s монет.",
+ "key.age_of_kingdoms.realm": "Панель королевства",
+ "gui.age_of_kingdoms.realm_btn": "♛ Королевство",
+ "gui.age_of_kingdoms.realm_towns": "Мои города",
+ "gui.age_of_kingdoms.realm_town_info": "%s · %s чел. %s",
+ "gui.age_of_kingdoms.realm_more": "…и ещё %s в /aok towns",
+ "gui.age_of_kingdoms.realm_states": "Государства на карте (ближайшие сверху)",
+ "gui.age_of_kingdoms.realm_no_states": "Государства ещё не намечены — отойди от спавна.",
+ "gui.age_of_kingdoms.realm_tp": "Телепорт",
+ "gui.age_of_kingdoms.realm_way": "Путь",
+ "gui.age_of_kingdoms.realm_tp_short": "ТП",
+ "gui.age_of_kingdoms.realm_gems": "Изумруды",
+ "gui.age_of_kingdoms.realm_buildings": "Здания",
+ "gui.age_of_kingdoms.realm_squads": "Отряды",
+ "gui.age_of_kingdoms.realm_siege": "Орудия"
 }

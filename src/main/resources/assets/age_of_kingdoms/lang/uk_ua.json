@@ -667,5 +667,19 @@
  "msg.age_of_kingdoms.assault_won": "%s вистояло! Нагорода за оборону: %s 💎 і %s монет, дружина набралася досвіду.",
  "msg.age_of_kingdoms.assault_fled": "Розбійники пішли від %s із награбованим.",
  "msg.age_of_kingdoms.bandit_chief": "Отаман розбійників",
- "msg.age_of_kingdoms.states_feud": "Чутки: %s розорила %s і забрала %s монет."
+ "msg.age_of_kingdoms.states_feud": "Чутки: %s розорила %s і забрала %s монет.",
+ "key.age_of_kingdoms.realm": "Панель королівства",
+ "gui.age_of_kingdoms.realm_btn": "♛ Королівство",
+ "gui.age_of_kingdoms.realm_towns": "Мої міста",
+ "gui.age_of_kingdoms.realm_town_info": "%s · %s ос. %s",
+ "gui.age_of_kingdoms.realm_more": "…і ще %s у /aok towns",
+ "gui.age_of_kingdoms.realm_states": "Держави на карті (найближчі зверху)",
+ "gui.age_of_kingdoms.realm_no_states": "Держави ще не намічені — відійди від спавну.",
+ "gui.age_of_kingdoms.realm_tp": "Телепорт",
+ "gui.age_of_kingdoms.realm_way": "Шлях",
+ "gui.age_of_kingdoms.realm_tp_short": "ТП",
+ "gui.age_of_kingdoms.realm_gems": "Смарагди",
+ "gui.age_of_kingdoms.realm_buildings": "Будівлі",
+ "gui.age_of_kingdoms.realm_squads": "Загони",
+ "gui.age_of_kingdoms.realm_siege": "Орудія"
 }

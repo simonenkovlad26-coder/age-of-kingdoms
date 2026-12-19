@@ -25,6 +25,12 @@ public final class Track {
 
     public static void stop(ServerPlayer p) { GOALS.remove(p.getUUID()); }
 
+    /** Сторона світу 0..7 (пд, пд-зх, зх, пн-зх, пн, пн-сх, сх, пд-сх). */
+    public static int side(BlockPos from, BlockPos to) {
+        double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
+        return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45), 8);
+    }
+
     /** Сторона світу й відстань: «на північний схід, 1450 м». */
     public static Component where(BlockPos from, BlockPos to) {
         double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();

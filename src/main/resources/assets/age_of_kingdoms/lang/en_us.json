@@ -667,5 +667,19 @@
  "msg.age_of_kingdoms.assault_won": "%s held! Reward: %s emeralds and %s coins.",
  "msg.age_of_kingdoms.assault_fled": "The raiders left %s with their loot.",
  "msg.age_of_kingdoms.bandit_chief": "Bandit chief",
- "msg.age_of_kingdoms.states_feud": "Rumour: %s sacked %s and took %s coins."
+ "msg.age_of_kingdoms.states_feud": "Rumour: %s sacked %s and took %s coins.",
+ "key.age_of_kingdoms.realm": "Kingdom panel",
+ "gui.age_of_kingdoms.realm_btn": "♛ Kingdom",
+ "gui.age_of_kingdoms.realm_towns": "My towns",
+ "gui.age_of_kingdoms.realm_town_info": "%s · %s ppl %s",
+ "gui.age_of_kingdoms.realm_more": "…and %s more",
+ "gui.age_of_kingdoms.realm_states": "States on the map (nearest first)",
+ "gui.age_of_kingdoms.realm_no_states": "No states planned yet.",
+ "gui.age_of_kingdoms.realm_tp": "Travel",
+ "gui.age_of_kingdoms.realm_way": "Way",
+ "gui.age_of_kingdoms.realm_tp_short": "TP",
+ "gui.age_of_kingdoms.realm_gems": "Emeralds",
+ "gui.age_of_kingdoms.realm_buildings": "Buildings",
+ "gui.age_of_kingdoms.realm_squads": "Squads",
+ "gui.age_of_kingdoms.realm_siege": "Siege"
 }
