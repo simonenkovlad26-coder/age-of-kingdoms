@@ -407,7 +407,7 @@
  "msg.age_of_kingdoms.need_shipyard": "Потрібна збудована верф",
  "msg.age_of_kingdoms.ship_cost": "Корабель: %1$s колод, %2$s шкіри, %3$s мідяків",
  "msg.age_of_kingdoms.ship_ready": "Корабель готовий: спусти його на воду",
- "gui.age_of_kingdoms.today": "Зроблено сьогодні",
+ "gui.age_of_kingdoms.today": "Сьогодні",
  "msg.age_of_kingdoms.foreign": "Це чуже поселення: його справами керує інший володар.",
  "msg.age_of_kingdoms.province_paid": "Провінція %s сплатила данину: %s монет.",
  "entity.age_of_kingdoms.visitor": "Гість-покупець",
@@ -551,5 +551,6 @@
  "msg.age_of_kingdoms.ev_fire": "Пожежа в %s! Криниці немає — згоріло %s колод. Збудуй криницю.",
  "msg.age_of_kingdoms.ev_fire_small": "У %s спалахнула пожежа, але люди загасили її водою з криниці. Втрачено %s колод.",
  "msg.age_of_kingdoms.ev_sick": "У %s ходить хвороба: без лазні в тісноті люди хворіють і сумують.",
- "msg.age_of_kingdoms.ev_master": "До %s зайшов мандрівний коваль і залишив дві залізні сокири."
+ "msg.age_of_kingdoms.ev_master": "До %s зайшов мандрівний коваль і залишив дві залізні сокири.",
+ "gui.age_of_kingdoms.exp_hint": "Похід: куди · скільки"
 }

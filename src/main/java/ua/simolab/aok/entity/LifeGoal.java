@@ -496,8 +496,8 @@ final class LifeGoal extends Goal {
             return;
         }
         // Місце в строю на плацу: першим стоїть десятник (найдосвідченіший), решта — рядами перед опудалами.
-        List<CitizenData> drill = new ArrayList<>();
-        for (CitizenData o : c.settlement.citizens) if (o.warrior() && !o.away && !c.settlement.inSquad(o.id)) drill.add(o);
+        List<ua.simolab.aok.world.CitizenData> drill = new ArrayList<>();
+        for (ua.simolab.aok.world.CitizenData o : c.settlement.citizens) if (o.warrior() && !o.away && !c.settlement.inSquad(o.id)) drill.add(o);
         drill.sort((x, y) -> y.xp - x.xp);
         int i = drill.indexOf(c.data);
         if (!day) {

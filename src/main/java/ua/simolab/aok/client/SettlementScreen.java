@@ -332,7 +332,7 @@ public final class SettlementScreen extends Screen {
         // Зроблено всім поселенням за сьогодні.
         CompoundTag today = data.getCompoundOrEmpty("today");
         if (!today.isEmpty()) {
-            at(g, gui("today"), BOLD, 196, 92, GOLD);
+            at(g, clip(gui("today"), BOLD, 84), BOLD, 196, 92, GOLD);
             List<String> keys = new ArrayList<>(today.keySet());
             keys.sort((a, b) -> today.getIntOr(b, 0) - today.getIntOr(a, 0));
             for (int k = 0; k < Math.min(5, keys.size()); k++) {
@@ -382,14 +382,14 @@ public final class SettlementScreen extends Screen {
             CompoundTag c = l.getCompoundOrEmpty(page * 8 + i);
             int y = 90 + i * 13;
             boolean hungry = c.getBooleanOr("hungry", false);
-            at(g, clip(Component.literal(c.getStringOr("name", "")), UI, 86), UI, 98, y, hungry ? RED : TEXT);
+            at(g, clip(Component.literal(c.getStringOr("name", "")), UI, 76), UI, 98, y, hungry ? RED : TEXT);
             money(g, c.getLongOr("wallet", 0), 190, y, DIM);
             // Зроблене за сьогодні: дві головні речі значками з кількістю.
             CompoundTag made = c.getCompoundOrEmpty("made");
             List<String> keys = new ArrayList<>(made.keySet());
             keys.sort((a, b) -> made.getIntOr(b, 0) - made.getIntOr(a, 0));
             for (int k = 0; k < Math.min(2, keys.size()); k++) {
-                int x = 226 + k * 28;
+                int x = 280 + k * 30;
                 g.pose().pushMatrix();
                 g.pose().translate(left + x, top + y - 2);
                 g.pose().scale(0.6f, 0.6f);
@@ -398,14 +398,13 @@ public final class SettlementScreen extends Screen {
                 at(g, n(String.valueOf(made.getIntOr(keys.get(k), 0))), UI, x + 11, y, GREEN);
             }
         }
-        Component tip = font(gui("jobs"), UI);
-        if (manage()) g.drawWordWrap(font, tip, left + 288, top + 92, 88, DIM);
+        // Справа від професій — що кожен зробив сьогодні.
         int pages = Math.max(1, (l.size() + 7) / 8);
         if (pages > 1) {
             Component p = font(n((page + 1) + " / " + pages), BOLD);
             text(g, p, left + 333 - font.width(p) / 2, top + 194, BRIGHT);
         }
-        happiness(g, 288, 150);
+        // Щастя видно в «Огляді»: тут праворуч — зроблене за день.
     }
 
     private void economy(GuiGraphics g) {
@@ -536,9 +535,7 @@ public final class SettlementScreen extends Screen {
         if (l.isEmpty()) at(g, gui("army.no_targets"), UI, 98, 154, DIM);
         // Підписи над кнопками: куди йдуть, скільки людей і сам похід.
         if (data.getIntOr("exp_left", -1) < 0) {
-            at(g, gui("exp_where"), UI, 288, 177, DIM);
-            at(g, gui("exp_who"), UI, 318, 177, DIM);
-            at(g, gui("exp"), BOLD, 344, 176, GOLD);
+            at(g, clip(gui("exp_hint"), UI, 88), UI, 288, 177, GOLD);
         } else at(g, gui("exp"), BOLD, 288, 176, GOLD);
         int expLeft = data.getIntOr("exp_left", -1);
         if (expLeft >= 0) at(g, clip(gui("exp_away", data.getIntOr("exp_away", 0), expLeft), UI, 88), UI, 288, 191, TEXT);

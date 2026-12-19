@@ -320,7 +320,7 @@ gui.~.ship|Корабель|Корабль|Ship
 msg.~.need_shipyard|Потрібна збудована верф|Нужна построенная верфь|A finished shipyard is needed
 msg.~.ship_cost|Корабель: %1$s колод, %2$s шкіри, %3$s мідяків|Корабль: %1$s брёвен, %2$s кожи, %3$s медяков|Ship: %1$s logs, %2$s leather, %3$s copper
 msg.~.ship_ready|Корабель готовий: спусти його на воду|Корабль готов: спусти его на воду|The ship is ready: launch it on water
-gui.~.today|Зроблено сьогодні|Сделано сегодня|Made today
+gui.~.today|Сьогодні|Сегодня|Today
 msg.~.foreign|Це чуже поселення: його справами керує інший володар.|Это чужое поселение: его делами управляет другой правитель.|This is someone else's settlement.
 msg.~.province_paid|Провінція %s сплатила данину: %s монет.|Провинция %s заплатила дань: %s монет.|Province %s paid tribute: %s coins.
 entity.~.visitor|Гість-покупець|Гость-покупатель|Visiting buyer
@@ -465,3 +465,4 @@ msg.~.ev_fire|Пожежа в %s! Криниці немає — згоріло %
 msg.~.ev_fire_small|У %s спалахнула пожежа, але люди загасили її водою з криниці. Втрачено %s колод.|В %s вспыхнул пожар, но люди потушили его водой из колодца. Потеряно %s брёвен.|A fire in %s was put out; %s logs lost.
 msg.~.ev_sick|У %s ходить хвороба: без лазні в тісноті люди хворіють і сумують.|В %s ходит болезнь: без бани в тесноте люди болеют и грустят.|Sickness in %s: build a bathhouse.
 msg.~.ev_master|До %s зайшов мандрівний коваль і залишив дві залізні сокири.|В %s зашёл странствующий кузнец и оставил два железных топора.|A wandering smith left two iron axes in %s.
+gui.~.exp_hint|Похід: куди · скільки|Поход: куда · сколько|Expedition: where · how many

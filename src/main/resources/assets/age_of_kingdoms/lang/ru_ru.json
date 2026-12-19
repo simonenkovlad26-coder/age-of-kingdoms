@@ -407,7 +407,7 @@
  "msg.age_of_kingdoms.need_shipyard": "Нужна построенная верфь",
  "msg.age_of_kingdoms.ship_cost": "Корабль: %1$s брёвен, %2$s кожи, %3$s медяков",
  "msg.age_of_kingdoms.ship_ready": "Корабль готов: спусти его на воду",
- "gui.age_of_kingdoms.today": "Сделано сегодня",
+ "gui.age_of_kingdoms.today": "Сегодня",
  "msg.age_of_kingdoms.foreign": "Это чужое поселение: его делами управляет другой правитель.",
  "msg.age_of_kingdoms.province_paid": "Провинция %s заплатила дань: %s монет.",
  "entity.age_of_kingdoms.visitor": "Гость-покупатель",
@@ -551,5 +551,6 @@
  "msg.age_of_kingdoms.ev_fire": "Пожар в %s! Колодца нет — сгорело %s брёвен. Построй колодец.",
  "msg.age_of_kingdoms.ev_fire_small": "В %s вспыхнул пожар, но люди потушили его водой из колодца. Потеряно %s брёвен.",
  "msg.age_of_kingdoms.ev_sick": "В %s ходит болезнь: без бани в тесноте люди болеют и грустят.",
- "msg.age_of_kingdoms.ev_master": "В %s зашёл странствующий кузнец и оставил два железных топора."
+ "msg.age_of_kingdoms.ev_master": "В %s зашёл странствующий кузнец и оставил два железных топора.",
+ "gui.age_of_kingdoms.exp_hint": "Поход: куда · сколько"
 }
