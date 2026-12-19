@@ -143,7 +143,7 @@ final class ServerScenario {
                 check(Walls.order(level, s) == null, s.culture.id + " wall ordered r" + Walls.current(s).wallRadius);
             }
             level.setDayTime((level.getDayTime() / 24000 + 1) * 24000 + 300);
-            next(7, 100000);
+            next(7, 45000);
         } else if (phase == 7) {
             boolean all = true;
             for (Settlement s : w.settlements) {
@@ -414,7 +414,7 @@ final class ServerScenario {
 
     private static boolean place(ServerLevel level, WorldState w, Settlement s, BuildingType t) {
         String why = "";
-        for (int r = 18; r < 70; r += 4) for (int a = 0; a < 16; a++) {
+        for (int r = 18; r < 92; r += 4) for (int a = 0; a < 16; a++) {
             BlockPos g = Settlement.surface(level, s.center.offset((int) (Math.cos(a * 0.3927) * r), 0, (int) (Math.sin(a * 0.3927) * r))).below();
             if (!level.isLoaded(g) || !level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
             Direction look = Direction.getApproximateNearest(g.getX() - s.center.getX(), 0, g.getZ() - s.center.getZ());

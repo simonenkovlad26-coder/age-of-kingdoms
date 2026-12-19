@@ -627,7 +627,7 @@ final class LifeGoal extends Goal {
         }
         BlockPos placed = b.buildNext(level());
         // На мурі кладе по кілька блоків за раз, інакше кільце будувалося б тижнями.
-        if (b.type == BuildingType.WALL) for (int k = 0; k < 7 && placed != null && !b.done() && (stuck >= 300 || b.nextPos().closerThan(c.blockPosition(), 10)); k++) {
+        if (b.type == BuildingType.WALL) for (int k = 0; k < 10 && placed != null && !b.done() && (stuck >= 300 || b.nextPos().closerThan(c.blockPosition(), 10)); k++) {
             if (!b.pay(c.settlement.economy.market)) break;
             b.buildNext(level());
         }
