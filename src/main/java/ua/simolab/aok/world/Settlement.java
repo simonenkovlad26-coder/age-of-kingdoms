@@ -364,8 +364,15 @@ public final class Settlement {
         for (CitizenData c : citizens) if (c.job != null && c.res.profession.id().equals("builder") && !c.warrior() && !c.child()) crew.add(c);
         int i = crew.indexOf(who);
         if (i < 0) i = Math.floorMod(who.id.hashCode(), Math.max(1, crew.size()));
-        // Мур — одна велика будова: на ньому можуть працювати всі, хто не має окремої.
-        return open.get(i % open.size());
+        // Мур — одна велика будова: кожна інша будова має свого майстра, а всі решта йдуть на мур.
+        Building wall = null;
+        List<Building> others = new ArrayList<>();
+        for (Building b : open) if (b.type == BuildingType.WALL) wall = b; else others.add(b);
+        if (wall == null) return open.get(i % open.size());
+        // Без муру місто беззахисне: щонайменше половина будівельників (і перший) працює на ньому.
+        int onWall = Math.max(1, (crew.size() + 1) / 2);
+        if (i < onWall || others.isEmpty()) return wall;
+        return others.get((i - onWall) % others.size());
     }
 
     public int count(BuildingType t) { return (int) buildings.stream().filter(b -> b.type == t && b.done()).count(); }
