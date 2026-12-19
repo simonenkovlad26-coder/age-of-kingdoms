@@ -48,6 +48,45 @@ public final class Roads {
         }
     }
 
+    /**
+     * Освітлення: де на території темно (світло нижче 8), ставить ліхтарний стовп.
+     * Так усередині поселення вночі не з'являються монстри, а вулиці видно здалеку.
+     */
+    public static int light(ServerLevel level, Settlement s, int radius) {
+        int placed = 0;
+        BlockPos c = s.buildings.getFirst().center();
+        for (int dx = -radius; dx <= radius; dx += 7) for (int dz = -radius; dz <= radius; dz += 7) {
+            if (dx * dx + dz * dz > radius * radius) continue;
+            BlockPos top = Settlement.surface(level, c.offset(dx + Math.floorMod(dz, 3), 0, dz + Math.floorMod(dx, 3)));
+            if (!level.isLoaded(top) || near(s, top)) continue;
+            if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, top) >= 8) continue;
+            BlockState g = level.getBlockState(top.below());
+            if (!g.isSolid() || !level.getFluidState(top.below()).isEmpty() || !level.getBlockState(top).canBeReplaced()) continue;
+            if (!level.getBlockState(top.above()).isAir() || !level.getBlockState(top.above(2)).isAir()) continue;
+            // Стовп у стилі культури: дерево у півночі та Японії, камінь у римлян, ялина в англійців.
+            BlockState post = switch (s.culture) {
+                case ROMAN -> Blocks.STONE_BRICK_WALL.defaultBlockState();
+                case ENGLISH -> Blocks.SPRUCE_FENCE.defaultBlockState();
+                case JAPANESE -> Blocks.DARK_OAK_FENCE.defaultBlockState();
+                default -> Blocks.SPRUCE_FENCE.defaultBlockState();
+            };
+            level.setBlock(top, post, Block.UPDATE_ALL);
+            level.setBlock(top.above(), post, Block.UPDATE_ALL);
+            level.setBlock(top.above(2), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);
+            placed++;
+        }
+        return placed;
+    }
+
+    /** Не впритул до будівлі, не на стежці й не на мурі. */
+    private static boolean near(Settlement s, BlockPos p) {
+        for (Building b : s.buildings) {
+            if (b.type == BuildingType.WALL) continue;
+            if (b.future().inflatedBy(2).isInside(p) || b.entrance().closerThan(p, 3)) return true;
+        }
+        return false;
+    }
+
     private static boolean inside(Settlement s, BlockPos p) {
         for (Building b : s.buildings) if (b.type != BuildingType.WALL && b.bounds().isInside(p)) return true;
         return false;

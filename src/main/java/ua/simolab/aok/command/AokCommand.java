@@ -88,10 +88,124 @@ public final class AokCommand {
                     Track.start(p, s != null ? s.center : site.pos, s != null ? s.name : site.culture.title().getString());
                     return 1;
                 })))
+                .then(Commands.literal("governor").then(Commands.argument("town", StringArgumentType.word())
+                        .then(Commands.literal("npc").executes(c -> governor(c, null, -1))
+                                .then(Commands.argument("pick", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> governor(c, null, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "pick")))))
+                        .then(Commands.literal("player").then(Commands.argument("player", EntityArgument.player()).executes(c -> governor(c, EntityArgument.getPlayer(c, "player"), 0))))))
+                .then(Commands.literal("aid").then(Commands.argument("town", StringArgumentType.word()).then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100000)).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Settlement to = WorldState.get(c.getSource().getServer()).byId(ua.simolab.aok.world.Governor.parse(StringArgumentType.getString(c, "town")));
+                    if (to == null || !to.isMember(p)) {
+                        c.getSource().sendFailure(text("no_settlement"));
+                        return 0;
+                    }
+                    Component r = ua.simolab.aok.world.Governor.aid(c.getSource().getLevel(), p, to, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "amount"));
+                    c.getSource().sendSuccess(() -> r, false);
+                    WorldState.get(c.getSource().getServer()).setDirty();
+                    return 1;
+                }))))
+                .then(Commands.literal("towns").executes(c -> {
+                    // Усі мої міста: де вони, хто ними править, скільки людей і грошей.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    int n = 0;
+                    for (Settlement s : WorldState.get(c.getSource().getServer()).settlements) {
+                        if (!s.isMember(p)) continue;
+                        net.minecraft.network.chat.MutableComponent line = Component.literal("• " + s.name + " — ").append(Track.where(p.blockPosition(), s.center))
+                                .append(Component.literal(", " + s.civilians() + " ос., " + s.economy.treasury + " ¤"));
+                        if (s.governorName != null && s.governor != null) line.append(Component.literal(", ")).append(text("gov_short", s.governorName));
+                        else if (s.provinceOf != null) line.append(Component.literal(" ")).append(Settlement.text("gov_npc").withStyle(st -> st.withColor(0x7EC850).withUnderlined(true)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/aok governor " + s.id + " npc"))));
+                        if (s.governor != null) line.append(Component.literal(" ")).append(Settlement.text("gov_aid").withStyle(st -> st.withColor(0xE8C25A).withUnderlined(true)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/aok aid " + s.id + " 200"))));
+                        c.getSource().sendSuccess(() -> line, false);
+                        n++;
+                    }
+                    return n;
+                }))
+                .then(Commands.literal("squads").executes(c -> squads(c)))
+                .then(Commands.literal("squad").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 2))
+                        .then(Commands.literal("commander").executes(c -> squad(c, "commander", -1, null, false))
+                                .then(Commands.argument("pick", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> squad(c, "commander", com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "pick"), null, false))))
+                        .then(Commands.literal("add").then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-200, 200)).executes(c -> squad(c, "add", com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "count"), null, false))))
+                        .then(Commands.literal("targets").executes(c -> squad(c, "targets", 0, null, false)))
+                        .then(Commands.literal("land").then(Commands.argument("town", StringArgumentType.word()).executes(c -> squad(c, "send", 0, StringArgumentType.getString(c, "town"), false))))
+                        .then(Commands.literal("sea").then(Commands.argument("town", StringArgumentType.word()).executes(c -> squad(c, "send", 0, StringArgumentType.getString(c, "town"), true))))))
                 .then(Commands.literal("raid").requires(s -> s.hasPermission(2)).executes(c -> {
                     Settlement s = own(c);
                     return s == null ? 0 : s.raid(c.getSource().getServer().overworld());
                 })));
+    }
+
+    private static int governor(CommandContext<CommandSourceStack> c, ServerPlayer who, int pick) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        Settlement s = WorldState.get(c.getSource().getServer()).byId(ua.simolab.aok.world.Governor.parse(StringArgumentType.getString(c, "town")));
+        if (s == null) {
+            c.getSource().sendFailure(text("no_settlement"));
+            return 0;
+        }
+        Component e = ua.simolab.aok.world.Governor.appoint(c.getSource().getLevel(), s, p, who, pick);
+        if (e != null) c.getSource().sendFailure(e);
+        WorldState.get(c.getSource().getServer()).setDirty();
+        return e == null ? 1 : 0;
+    }
+
+    private static net.minecraft.network.chat.MutableComponent btn(String key, String cmd, int color) {
+        return Settlement.text(key).withStyle(st -> st.withColor(color).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand(cmd)));
+    }
+
+    /** Список загонів із кнопками: полководець, +10 воїнів, −10, цілі. */
+    private static int squads(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        Settlement s = own(c);
+        if (s == null) return 0;
+        for (ua.simolab.aok.world.Squad q : s.squads) {
+            int n = q.index;
+            c.getSource().sendSuccess(() -> q.status(s), false);
+            if (q.state == ua.simolab.aok.world.Squad.State.HOME) c.getSource().sendSuccess(() -> Component.literal("   ")
+                    .append(btn(q.commander == null ? "sq_cmd" : "sq_cmd_change", "/aok squad " + n + " commander", 0x7EC850)).append(Component.literal(" "))
+                    .append(btn("sq_add", "/aok squad " + n + " add 10", 0x7AB8E8)).append(Component.literal(" "))
+                    .append(btn("sq_remove", "/aok squad " + n + " add -10", 0xB0A080)).append(Component.literal(" "))
+                    .append(btn("sq_targets", "/aok squad " + n + " targets", 0xE8C25A)), false);
+        }
+        int free = (int) s.citizens.stream().filter(d -> d.warrior() && !d.away && !s.inSquad(d.id)).count();
+        c.getSource().sendSuccess(() -> text("sq_free", free), false);
+        return 1;
+    }
+
+    private static int squad(CommandContext<CommandSourceStack> c, String what, int arg, String town, boolean sea) throws CommandSyntaxException {
+        Settlement s = own(c);
+        if (s == null) return 0;
+        var level = c.getSource().getLevel();
+        ua.simolab.aok.world.Squad q = s.squads.get(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "n") - 1);
+        WorldState w = WorldState.get(c.getSource().getServer());
+        Component r = null;
+        switch (what) {
+            case "commander" -> {
+                if (arg < 0) q.offer(level, s);
+                else r = q.appoint(level, s, arg);
+            }
+            case "add" -> r = q.assign(s, arg);
+            case "targets" -> {
+                // Цілі — знайдені міста держав: кнопки «суходолом» і «морем», з днями дороги.
+                for (Settlement e : w.settlements) {
+                    if (e.owner.equals(s.owner) || !States.CROWN.equals(e.owner)) continue;
+                    int land = q.days(s, e, false), seaDays = q.days(s, e, true);
+                    c.getSource().sendSuccess(() -> Component.literal("  • " + e.name + " (" + e.culture.title().getString() + ", " + (int) ua.simolab.aok.world.Squad.distance(s, e) + " м) ")
+                            .append(btn("sq_land", "/aok squad " + q.index + " land " + e.id, 0xC8A060)).append(Component.literal(" " + land + "д. "))
+                            .append(btn("sq_sea", "/aok squad " + q.index + " sea " + e.id, 0x7AB8E8)).append(Component.literal(" " + seaDays + "д.")), false);
+                }
+            }
+            case "send" -> {
+                Settlement e = w.byId(ua.simolab.aok.world.Governor.parse(town));
+                r = e == null ? text("no_settlement") : q.send(level, s, e, sea);
+            }
+            default -> {}
+        }
+        if (r != null) {
+            Component out = r;
+            c.getSource().sendSuccess(() -> out, false);
+        }
+        w.setDirty();
+        return 1;
     }
 
     private static Component text(String key, Object... args) { return Component.translatable("msg." + AgeOfKingdoms.ID + "." + key, args); }

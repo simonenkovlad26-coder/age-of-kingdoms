@@ -177,8 +177,8 @@ msg.~.wall_max|Мур уже охоплює всю територію|Стена
 msg.~.on_wall|Тут проходить мур|Здесь проходит стена|The wall runs here
 gui.~.tab.army|Дружина|Дружина|Retinue
 gui.~.army|Дружина|Дружина|Retinue
-gui.~.recruit|Набрати|Набрать|Recruit
-gui.~.dismiss|Розпустити|Распустить|Dismiss
+gui.~.recruit|Набір|Набор|Recruit
+gui.~.dismiss|Розпуск|Роспуск|Dismiss
 gui.~.army.follow|За мною|За мной|Follow me
 gui.~.army.home|Додому|Домой|Go home
 gui.~.horn|Ріг|Рог|Horn
@@ -389,3 +389,54 @@ gui.~.exp_people|%s ос.|%s чел.|%s ppl
 gui.~.exp_where|куди|куда|where
 gui.~.exp_who|людей|людей|people
 msg.~.overlap_future|Тут буде тісно: %s після поліпшення розростеться на це місце. Постав трохи далі.|Здесь будет тесно: %s после улучшения разрастётся на это место. Поставь чуть дальше.|Too close: %s will grow here when upgraded.
+msg.~.gov_choose|Хто правитиме містом %s?|Кто будет править городом %s?|Who will rule %s?
+msg.~.gov_npc|[Призначити намісника зі знаті]|[Назначить наместника из знати]|[Appoint a noble governor]
+msg.~.gov_player_hint|або гравця: %s|или игрока: %s|or a player: %s
+msg.~.gov_noble|(намісник)|(наместник)|(governor)
+msg.~.gov_appointed|%s тепер править містом %s: будує, наймає й платить данину сам.|%s теперь правит городом %s: строит, нанимает и платит дань сам.|%s now rules %s on their own.
+msg.~.gov_asks|%s з міста %s просить %s монет на будівлю «%s».|%s из города %s просит %s монет на постройку «%s».|%s of %s asks for %s coins to build %s.
+msg.~.gov_aid|[Допомогти]|[Помочь]|[Help]
+msg.~.gov_built|%s (%s) звів: %s|%s (%s) построил: %s|%s (%s) built: %s
+msg.~.gov_short|править %s|правит %s|ruled by %s
+msg.~.aid_sent|Надіслано %s монет до міста %s.|Отправлено %s монет в город %s.|Sent %s coins to %s.
+msg.~.raid_march|Набіг на %s: %s м. Ворожих вартових: %s. Дружина поруч: %s. Веди її до міста!|Набег на %s: %s м. Вражеских стражей: %s. Дружина рядом: %s. Веди её к городу!|Raid on %s: %s m. Defenders: %s. Your warband: %s.
+msg.~.raid_assault|ШТУРМ %s! %s м до ратуші. Оборонців: %s. Твоїх воїнів: %s. Перебий варту — і місто твоє.|ШТУРМ %s! %s м до ратуши. Защитников: %s. Твоих воинов: %s. Перебей стражу — и город твой.|ASSAULT on %s! %s m to the hall. Defenders: %s. Yours: %s.
+msg.~.gov_pick|[Призначити]|[Назначить]|[Appoint]
+msg.~.perk.architect|Зодчий: будує вдвічі швидше|Зодчий: строит вдвое быстрее|Architect: builds twice as fast
+msg.~.perk.treasurer|Скарбник: щодня поповнює казну|Казначей: каждый день пополняет казну|Treasurer: fills the treasury daily
+msg.~.perk.beloved|Улюбленець народу: люди щасливіші|Любимец народа: люди счастливее|Beloved: people are happier
+msg.~.perk.merchant|Купець: вигідніші каравани|Купец: выгоднее караваны|Merchant: richer caravans
+msg.~.perk.collector|Збирач данини: данина 25%% замість 15%%|Сборщик дани: дань 25%% вместо 15%%|Collector: tribute 25%% instead of 15%%
+msg.~.elder_choose|Селищу %s потрібен староста. Він сам будуватиме й розвиватиме його, а коли чогось забракне — попросить.|Посёлку %s нужен староста. Он сам будет строить и развивать его, а когда чего-то не хватит — попросит.|%s needs an elder who will develop it on their own.
+msg.~.squad_n|Загін %s|Отряд %s|Squad %s
+msg.~.cmd_choose|Хто поведе %s? Обери полководця:|Кто поведёт %s? Выбери полководца:|Who will lead %s?
+msg.~.cmd_appointed|%s веде %s (%s).|%s ведёт %s (%s).|%s leads %s (%s).
+msg.~.cperk.tactician|Тактик: +25%% сили в бою|Тактик: +25%% силы в бою|Tactician: +25%% battle power
+msg.~.cperk.seafarer|Мореплавець: морем у півтора раза швидше|Мореход: морем в полтора раза быстрее|Seafarer: faster by sea
+msg.~.cperk.swift|Швидкий марш: суходолом швидше на 40%%|Быстрый марш: по суше быстрее на 40%%|Swift: faster by land
+msg.~.cperk.iron|Залізний: береже людей, втрати менші|Железный: бережёт людей, потери меньше|Iron: fewer losses
+msg.~.cperk.plunderer|Грабіжник: здобич 45%% замість 30%%|Грабитель: добыча 45%% вместо 30%%|Plunderer: more loot
+msg.~.squad_busy|%s зараз у поході.|%s сейчас в походе.|%s is away.
+msg.~.squad_size|У загоні %s тепер %s воїнів.|В отряде %s теперь %s воинов.|%s now has %s warriors.
+msg.~.squad_need_cmd|Спершу признач полководця для: %s|Сначала назначь полководца для: %s|Appoint a commander for %s first
+msg.~.squad_small|%s замалий: потрібно щонайменше 5 воїнів.|%s слишком мал: нужно хотя бы 5 воинов.|%s needs at least 5 warriors.
+msg.~.squad_need_ship|Морем можна лише з верф'ю.|Морем можно только с верфью.|Sailing needs a shipyard.
+msg.~.squad_sail|%s (%s, %s воїнів) відпливає на %s. Дорога: %s дн.|%s (%s, %s воинов) отплывает на %s. Путь: %s дн.|%s (%s, %s men) sails for %s: %s days.
+msg.~.squad_march|%s (%s, %s воїнів) рушає суходолом на %s. Дорога: %s дн.|%s (%s, %s воинов) идёт по суше на %s. Путь: %s дн.|%s (%s, %s men) marches on %s: %s days.
+msg.~.squad_won|Перемога! %s (%s) розбив %s: здобич %s монет, втрати %s, ворогів полягло %s.|Победа! %s (%s) разбил %s: добыча %s монет, потери %s, врагов пало %s.|Victory! %s (%s) beat %s: %s coins, lost %s, killed %s.
+msg.~.squad_lost|Поразка: %s (%s) відступив від %s. Втрати %s, ворогів полягло %s.|Поражение: %s (%s) отступил от %s. Потери %s, врагов пало %s.|Defeat: %s (%s) fell back from %s. Lost %s, killed %s.
+msg.~.squad_fallen|%s поліг до останнього воїна.|%s пал до последнего воина.|%s fell to the last man.
+msg.~.squad_home|%s (%s) повернувся додому: %s воїнів.|%s (%s) вернулся домой: %s воинов.|%s (%s) is home: %s men.
+msg.~.squad_no_cmd|без полководця|без полководца|no commander
+msg.~.squad_state.home|вдома|дома|home
+msg.~.squad_state.march|у поході|в походе|marching
+msg.~.squad_state.back|повертається|возвращается|returning
+msg.~.sq_cmd|[Обрати полководця]|[Выбрать полководца]|[Pick commander]
+msg.~.sq_cmd_change|[Змінити полководця]|[Сменить полководца]|[Change commander]
+msg.~.sq_add|[+10 воїнів]|[+10 воинов]|[+10 men]
+msg.~.sq_remove|[−10]|[−10]|[−10]
+msg.~.sq_targets|[Цілі походу]|[Цели похода]|[Targets]
+msg.~.sq_land|[Суходолом]|[По суше]|[By land]
+msg.~.sq_sea|[Морем]|[Морем]|[By sea]
+msg.~.sq_free|Вільних воїнів у дружині: %s|Свободных воинов в дружине: %s|Free warriors: %s
+gui.~.squads|Загони|Отряды|Squads

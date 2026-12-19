@@ -226,6 +226,7 @@ public final class States {
     public void captured(ServerLevel level, Settlement s, Settlement by) {
         s.owner = by.owner;
         s.provinceOf = by.id;
+        s.instant = false;
         s.members.clear();
         s.members.addAll(by.members);
         s.army.set(Army.Mode.HOME, null, null, null);
@@ -237,6 +238,8 @@ public final class States {
         s.assign();
         Component m = Settlement.msg(s.capital ? "capital_taken" : "town_taken", s.name, by.name).withStyle(net.minecraft.ChatFormatting.GOLD);
         level.getServer().getPlayerList().broadcastSystemMessage(m, false);
+        // Далеке місто не треба водити за руку: власник призначає намісника.
+        Governor.offer(level, s);
         if (victory) return;
         boolean all = true;
         int capitals = 0;

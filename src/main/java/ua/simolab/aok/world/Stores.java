@@ -49,11 +49,22 @@ public final class Stores {
         }
     }
 
+    /** Де стоять скрині будівлі: шукаємо раз на рівень, далі беремо з пам'яті. */
+    private static final Map<String, List<BlockPos>> SPOTS = new HashMap<>();
+
     private static List<Container> containers(ServerLevel level, Building b) {
+        String key = b.id + "@" + b.level;
+        List<BlockPos> spots = SPOTS.get(key);
+        if (spots == null) {
+            spots = new ArrayList<>();
+            var box = b.bounds();
+            // Скрині стоять на підлозі й трохи вище: верх будівлі (дах) не перебираємо.
+            for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), Math.min(box.maxY(), box.minY() + 4), box.maxZ()))
+                if (level.isLoaded(p) && level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity) spots.add(p.immutable());
+            if (!spots.isEmpty()) SPOTS.put(key, spots);
+        }
         List<Container> out = new ArrayList<>();
-        var box = b.bounds();
-        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()))
-            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof Container c && level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity) out.add(c);
+        for (BlockPos p : spots) if (level.isLoaded(p) && level.getBlockEntity(p) instanceof Container c) out.add(c);
         return out;
     }
 

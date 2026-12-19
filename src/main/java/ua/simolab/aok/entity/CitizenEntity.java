@@ -204,9 +204,20 @@ public final class CitizenEntity extends PathfinderMob {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> target instanceof Player pl && atWarWith(pl)) {
             @Override public boolean canUse() { return isGuard() && settlement != null && ua.simolab.aok.world.States.CROWN.equals(settlement.owner) && super.canUse(); }
         });
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> true) {
+        // На монстра йдуть лише ті, чия ділянка поруч, і не більше трьох: решта тримає свої пости.
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, (target, level) -> mine(target)) {
             @Override public boolean canUse() { return isGuard() && super.canUse(); }
         });
+    }
+
+    /** Пост вартового (ставить LifeGoal); від нього рахується ділянка, яку він боронить. */
+    public BlockPos guardPost;
+
+    private boolean mine(net.minecraft.world.entity.LivingEntity target) {
+        BlockPos home = guardPost != null ? guardPost : blockPosition();
+        if (target.blockPosition().distSqr(home) > 18 * 18) return false;
+        int busy = level().getEntitiesOfClass(CitizenEntity.class, target.getBoundingBox().inflate(24), o -> o != this && o.getTarget() == target).size();
+        return busy < 3;
     }
 
     /** Особистий зсув розпорядку дня, щоб жителі не рухалися натовпом. */

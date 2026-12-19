@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -52,6 +53,13 @@ public final class Settlement {
     /** Наказ дружині. */
     public Army army = new Army();
     public Expedition expedition = new Expedition();
+    /** Ще два загони з власними полководцями, окремо від дружини, яку веде гравець. */
+    public final List<Squad> squads = new ArrayList<>(List.of(new Squad(1), new Squad(2)));
+
+    public boolean inSquad(UUID id) {
+        for (Squad q : squads) if (q.men.contains(id)) return true;
+        return false;
+    }
     /** Що зроблено сьогодні: усім поселенням і кожним жителем. Скидається щоранку. */
     public final Map<String, Integer> madeToday = new TreeMap<>();
     public final Map<UUID, Map<String, Integer>> madeBy = new java.util.HashMap<>();
@@ -68,6 +76,13 @@ public final class Settlement {
     public boolean capital, instant;
     /** Захоплене місто — провінція: щодня платить данину поселенню-переможцю. */
     public UUID provinceOf;
+    /** Хто править містом сам: "npc" (шляхетний житель) або UUID гравця; null — править власник. */
+    public String governor, governorName;
+    /** Накопичені «дні праці» намісника, які він витратить на будівлі, щойно місто завантажиться. */
+    public int govDays;
+    public String governorPerk = "";
+    /** Кандидати в намісники: «ім'я|вміння», поки власник не вибрав. */
+    public final List<String> candidates = new ArrayList<>();
     public int crownPlan;
 
     public Settlement(UUID id, Culture culture, BlockPos center, String name, UUID owner) {
@@ -98,21 +113,34 @@ public final class Settlement {
         assign();
     }
 
-    /** Імена не повторюються: до імені додається родове ім'я чи прізвисько за звичаєм культури. */
-    private String uniqueName(RandomSource random, boolean female) {
+    private static final String[] EN_BY = {"Смит", "Миллер", "Купер", "Тейлор", "Флетчер", "Тёрнер", "Бейкер", "Тэтчер", "Карвер", "Фишер", "Вуд", "Хилл", "Брук",
+            "Шеппард", "Мейсон", "Картер", "Райт", "Уокер", "Кук", "Чендлер", "Пайпер", "Хантер", "Ферриер", "Тэннер", "Бауэр", "Ли", "Грин", "Блэквуд", "Эшфорд", "Торнтон"};
+    private static final String[] RO_BY = {"Максим", "Руф", "Север", "Галл", "Феликс", "Луп", "Сабин", "Красс", "Цинна", "Бальб", "Варрон", "Лентул", "Мурена", "Нерва",
+            "Приск", "Агрикола", "Сципион", "Метелл", "Брут", "Катон", "Цицерон", "Фронтон", "Сенека", "Лонгин", "Паулин", "Корвин", "Флакк", "Регул", "Гемин", "Вер"};
+    private static final String[] JA_BY = {"Ямада", "Танака", "Сато", "Кобаяси", "Мацумото", "Иноуэ", "Кимура", "Симидзу", "Хаяси", "Мурата", "Фудзита", "Икэда", "Ногути",
+            "Сакаи", "Огава", "Такэда", "Уэсуги", "Ода", "Датэ", "Ходзё", "Мори", "Сайто", "Маэда", "Имагава", "Сумитомо", "Акэти", "Кикути", "Асано", "Хонда", "Ии"};
+    private static final String[] NORD_NICK = {"Сильный", "Рыжий", "Смелый", "Тихий", "Высокий", "Мудрый", "Быстрый", "Железнобокий", "Белый", "Чёрный",
+            "Медвежья Лапа", "Ворон", "Скальд", "Кузнец", "Морской", "Одноглазый", "Весёлый", "Седой", "Волчий", "Громкий"};
+
+    /** Повне ім'я одразу й без повторів: ім'я + по батькові / прізвище / родове ім'я за звичаєм культури. */
+    public String uniqueName(RandomSource random, boolean female) {
         java.util.Set<String> taken = new HashSet<>();
         for (CitizenData o : citizens) taken.add(o.res.name);
-        String n = culture.randomName(random, female);
-        for (int i = 0; i < 30 && taken.contains(n); i++) {
+        String n = "";
+        for (int i = 0; i < 40; i++) {
             String first = culture.randomName(random, female);
-            String[] by = switch (culture) {
-                case NORD -> new String[] {culture.randomName(random, false) + (female ? "сдоттір" : "сон")};
-                case ENGLISH -> new String[] {"Сміт", "Міллер", "Купер", "Тейлор", "Флетчер", "Тернер", "Бейкер", "Тетчер", "Карвер", "Фішер", "Вуд", "Хілл", "Брук", "Шеперд", "Мейсон"};
-                case ROMAN -> new String[] {"Максим", "Руф", "Север", "Галл", "Фелікс", "Луп", "Сабін", "Красс", "Цинна", "Бальб", "Варрон", "Лентул", "Мурена", "Нерва", "Пріск"};
-                case JAPANESE -> new String[] {"Ямада", "Танака", "Сато", "Кобаяші", "Мацумото", "Інуе", "Кімура", "Шімідзу", "Хаяші", "Мурата", "Фуджіта", "Ікеда", "Ногучі", "Сакаї", "Оґава"};
+            n = switch (culture) {
+                case NORD -> {
+                    String father = culture.randomName(random, false);
+                    // Чоловіки — «син Гуннара», жінки — «дочка»; інколи прізвисько замість цього.
+                    if (!female && random.nextInt(4) == 0) yield first + " " + NORD_NICK[random.nextInt(NORD_NICK.length)];
+                    yield first + " " + father + (female ? "сдоттир" : "сон");
+                }
+                case ENGLISH -> first + " " + EN_BY[random.nextInt(EN_BY.length)];
+                case ROMAN -> first + " " + RO_BY[random.nextInt(RO_BY.length)];
+                case JAPANESE -> JA_BY[random.nextInt(JA_BY.length)] + " " + first;
             };
-            String b = by[random.nextInt(by.length)];
-            n = culture == Culture.JAPANESE ? b + " " + first : first + " " + b;
+            if (!taken.contains(n)) break;
         }
         return n;
     }
@@ -290,6 +318,7 @@ public final class Settlement {
 
     public void removeCitizen(CitizenData c) {
         citizens.remove(c);
+        for (Squad q : squads) q.men.remove(c.id);
         economy.residents.remove(c.res);
         assign();
     }
@@ -390,6 +419,10 @@ public final class Settlement {
             out.addAll(w);
         }
         for (Building b : buildings) if (b.type == BuildingType.WATCHTOWER && b.done()) out.addAll(b.toWorld(b.print().posts));
+        // Кожен вартовий має свою ділянку: склади й ринок, потім житлові квартали, потім чотири сторони світу.
+        for (Building b : buildings) if (b.done() && (b.type == BuildingType.WAREHOUSE || b.type == BuildingType.GRANARY || b.type == BuildingType.MARKET)) out.add(b.entrance().relative(b.front, 2));
+        for (Building b : buildings) if (b.done() && b.type == BuildingType.HOUSE && Math.floorMod(b.id.hashCode(), 3) == 0) out.add(b.entrance().relative(b.front, 3));
+        if (wall == null || !wall.done()) for (Direction d : Direction.Plane.HORIZONTAL) out.add(hall.center().relative(d, 30));
         return out;
     }
 
@@ -488,6 +521,10 @@ public final class Settlement {
         if (instant) buildInstantly(level);
         if (live) visitors(level);
         if (live && liveTicks % 100 == 0) Stores.sync(level, this);
+        if (live && liveTicks % 1200 == 600) Roads.light(level, this, territory());
+        if (live && liveTicks % 20 == 7) keepMonstersOut(level);
+        if (live) Governor.tick(level, this, liveTicks);
+        if (level.getGameTime() % 40 == 0) raidReport(level);
         // Ратуша зводиться сама: засновники прийшли з готовим планом.
         Building hall = buildings.getFirst();
         if (!hall.done() && hall.level == 1) {
@@ -561,6 +598,39 @@ public final class Settlement {
         level.playSound(null, b.center(), SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 1f);
     }
 
+    /** Ватажку набігу щодві секунди: куди, скільки лишилось, скільки ворогів боронить і скільки своїх при ньому. */
+    private void raidReport(ServerLevel level) {
+        if (army.mode != Army.Mode.RAID || army.player == null) return;
+        ServerPlayer p = level.getServer().getPlayerList().getPlayer(army.player);
+        Settlement enemy = WorldState.get(level.getServer()).byId(army.target);
+        if (p == null || enemy == null) return;
+        BlockPos hall = enemy.buildings.getFirst().entrance();
+        int dist = (int) Math.sqrt(p.blockPosition().distSqr(hall));
+        var box = new net.minecraft.world.phys.AABB(hall).inflate(40, 16, 40);
+        int foes = level.getEntitiesOfClass(CitizenEntity.class, box, o -> o.settlement == enemy && o.isGuard() && o.isAlive()).size();
+        int mine = level.getEntitiesOfClass(CitizenEntity.class, p.getBoundingBox().inflate(48), o -> o.settlement == this && o.isWarrior()).size();
+        p.displayClientMessage(msg(dist > 60 ? "raid_march" : "raid_assault", enemy.name, dist, foes, mine).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+    }
+
+    /** Межа «своєї» землі: мур із запасом, а без муру — за розміром поселення. */
+    public int territory() {
+        Building wall = Walls.current(this);
+        return wall != null && wall.done() ? wall.wallRadius - 2 : 28 + stage * 12;
+    }
+
+    /**
+     * Усередині поселення монстри не народжуються: щойно поява в темному кутку — і її не стало.
+     * Ті, що прийшли ззовні, лишаються вартовим.
+     */
+    private void keepMonstersOut(ServerLevel level) {
+        int r = territory();
+        BlockPos c = buildings.getFirst().center();
+        var box = new net.minecraft.world.phys.AABB(c).inflate(r, 48, r);
+        for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, box,
+                m -> m.tickCount < 30 && !(m instanceof BanditEntity) && !m.isPersistenceRequired() && m.blockPosition().distSqr(c) < (long) r * r))
+            m.discard();
+    }
+
     private void newDay(ServerLevel level, double offline) {
         effects();
         economy.tickDay(offline);
@@ -568,12 +638,14 @@ public final class Settlement {
         for (CitizenData c : citizens) if (c.res.profession.id().equals("guard") && !economy.spend("guards", Math.max(1, economy.wage / 2))) break;
         madeToday.clear();
         madeBy.clear();
+        Governor.day(level, this);
+        for (Squad q : squads) q.dayPassed(level, this);
         expedition.dayPassed(level, this);
         if (provinceOf != null) {
             Settlement lord = WorldState.get(level.getServer()).byId(provinceOf);
             if (lord == null || !lord.owner.equals(owner)) provinceOf = null;
             else {
-                long pay = Math.min(economy.treasury, Math.max(20, economy.treasury * 15 / 100));
+                long pay = Math.min(economy.treasury, Math.max(20, economy.treasury * ("collector".equals(governorPerk) ? 25 : 15) / 100));
                 if (pay > 0 && economy.spend("tribute", pay)) {
                     lord.economy.earn("tribute", pay);
                     lord.tell(level, msg("province_paid", name, pay));
@@ -704,8 +776,17 @@ public final class Settlement {
         t.putBoolean("raid_today", raidToday);
         t.put("army", army.save());
         t.put("expedition", expedition.save());
+        ListTag sq = new ListTag();
+        for (Squad q : squads) sq.add(q.save());
+        t.put("squads", sq);
         t.putBoolean("capital", capital);
         if (provinceOf != null) t.putString("province_of", provinceOf.toString());
+        if (governor != null) {
+            t.putString("governor", governor);
+            t.putString("governor_name", governorName == null ? "" : governorName);
+            t.putInt("gov_days", govDays);
+            t.putString("gov_perk", governorPerk);
+        }
         t.putBoolean("instant", instant);
         t.putInt("crown_plan", crownPlan);
         SettlementEconomy.State s = economy.save();
@@ -745,8 +826,14 @@ public final class Settlement {
         s.raidToday = t.getBooleanOr("raid_today", false);
         s.army = Army.load(t.getCompoundOrEmpty("army"));
         s.expedition = Expedition.load(t.getCompoundOrEmpty("expedition"));
+        ListTag sq = t.getListOrEmpty("squads");
+        for (int i = 0; i < Math.min(2, sq.size()); i++) s.squads.set(i, Squad.load(i + 1, sq.getCompoundOrEmpty(i)));
         s.capital = t.getBooleanOr("capital", false);
         t.getString("province_of").ifPresent(u -> s.provinceOf = UUID.fromString(u));
+        s.governor = t.getString("governor").orElse(null);
+        s.governorName = t.getStringOr("governor_name", "");
+        s.govDays = t.getIntOr("gov_days", 0);
+        s.governorPerk = t.getStringOr("gov_perk", "");
         s.instant = t.getBooleanOr("instant", false);
         s.crownPlan = t.getIntOr("crown_plan", 0);
         CompoundTag e = t.getCompoundOrEmpty("economy");

@@ -68,7 +68,8 @@ final class LifeGoal extends Goal {
         // Кожен живе за своїм годинником: прокидаються й ідуть на роботу не всі разом.
         long t = Math.floorMod(level().getDayTime() - c.shift(), 24000L);
         boolean guard = c.isGuard();
-        boolean night = t >= 13500 && t < 23300;
+        // Мирні йдуть додому із заходом сонця, щоб не застала ніч на вулиці.
+        boolean night = t >= (c.isGuard() ? 13500 : 11800) && t < 23300;
         boolean warrior = c.isWarrior();
         boolean marching = warrior && c.settlement.army.mode != ua.simolab.aok.world.Army.Mode.HOME;
         if (night && (!guard || warrior && !marching)) {
@@ -230,6 +231,9 @@ final class LifeGoal extends Goal {
             int slot = i < 0 ? -1 : Math.floorMod(i + shift, Math.max(posts.size(), guards.size()));
             // Кому поста не вистачило, той обходить поселення.
             myPost = slot >= 0 && slot < posts.size() ? posts.get(slot) : null;
+            // Пост на землі (біля складу, на околиці) ставимо на справжню поверхню.
+            if (myPost != null && (!level().getBlockState(myPost.below()).isSolid() || level().getBlockState(myPost).isSolid())) myPost = Settlement.surface(level(), myPost);
+            c.guardPost = myPost;
         }
         // Спершу закінчити підйом чи спуск драбиною.
         if (climb()) return;
@@ -373,6 +377,11 @@ final class LifeGoal extends Goal {
 
     private void army(boolean day) {
         var a = c.settlement.army;
+        // Воїни окремих загонів чекають наказу свого полководця в таборі, а не йдуть за гравцем.
+        if (c.settlement.inSquad(c.data.id)) {
+            train(day);
+            return;
+        }
         net.minecraft.server.level.ServerPlayer leader = a.player == null ? null : level().getServer().getPlayerList().getPlayer(a.player);
         if (leader != null && leader.level() != level()) leader = null;
         switch (a.mode) {

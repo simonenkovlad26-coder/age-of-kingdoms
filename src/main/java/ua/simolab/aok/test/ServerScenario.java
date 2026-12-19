@@ -274,6 +274,13 @@ final class ServerScenario {
                 check(dip.status(a.owner, CAPITAL.culture) == ua.simolab.aok.world.Diplomacy.Status.PEACE, "peace made");
                 a.plunder(level, CAPITAL);
                 check(a.owner.equals(CAPITAL.owner), "capital captured");
+                // 0.9: намісник із трьох кандидатів, кожен зі своїм умінням; провінція платить данину.
+                check(CAPITAL.candidates.size() == 3 && CAPITAL.provinceOf != null, "governor candidates offered " + CAPITAL.candidates);
+                ua.simolab.aok.world.Governor.appoint(level, CAPITAL, null, null, 1);
+                check("npc".equals(CAPITAL.governor) && !CAPITAL.governorPerk.isEmpty(), "governor appointed: " + CAPITAL.governorName + " / " + CAPITAL.governorPerk);
+                java.util.Set<String> names = new java.util.HashSet<>();
+                for (var c : CAPITAL.citizens) names.add(c.res.name);
+                check(names.size() == CAPITAL.citizens.size(), "names unique " + names.size() + "/" + CAPITAL.citizens.size());
             }
             // 0.7: похід.
             Settlement e = w.settlements.get(1);

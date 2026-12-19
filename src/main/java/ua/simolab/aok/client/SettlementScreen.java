@@ -185,8 +185,15 @@ public final class SettlementScreen extends Screen {
             }
             case "army" -> {
                 if (!manage()) break;
-                board(288, 90, 88, 13, gui("recruit"), false, () -> ask("recruit", "", 1));
-                board(288, 105, 88, 13, gui("dismiss"), false, () -> ask("dismiss", "", 1));
+                board(288, 90, 43, 13, gui("recruit"), false, () -> ask("recruit", "", 1));
+                board(333, 90, 43, 13, gui("dismiss"), false, () -> ask("dismiss", "", 1));
+                // Окремі загони з полководцями: керування в чаті кнопками.
+                board(288, 105, 88, 13, gui("squads"), false, () -> {
+                    if (minecraft != null && minecraft.player != null) {
+                        minecraft.player.connection.sendCommand("aok squads");
+                        onClose();
+                    }
+                });
                 board(288, 124, 88, 13, gui("army.follow"), false, () -> ask("army", "follow", 1));
                 board(288, 139, 88, 13, gui("army.home"), false, () -> ask("army", "home", 1));
                 board(288, 158, 43, 13, gui("horn"), false, () -> ask("horn", "", 1));

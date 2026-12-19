@@ -129,6 +129,16 @@ public final class WorldState extends SavedData {
         settlements.add(s);
         setDirty();
         s.tell(level, Settlement.msg("founded", s.name));
+        // Хто вже виростив місто, може заснувати селище й віддати його старості: воно розвиватиметься саме.
+        if (!States.CROWN.equals(owner)) {
+            Settlement mother = null;
+            for (Settlement o : settlements) if (o != s && o.owner.equals(owner) && o.stage >= 2 && (mother == null || o.stage > mother.stage)) mother = o;
+            if (mother != null) {
+                s.provinceOf = mother.id;
+                s.members.addAll(mother.members);
+                Governor.offer(level, s, true);
+            }
+        }
         return null;
     }
 
