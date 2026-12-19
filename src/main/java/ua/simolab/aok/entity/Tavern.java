@@ -51,7 +51,7 @@ public final class Tavern {
             }
         }
         BlockPos e = b.entrance().relative(b.front, 2 + r.nextInt(4));
-        return Settlement.surface(level, e.relative(b.front.getClockWise(), r.nextInt(9) - 4));
+        return Settlement.surface((ServerLevel) level, e.relative(b.front.getClockWise(), r.nextInt(9) - 4));
     }
 
     private static final String[] TOAST = {"drunk", "drunk", "drunk", "toast", "song"};
