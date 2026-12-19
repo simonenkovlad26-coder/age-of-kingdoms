@@ -140,6 +140,14 @@ public final class SiegeEntity extends PathfinderMob {
         if (shotAgo < 1000) shotAgo++;
         if (tickCount % 5 == 0) entityData.set(SHOT, shotAgo);
         if (tickCount % 20 == 0) refillCrew(s);
+        // Опинилось на даху чи стіні (зіштовхнули, чи впало з пагорба) — з'їжджає на землю поруч.
+        if (tickCount % 100 == 0 && onGround()) {
+            BlockState under = level.getBlockState(blockPosition().below());
+            if (under.is(net.minecraft.tags.BlockTags.STAIRS) || under.is(net.minecraft.tags.BlockTags.SLABS) || under.is(net.minecraft.tags.BlockTags.PLANKS) || under.is(net.minecraft.tags.BlockTags.LOGS)) {
+                BlockPos g = ground(level, blockPosition().offset(getRandom().nextInt(9) - 4, 0, getRandom().nextInt(9) - 4));
+                if (Math.abs(g.getY() - getY()) > 2) teleportTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5);
+            }
+        }
         int ready = crew.size();
         entityData.set(CREW, ready);
         boolean manned = ready * 2 >= kind().crew;
@@ -184,8 +192,35 @@ public final class SiegeEntity extends PathfinderMob {
             if (p != null && p.level() == level && distanceToSqr(p) > 12 * 12) return p.blockPosition();
             return null;
         }
+        BlockPos spot = parking(s);
+        return spot;
+    }
+
+    /** Місце в осадному дворі (за номером знаряддя); без двору — біля казарми, на землі. */
+    public int slot;
+
+    public BlockPos parking(Settlement s) {
+        Building yard = s.buildings.stream().filter(x -> x.type == BuildingType.SIEGE_YARD && x.done()).findFirst().orElse(null);
+        if (yard != null) {
+            List<BlockPos> spots = yard.toWorld(yard.print().work);
+            if (!spots.isEmpty()) return spots.get(Math.floorMod(slot, spots.size()));
+        }
         Building b = s.buildings.stream().filter(x -> x.type == BuildingType.BARRACKS && x.done()).findFirst().orElse(s.buildings.getFirst());
-        return Settlement.surface(level, b.entrance().relative(b.front, 6));
+        return ground((ServerLevel) level(), b.entrance().relative(b.front, 8).relative(b.front.getClockWise(), slot * 4 - 4));
+    }
+
+    /** Земля під ногами, а не дах: спускаємось крізь будівлі до першої трави/землі/каменю під відкритим небом. */
+    public static BlockPos ground(ServerLevel level, BlockPos at) {
+        BlockPos p = Settlement.surface(level, at);
+        for (int i = 0; i < 24; i++) {
+            BlockState below = level.getBlockState(p.below());
+            boolean natural = below.is(net.minecraft.tags.BlockTags.DIRT) || below.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+                    || below.is(net.minecraft.world.level.block.Blocks.DIRT_PATH) || below.is(net.minecraft.world.level.block.Blocks.GRAVEL) || below.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                    || below.is(net.minecraft.world.level.block.Blocks.SAND) || below.is(net.minecraft.world.level.block.Blocks.COBBLESTONE);
+            if (natural) return p;
+            p = p.below();
+        }
+        return Settlement.surface(level, at);
     }
 
     /** Ворог поруч: місто, на яке набіг, або місто держави, з якою війна. */
@@ -389,12 +424,14 @@ public final class SiegeEntity extends PathfinderMob {
         out.putString("aok_culture", entityData.get(CULTURE));
         if (home != null) out.putString("aok_home", home.toString());
         out.putString("aok_order", order.name());
+        out.putInt("aok_slot", slot);
     }
 
     @Override protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
         entityData.set(CULTURE, in.getStringOr("aok_culture", Culture.NORD.id));
         in.getString("aok_home").ifPresent(s -> home = UUID.fromString(s));
+        slot = in.getIntOr("aok_slot", 0);
         try {
             order = Order.valueOf(in.getStringOr("aok_order", "HOME"));
         } catch (IllegalArgumentException e) {

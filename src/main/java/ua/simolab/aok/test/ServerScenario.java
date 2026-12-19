@@ -212,6 +212,10 @@ final class ServerScenario {
             check(g0.emeralds() == g0.emeraldCap() && g0.economy.treasury == coins0 + 450, "emerald cap " + g0.emeralds() + "/" + g0.emeraldCap() + " overflow to coins " + (g0.economy.treasury - coins0));
             check(g0.spendEmeralds(2) && g0.emeralds() == g0.emeraldCap() - 2, "emeralds can be spent");
             check(ModContent.LEGENDARY.size() == 4 && ModContent.ROYAL_EMERALD.isPresent(), "legendary weapons registered");
+            // 0.12: набіг хвилями стартує й показує смугу; мур із одними головними воротами.
+            g0.startAssault(level);
+            check(g0.assaultActive(), "wave raid started");
+            check(Settlement.jobs(g0.buildings.getFirst()) >= 2, "town hall gives several builder jobs");
             int r0 = 30;
             var cells0 = Walls.cells(r0);
             int[] fl = new int[cells0.size()], tp = new int[cells0.size()];
@@ -296,7 +300,7 @@ final class ServerScenario {
                 long near = CAPITAL.citizens.stream().filter(d -> d.warrior() && CitizenEntity.live(d.id) != null
                         && w.settlements.stream().anyMatch(x -> a.owner.equals(x.owner) && x != CAPITAL && CitizenEntity.live(d.id).blockPosition().distSqr(x.center) < 150 * 150)).count();
                 log("campaign: {} raiders near {}, {} warriors left in the capital, {} treasury", near, a.name, CAPITAL.warriors(), a.economy.treasury);
-                check(near > 0 || CAPITAL.warriors() < 60, "raiders reached the realm or fell fighting");
+                check(near > 0 || CAPITAL.warriors() < 80, "raiders reached the realm or fell fighting");
                 var dip = w.diplomacy;
                 dip.get(a.owner, CAPITAL.culture).attitude = 0;
                 dip.act(level, w, a, CAPITAL.culture, "peace");
@@ -310,6 +314,9 @@ final class ServerScenario {
                 java.util.Set<String> names = new java.util.HashSet<>();
                 for (var c : CAPITAL.citizens) names.add(c.res.name);
                 check(names.size() == CAPITAL.citizens.size(), "names unique " + names.size() + "/" + CAPITAL.citizens.size());
+                // 0.12: захоплене місто під гербом переможця; столиця держави — велика.
+                check(CAPITAL.arms() == a.culture, "captured town flies the winner's arms: " + CAPITAL.arms());
+                check(CAPITAL.stage >= 3 && CAPITAL.buildings.size() >= 25, "state capital is large: " + CAPITAL.buildings.size() + " buildings");
             }
             // 0.7: похід.
             Settlement e = w.settlements.get(1);

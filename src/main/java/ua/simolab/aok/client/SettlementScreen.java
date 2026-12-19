@@ -37,7 +37,7 @@ public final class SettlementScreen extends Screen {
     private static final int GOLD = 0xFFEEBF5E;
     private static final int GREEN = 0xFFA9CF74;
     private static final int RED = 0xFFE58A6C;
-    private static final String[] TABS = {"overview", "people", "economy", "build", "army", "diplo"};
+    private static final String[] TABS = {"overview", "people", "economy", "build", "army", "chiefs", "diplo"};
 
     private CompoundTag data;
     private int tab;
@@ -182,6 +182,23 @@ public final class SettlementScreen extends Screen {
                     board(288, 191, 88, 13, gui("emeralds", data.getIntOr("gems", 0)), false, () -> chat("aok emeralds"));
                 }
             }
+            case "chiefs" -> {
+                if (!manage()) break;
+                ListTag sq = data.getListOrEmpty("squads");
+                for (int i = 0; i < sq.size(); i++) {
+                    CompoundTag q = sq.getCompoundOrEmpty(i);
+                    int n = q.getIntOr("index", i + 1), y = 90 + i * 56;
+                    boolean home = q.getStringOr("state", "home").equals("home");
+                    board(288, y, 88, 13, gui(q.getStringOr("commander", "").isEmpty() ? "chief_pick" : "chief_change"), false, () -> chat("aok squad " + n + " commander"));
+                    if (home) {
+                        board(288, y + 15, 43, 13, n("+10"), false, () -> chat("aok squad " + n + " add 10"));
+                        board(333, y + 15, 43, 13, n("−10"), false, () -> chat("aok squad " + n + " add -10"));
+                        board(288, y + 30, 43, 13, gui(q.getBooleanOr("led", false) ? "chief_unlead" : "chief_lead"), false, () -> chat("aok squad " + n + " lead"));
+                        board(333, y + 30, 43, 13, gui("chief_targets"), false, () -> chat("aok squad " + n + " targets"));
+                    }
+                }
+                board(98, 200, 120, 12, gui("chief_famous"), false, () -> chat("aok emeralds"));
+            }
             case "diplo" -> {
                 if (!manage()) break;
                 ListTag l = data.getListOrEmpty("diplomacy");
@@ -206,20 +223,23 @@ public final class SettlementScreen extends Screen {
                 board(333, 105, 43, 13, gui("siege"), false, () -> chat("aok siege"));
                 board(288, 124, 88, 13, gui("army.follow"), false, () -> ask("army", "follow", 1));
                 board(288, 139, 88, 13, gui("army.home"), false, () -> ask("army", "home", 1));
-                board(288, 158, 43, 13, gui("horn"), false, () -> ask("horn", "", 1));
-                board(333, 158, 43, 13, gui("ship"), false, () -> ask("ship", "", 1));
+                // Рог лишився предметом; у меню — лише корабель.
+                board(288, 158, 88, 13, gui("ship"), false, () -> ask("ship", "", 1));
                 if (data.getIntOr("exp_left", -1) < 0) {
                     String[] dirs = {"n", "e", "s", "w"};
-                    board(288, 188, 28, 13, gui("dir_short." + dirs[Math.floorMod(data.getIntOr("exp_dir", 0), 4)]), false, () -> ask("exp_dir", "", 1));
-                    board(318, 188, 24, 13, gui("exp_people", data.getIntOr("exp_size", 30)), false, () -> ask("exp_size", "", 1));
-                    board(344, 188, 32, 13, gui("exp_go"), false, () -> ask("exp_go", "", 1));
+                    // Похід: перший рядок — куди (клік міняє сторону світу), другий — скільки людей і «Іти».
+                    board(288, 174, 88, 13, gui("exp_to", gui("dir_long." + dirs[Math.floorMod(data.getIntOr("exp_dir", 0), 4)])), false, () -> ask("exp_dir", "", 1));
+                    board(288, 189, 43, 13, gui("exp_people", data.getIntOr("exp_size", 30)), false, () -> ask("exp_size", "", 1));
+                    board(333, 189, 43, 13, gui("exp_go"), false, () -> ask("exp_go", "", 1));
                 }
                 ListTag l = data.getListOrEmpty("targets");
                 for (int i = 0; i < Math.min(4, l.size()); i++) {
                     CompoundTag e = l.getCompoundOrEmpty(i);
                     boolean own = e.getBooleanOr("own", false);
                     String tid = e.getStringOr("id", "");
-                    board(222, 152 + i * 13, 50, 12, gui(own ? "defend" : "raid"), false, () -> ask("army", (own ? "defend:" : "raid:") + tid, 1));
+                    // Куди вже пішла дружина — там кнопка «Відкликати».
+                    if (e.getBooleanOr("active", false)) board(222, 152 + i * 13, 50, 12, gui("recall"), false, () -> ask("army", "home", 1));
+                    else board(222, 152 + i * 13, 50, 12, gui(own ? "defend" : "raid"), false, () -> ask("army", (own ? "defend:" : "raid:") + tid, 1));
                 }
             }
             case "build" -> {
@@ -297,7 +317,7 @@ public final class SettlementScreen extends Screen {
         Component people = font(Component.translatable("culture." + AgeOfKingdoms.ID + "." + data.getStringOr("culture", "nord")), BOLD);
         text(g, people, left + 44 - font.width(people) / 2, top + 122, BRIGHT);
         at(g, Component.literal(data.getStringOr("name", "")), TITLE, 98, 43, BRIGHT);
-        at(g, gui("day", Component.translatable("stage." + AgeOfKingdoms.ID + "." + data.getIntOr("stage", 1)), data.getIntOr("day", 1)), UI, 98, 56, DIM);
+        at(g, gui("day", Component.translatable("stage." + AgeOfKingdoms.ID + "." + (data.getBooleanOr("capital", false) ? 4 : data.getIntOr("stage", 1))), data.getIntOr("day", 1)), UI, 98, 56, DIM);
         right(g, gui("treasury"), UI, 376, 43, DIM);
         money(g, data.getLongOr("treasury", 0), 376, 55, BRIGHT);
         switch (TABS[tab]) {
@@ -306,6 +326,7 @@ public final class SettlementScreen extends Screen {
             case "build" -> build(g);
             case "army" -> army(g);
             case "diplo" -> diplo(g);
+            case "chiefs" -> chiefs(g);
             default -> overview(g);
         }
     }
@@ -351,7 +372,7 @@ public final class SettlementScreen extends Screen {
             }
         }
         int stage = data.getIntOr("stage", 1);
-        Component next = font(gui(stage == 1 ? "stage_next" : stage == 2 ? "stage_next3" : "stage_max"), UI);
+        Component next = font(gui(stage == 1 ? "stage_next" : stage == 2 ? "stage_next3" : data.getBooleanOr("capital", false) ? "stage_max" : "stage_next4"), UI);
         g.drawWordWrap(font, next, left + 98, top + 160, 172, DIM);
         // Казна за вчора: звідки прийшли гроші й куди пішли.
         CompoundTag ledger = data.getCompoundOrEmpty("ledger");
@@ -494,6 +515,26 @@ public final class SettlementScreen extends Screen {
         return n(s + "…");
     }
 
+    /** Полководці загонів: ім'я, уміння, сила загону, стан; кандидати й накази — кнопками праворуч. */
+    private void chiefs(GuiGraphics g) {
+        ListTag sq = data.getListOrEmpty("squads");
+        for (int i = 0; i < sq.size(); i++) {
+            CompoundTag q = sq.getCompoundOrEmpty(i);
+            int y = 90 + i * 56;
+            String name = q.getStringOr("commander", "");
+            at(g, clip(gui("chief_squad", q.getIntOr("index", i + 1)), BOLD, 180), BOLD, 98, y, GOLD);
+            at(g, clip(name.isEmpty() ? gui("chief_none") : n("★ " + name), UI, 180), UI, 98, y + 12, name.isEmpty() ? DIM : BRIGHT);
+            String perk = q.getStringOr("perk", "");
+            if (!perk.isEmpty()) {
+                String[] all = perk.split("\\+");
+                for (int k = 0; k < all.length; k++)
+                    at(g, clip(Component.translatable("msg." + AgeOfKingdoms.ID + ".cperk." + all[k]), UI, 180), UI, 98, y + 22 + k * 10, GREEN);
+            }
+            at(g, clip(gui("chief_men", q.getIntOr("men", 0), q.getIntOr("rank", 0), Component.translatable("msg." + AgeOfKingdoms.ID + ".squad_state." + q.getStringOr("state", "home"))), UI, 180), UI, 98, y + 42, TEXT);
+        }
+        at(g, gui("chief_free", data.getIntOr("free_warriors", 0)), UI, 230, 202, DIM);
+    }
+
     private void diplo(GuiGraphics g) {
         at(g, gui("diplo.title"), BOLD, 98, 88, GOLD);
         right(g, gui("diplo.strength", data.getIntOr("strength", 0)), UI, 376, 89, DIM);
@@ -539,9 +580,7 @@ public final class SettlementScreen extends Screen {
         }
         if (l.isEmpty()) at(g, gui("army.no_targets"), UI, 98, 154, DIM);
         // Підписи над кнопками: куди йдуть, скільки людей і сам похід.
-        if (data.getIntOr("exp_left", -1) < 0) {
-            at(g, clip(gui("exp_hint"), UI, 88), UI, 288, 177, GOLD);
-        } else at(g, gui("exp"), BOLD, 288, 176, GOLD);
+        if (data.getIntOr("exp_left", -1) >= 0) at(g, gui("exp"), BOLD, 288, 176, GOLD);
         int expLeft = data.getIntOr("exp_left", -1);
         if (expLeft >= 0) at(g, clip(gui("exp_away", data.getIntOr("exp_away", 0), expLeft), UI, 88), UI, 288, 191, TEXT);
     }

@@ -63,7 +63,7 @@ public final class Building {
     }
 
     public Blueprint print() {
-        if (print == null) print = type == BuildingType.WALL ? Blueprint.wall(culture, wallRadius, wallFloor, wallTop, gateSide) : Blueprint.of(culture, type, level, variant());
+        if (print == null) print = type == BuildingType.WALL ? Blueprint.wall(culture, wallRadius, wallFloor, wallTop, gateSide, arms) : Blueprint.of(culture, type, level, variant(), arms);
         return print;
     }
 
@@ -76,6 +76,27 @@ public final class Building {
 
     /** Кожна хата трохи інша: вид креслення залежить від самої будівлі, тож не змінюється після перезаходу. */
     public int variant() { return legacy ? 0 : Math.floorMod(id.hashCode(), 4); }
+
+    /** Герб на будівлі (після захоплення — володаря); null — своєї культури. */
+    public Culture arms;
+
+    /** Перемалювати герби, прапори й знамена на гербі нового володаря: міняються лише ці блоки. */
+    public void repaint(net.minecraft.server.level.ServerLevel level, Culture to) {
+        List<Blueprint.Step> before = steps();
+        arms = to;
+        print = null;
+        steps = null;
+        List<Blueprint.Step> after = steps();
+        for (int i = 0; i < Math.min(before.size(), after.size()) && i < progress; i++) {
+            var a = before.get(i);
+            var b = after.get(i);
+            if (!a.pos().equals(b.pos()) || a.state().equals(b.state())) continue;
+            BlockPos p = toWorld(b.pos());
+            Rotation r = Blueprint.facing(front);
+            // Лише там, де досі стоїть старий герб (не чіпаємо те, що гравець перебудував).
+            if (level.isLoaded(p) && level.getBlockState(p).getBlock() == a.state().getBlock()) level.setBlock(p, b.state().rotate(r), 2);
+        }
+    }
 
     /** Будівля зі світу старої версії: креслення без нових видів хат. */
     public boolean legacy;
@@ -284,6 +305,7 @@ public final class Building {
         t.putInt("cost_cobble", costCobble);
         // Версія креслень: щоб у старих світах готові будівлі не «розбудовувались» заново, коли креслення змінюються.
         t.putInt("print", PRINT);
+        if (arms != null) t.putString("arms", arms.id);
         t.putBoolean("done", done());
         if (type == BuildingType.WALL) {
             t.putInt("wall_r", wallRadius);
@@ -308,6 +330,7 @@ public final class Building {
         b.gateSide = t.getIntOr("gate_side", -1);
         b.wallFloor = t.getIntArray("wall_floor").orElse(new int[0]);
         b.wallTop = t.getIntArray("wall_top").orElse(new int[0]);
+        t.getString("arms").ifPresent(a -> b.arms = Culture.byId(a));
         int print = t.getIntOr("print", 0);
         b.legacy = print == 0;
         // Будівля, готова в старій версії, лишається готовою (нових прикрас із нового креслення не домальовуємо поверх).

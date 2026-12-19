@@ -155,6 +155,26 @@ public final class Diplomacy {
     }
 
     /** Війна: оголошена гравцем, набігом чи самою державою. */
+    /** Держави воюють і між собою: щодня з шансом 1/3 місто однієї розоряє село чи місто іншої. */
+    private void statesFeud(ServerLevel level, WorldState w) {
+        if (level.random.nextInt(3) != 0) return;
+        List<Settlement> crown = new ArrayList<>();
+        for (Settlement s : w.settlements) if (States.CROWN.equals(s.owner)) crown.add(s);
+        if (crown.size() < 2) return;
+        Settlement a = crown.get(level.random.nextInt(crown.size())), b = crown.get(level.random.nextInt(crown.size()));
+        if (a.culture == b.culture || b.capital) return;
+        long loot = b.economy.treasury / 5;
+        b.economy.spend("plunder", loot);
+        a.economy.earn("plunder", loot);
+        int lost = Math.min(b.warriors(), 1 + level.random.nextInt(4));
+        for (CitizenData c : new ArrayList<>(b.citizens)) if (lost > 0 && c.warrior()) {
+            b.removeCitizen(c);
+            lost--;
+        }
+        level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("msg." + ua.simolab.aok.AgeOfKingdoms.ID + ".states_feud", States.stateName(a), b.name, loot)
+                .withStyle(net.minecraft.ChatFormatting.GRAY), false);
+    }
+
     public void declare(ServerLevel level, WorldState w, UUID realm, Culture c, boolean byState) {
         Relation r = get(realm, c);
         if (r.status == Status.WAR) return;
@@ -175,6 +195,7 @@ public final class Diplomacy {
         if (d == day) return;
         day = d;
         dayCount++;
+        statesFeud(level, w);
         for (Map.Entry<String, Relation> e : relations.entrySet()) {
             String[] k = e.getKey().split("\\|");
             UUID realm = UUID.fromString(k[0]);

@@ -36,8 +36,9 @@ public final class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, Ci
 
     @Override public void extractRenderState(CitizenEntity e, State s, float partial) {
         super.extractRenderState(e, s, partial);
-        s.culture = e.culture();
         s.guard = e.isGuard();
+        // Мирні — у вбранні свого народу, варта й дружина — у кольорах і гербі володаря.
+        s.culture = s.guard ? e.arms() : e.culture();
         s.child = e.isChildCitizen();
         s.texture = skin(s.culture.id + (s.guard ? "/guard" : "/civil_" + e.skin()));
     }

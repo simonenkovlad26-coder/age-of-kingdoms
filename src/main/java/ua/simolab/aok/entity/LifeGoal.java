@@ -235,7 +235,8 @@ final class LifeGoal extends Goal {
         if (c.tickCount % 8 == 0) level().playSound(null, c.blockPosition(), SoundEvents.LADDER_STEP, SoundSource.NEUTRAL, 0.4f, 1f);
         return true;
     }
-    private int postCheck;
+    private int postCheck, postShift = -1;
+    private BlockPos postRaw;
 
     private void patrol() {
         if (c.getTarget() != null) return;
@@ -246,10 +247,24 @@ final class LifeGoal extends Goal {
             List<java.util.UUID> guards = c.settlement.citizens.stream().filter(o -> o.res.profession.id().equals("guard")).map(o -> o.id).sorted().toList();
             int i = guards.indexOf(c.data.id), shift = (int) (level().getDayTime() / 6000);
             int slot = i < 0 ? -1 : Math.floorMod(i + shift, Math.max(posts.size(), guards.size()));
-            // Кому поста не вистачило, той обходить поселення.
-            myPost = slot >= 0 && slot < posts.size() ? posts.get(slot) : null;
+            // Кому поста не вистачило, той обходить поселення. Свій пост не міняємо до зміни караулу.
+            BlockPos fresh = slot >= 0 && slot < posts.size() ? posts.get(slot) : null;
+            if (fresh != null && fresh.equals(postRaw) && shift == postShift) return;
+            postRaw = fresh;
+            postShift = shift;
+            myPost = fresh;
             // Пост на землі (біля складу, на околиці) ставимо на справжню поверхню.
             if (myPost != null && (!level().getBlockState(myPost.below()).isSolid() || level().getBlockState(myPost).isSolid())) myPost = Settlement.surface(level(), myPost);
+            // Пост над драбиною — вартовий ковзав би вниз-угору: ставимо його на сусідню підлогу.
+            if (myPost != null && (level().getBlockState(myPost).is(Blocks.LADDER) || level().getBlockState(myPost.below()).is(Blocks.LADDER))) {
+                BlockPos best = null;
+                for (int dx = -2; dx <= 2 && best == null; dx++) for (int dz = -2; dz <= 2 && best == null; dz++) {
+                    BlockPos q = myPost.offset(dx, 0, dz);
+                    var below = level().getBlockState(q.below());
+                    if (level().getBlockState(q).isAir() && level().getBlockState(q.above()).isAir() && below.isSolid() && !below.is(Blocks.LADDER)) best = q;
+                }
+                if (best != null) myPost = best;
+            }
             c.guardPost = myPost;
         }
         // Спершу закінчити підйом чи спуск драбиною.
@@ -323,6 +338,8 @@ final class LifeGoal extends Goal {
             case FISHERY -> fish(b);
             case TAVERN, TEMPLE, SHIPYARD -> wander(post(b));
             case SMITHY -> station(b, SoundEvents.ANVIL_PLACE, false);
+            case SAWMILL -> station(b, SoundEvents.AXE_STRIP, false);
+            case STONEMASON -> station(b, SoundEvents.STONE_HIT, false);
             case BAKERY -> station(b, SoundEvents.FIRE_EXTINGUISH, false);
             default -> station(b, null, false);
         }
@@ -467,6 +484,14 @@ final class LifeGoal extends Goal {
                 if (s == null) { a.set(ua.simolab.aok.world.Army.Mode.HOME, null, null, null); return; }
                 if (c.getTarget() != null) return;
                 BlockPos hall = s.buildings.getFirst().entrance();
+                // Далеко, і ніхто з гравців не бачить: дружина вже на місці (дорога між містами не вантажить світ).
+                if (c.blockPosition().distSqr(hall) > 120 * 120 && level().getNearestPlayer(c, 48) == null) {
+                    BlockPos at = Settlement.surface(level(), slot(hall, Direction.NORTH));
+                    if (level().isLoaded(at)) {
+                        c.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                        return;
+                    }
+                }
                 if (c.blockPosition().distSqr(hall) > 40 * 40) {
                     // Іде до іншого свого села пішки, крок за кроком.
                     BlockPos step = c.blockPosition().offset(Mth.clamp(hall.getX() - c.getBlockX(), -16, 16), 0, Mth.clamp(hall.getZ() - c.getBlockZ(), -16, 16));
@@ -503,8 +528,18 @@ final class LifeGoal extends Goal {
         go(Settlement.surface(level(), slot(hall, Direction.NORTH)), 2, 1.15);
         // Біля ратуші й нікого, хто боронить: поселення взяте.
         if (c.tickCount % 40 == 0 && c.blockPosition().distSqr(hall) < 12 * 12) {
-            boolean defended = level().getEntitiesOfClass(CitizenEntity.class, new net.minecraft.world.phys.AABB(hall).inflate(32, 12, 32), o -> o.settlement == enemy && o.isGuard() && o.isAlive()).size() > 0;
-            if (!defended) c.settlement.plunder(level(), enemy);
+            boolean defended = level().getEntitiesOfClass(CitizenEntity.class, new net.minecraft.world.phys.AABB(hall).inflate(48, 16, 48), o -> o.settlement == enemy && o.isGuard() && o.isAlive()).size() > 0;
+            // Місто не падає за мить: треба 60 секунд утримати ратушу, поки не лишилось жодного оборонця.
+            long now = level().getGameTime();
+            if (defended) enemy.captureHold = 0;
+            else if (enemy.holdTick != now) {
+                enemy.holdTick = now;
+                enemy.captureHold += 40;
+                if (enemy.captureHold >= 1200) {
+                    enemy.captureHold = 0;
+                    c.settlement.plunder(level(), enemy);
+                }
+            }
         }
     }
 
@@ -516,6 +551,18 @@ final class LifeGoal extends Goal {
 
     /** Удень дружина вчиться біля казарми, увечері відпочиває. */
     private void train(boolean day) {
+        // Після набігу чи захисту воїн застряг далеко від дому, і гравця поруч немає — вертається одразу.
+        BlockPos homeHall = c.settlement.buildings.getFirst().entrance();
+        if (c.blockPosition().distSqr(homeHall) > 150 * 150 && level().getNearestPlayer(c, 48) == null) {
+            BlockPos at = Settlement.surface(level(), near(homeHall, c.getRandom().nextInt(9) - 4, -3 - c.getRandom().nextInt(4)));
+            if (level().isLoaded(at)) c.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            else {
+                // Дім не завантажений: воїн з'явиться там, щойно хтось туди прийде.
+                c.data.last = null;
+                c.discard();
+            }
+            return;
+        }
         Building b = c.settlement.buildings.stream().filter(x -> x.type == BuildingType.BARRACKS && x.done()).findFirst().orElse(null);
         if (b == null) {
             leisure();

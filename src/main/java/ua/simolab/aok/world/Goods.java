@@ -49,6 +49,10 @@ public final class Goods {
         job("priest", Map.of(), Map.of(), 0);
         job("shipwright", Map.of(), Map.of(), 0);
         job("guard", Map.of(), Map.of(), 0);
+        // 0.12: більше ремесел, щоб після поліпшень нікому не бракувало роботи.
+        job("sawyer", Map.of(), Map.of("log", 2), 18);
+        job("stonemason", Map.of(), Map.of("cobblestone", 4), 14);
+        job("tanner", Map.of("meat", 2), Map.of("leather", 2), 6);
         job(NONE, Map.of(), Map.of(), 0);
     }
 

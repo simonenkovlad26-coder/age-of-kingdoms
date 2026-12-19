@@ -16,6 +16,11 @@ public enum BuildingType {
     MARKET("market", 24, 0, 1, 0, "trader", 1),
     BARRACKS("barracks", 40, 48, 1, 3, "guard", 3),
     WELL("well", 4, 20, 1, 0, "", 0),
+    SAWMILL("sawmill", 28, 12, 1, 0, "sawyer", 2),
+    STONEMASON("stonemason", 16, 24, 1, 0, "stonemason", 2),
+    TANNERY("tannery", 20, 16, 1, 0, "tanner", 2),
+    /** Осадний двір: тут стоять облогові знаряддя, кожне на своєму місці, а не катаються вулицями. */
+    SIEGE_YARD("siege_yard", 40, 24, 1, 0, "", 0),
     WAREHOUSE("warehouse", 36, 16, 1, 0, "", 0),
     /** Скарбниця: зберігає королівські смарагди, дає дохід і гордість городян; біля дверей завжди варта. */
     TREASURY("treasury", 24, 72, 2, 0, "", 0),

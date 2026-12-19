@@ -56,6 +56,12 @@ public final class Settlement {
     /** Ще два загони з власними полководцями, окремо від дружини, яку веде гравець. */
     public final List<Squad> squads = new ArrayList<>(List.of(new Squad(1), new Squad(2)));
 
+    /** Полководець загону (жива фігура)? */
+    public Squad commanderOf(UUID id) {
+        for (Squad q : squads) if (id.equals(q.body) && q.commander != null) return q;
+        return null;
+    }
+
     public Squad squadOf(UUID id) {
         for (Squad q : squads) if (q.men.contains(id)) return q;
         return null;
@@ -93,6 +99,39 @@ public final class Settlement {
     /** Накопичені «дні праці» намісника, які він витратить на будівлі, щойно місто завантажиться. */
     public int govDays;
     public String governorPerk = "";
+    /** Герб міста: після захоплення — культура нового володаря. */
+    public Culture armsCulture;
+    /** Версія розміру міст держав (див. States.GROW). */
+    public int grown;
+    /** Скільки тіків нападники вже утримують ратушу без оборонців (60 с — місто взяте). */
+    public int captureHold;
+    public long holdTick;
+    /** Смуга вгорі екрана для ватажка набігу. */
+    private net.minecraft.server.level.ServerBossEvent raidBar;
+
+    /** Набіг хвилями, що триває зараз (не зберігається: після перезаходу починається з нуля). */
+    Assault assault;
+
+    /** Почати набіг хвилями (команда для операторів і перевірки). */
+    public boolean assaultActive() { return assault != null; }
+
+    public void startAssault(ServerLevel level) {
+        if (assault == null) assault = new Assault(level, this);
+    }
+
+    public Culture arms() { return armsCulture != null ? armsCulture : culture; }
+
+    /** Держава поповнює гарнізон: кілька нових воїнів, доки не набереться потрібна кількість. */
+    public void reinforce(RandomSource r, int target) {
+        for (int i = warriors(); i < target; i++) {
+            CitizenData c = addCitizen(r);
+            c.res.profession = Goods.PROFESSIONS.get("warrior");
+            c.res.employed = true;
+            c.armed = true;
+            c.armored = capital || r.nextBoolean();
+            c.xp = capital ? 9 : 4;
+        }
+    }
     /** Кандидати в намісники: «ім'я|вміння», поки власник не вибрав. */
     public final List<String> candidates = new ArrayList<>();
     public int crownPlan;
@@ -231,7 +270,7 @@ public final class Settlement {
             hall.prepareGround(level, List.copyOf(buildings));
             return;
         }
-        if (capital && Walls.current(this) == null) {
+        if (stage >= 3 && Walls.current(this) == null) {
             economy.treasury += 2000;
             Walls.order(level, this);
             return;
@@ -403,7 +442,12 @@ public final class Settlement {
     }
 
     /** Робочі місця ростуть із рівнем будівлі. */
-    public static int jobs(Building b) { return b.type.jobs == 0 ? 0 : b.type.jobs + b.level - 1; }
+    /** Кожен рівень будівлі — повний набір робочих місць; у ратуші будівельників стає більше з ростом міста. */
+    public static int jobs(Building b) {
+        if (b.type.jobs == 0) return 0;
+        if (b.type == BuildingType.TOWN_HALL) return 1 + b.level;
+        return b.type.jobs * b.level;
+    }
 
     /** Найвищий рівень будівлі цього типу, щоб показати в меню. */
     public int level(BuildingType t) { return buildings.stream().filter(b -> b.type == t && b.done()).mapToInt(b -> b.level).max().orElse(0); }
@@ -429,10 +473,17 @@ public final class Settlement {
         economy.foodCapFactor = cap + food;
     }
 
+    public int openWorks() {
+        int n = 0;
+        for (Building b : buildings) if (!b.done() && b.type != BuildingType.WALL) n++;
+        return n;
+    }
+
     /** Поліпшує найближчу до гравця готову будівлю цього типу. @return помилка або null */
     public Component upgradeNearest(ServerLevel level, BlockPos near, BuildingType t) {
         if (!t.upgradable()) return msg("no_upgrade");
-        if (unfinished() != null) return msg("busy");
+        // Кілька будов одночасно: кожен будівельник іде на свою. Межа — щоб не розпорошуватись.
+        if (openWorks() >= 6) return msg("busy");
         Building best = null;
         for (Building b : buildings) if (b.type == t && b.done() && b.level < BuildingType.MAX_LEVEL && (best == null || b.center().distSqr(near) < best.center().distSqr(near))) best = b;
         if (best == null) return msg("no_upgrade");
@@ -447,6 +498,7 @@ public final class Settlement {
     /** Поліпшити саме цю будівлю (а не найближчу такого типу). */
     public Component upgrade(ServerLevel level, Building best) {
         if (!best.type.upgradable() || !best.done() || best.level >= BuildingType.MAX_LEVEL) return msg("no_upgrade");
+        if (openWorks() >= 6) return msg("busy");
         if (best.type != BuildingType.TOWN_HALL && best.level + 1 > stage + 1) return msg("upgrade_stage");
         if (!economy.spend("upgrade", best.type.coins(best.level + 1))) return msg("no_money", best.type.coins(best.level + 1));
         best.upgrade();
@@ -522,7 +574,7 @@ public final class Settlement {
                 }
             }
         }
-        BuildingType[] order = {BuildingType.TOWN_HALL, BuildingType.FARM, BuildingType.BUILDER_YARD, BuildingType.BAKERY, BuildingType.LUMBER_CAMP, BuildingType.MARKET,
+        BuildingType[] order = {BuildingType.TOWN_HALL, BuildingType.FARM, BuildingType.BUILDER_YARD, BuildingType.SAWMILL, BuildingType.STONEMASON, BuildingType.TANNERY, BuildingType.BAKERY, BuildingType.LUMBER_CAMP, BuildingType.MARKET,
                 BuildingType.MINE, BuildingType.SMITHY, BuildingType.HUNTER_LODGE, BuildingType.FISHERY, BuildingType.BARRACKS, BuildingType.WATCHTOWER,
                 BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.SHIPYARD};
         for (int round = 0; round < 5; round++) for (BuildingType t : order) for (Building b : buildings) {
@@ -627,10 +679,13 @@ public final class Settlement {
             dirty = true;
         }
         long t = time % 24000;
-        if (t > 13500 && t < 14500 && raidToday) {
+        if (t > 13500 && t < 14500 && raidToday && live) {
             raidToday = false;
-            raid(level);
+            // Набіг хвилями лише туди, де є гравець, щоб бачив і боронився; інакше — звичайна банда.
+            if (assault == null && level.getNearestPlayer(center.getX(), center.getY(), center.getZ(), 160, false) != null) assault = new Assault(level, this);
+            else raid(level);
         }
+        if (assault != null && assault.tick(level, this)) assault = null;
         if (level.getGameTime() % 40 == 0) {
             // Дружина вдома здебільшого сидить у казармі: у світі лише загін на тренуванні, а вночі ніхто.
             // Так 200 бійців не навантажують сервер, поки не потрібні.
@@ -718,16 +773,36 @@ public final class Settlement {
 
     /** Ватажку набігу щодві секунди: куди, скільки лишилось, скільки ворогів боронить і скільки своїх при ньому. */
     private void raidReport(ServerLevel level) {
-        if (army.mode != Army.Mode.RAID || army.player == null) return;
-        ServerPlayer p = level.getServer().getPlayerList().getPlayer(army.player);
-        Settlement enemy = WorldState.get(level.getServer()).byId(army.target);
-        if (p == null || enemy == null) return;
+        Settlement enemy = army.mode == Army.Mode.RAID ? WorldState.get(level.getServer()).byId(army.target) : null;
+        ServerPlayer p = army.player == null ? null : level.getServer().getPlayerList().getPlayer(army.player);
+        if (enemy == null || p == null) {
+            if (raidBar != null) {
+                raidBar.removeAllPlayers();
+                raidBar = null;
+            }
+            return;
+        }
         BlockPos hall = enemy.buildings.getFirst().entrance();
         int dist = (int) Math.sqrt(p.blockPosition().distSqr(hall));
-        var box = new net.minecraft.world.phys.AABB(hall).inflate(40, 16, 40);
+        var box = new net.minecraft.world.phys.AABB(hall).inflate(48, 16, 48);
         int foes = level.getEntitiesOfClass(CitizenEntity.class, box, o -> o.settlement == enemy && o.isGuard() && o.isAlive()).size();
         int mine = level.getEntitiesOfClass(CitizenEntity.class, p.getBoundingBox().inflate(48), o -> o.settlement == this && o.isWarrior()).size();
-        p.displayClientMessage(msg(dist > 60 ? "raid_march" : "raid_assault", enemy.name, dist, foes, mine).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        if (raidBar == null) raidBar = new net.minecraft.server.level.ServerBossEvent(Component.empty(), net.minecraft.world.BossEvent.BossBarColor.RED, net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10);
+        if (!raidBar.getPlayers().contains(p)) raidBar.addPlayer(p);
+        int total = Math.max(1, enemy.warriors() + foes);
+        if (dist > 60) {
+            raidBar.setName(msg("raid_march", enemy.name, dist, enemy.warriors(), mine));
+            raidBar.setColor(net.minecraft.world.BossEvent.BossBarColor.YELLOW);
+            raidBar.setProgress(1f);
+        } else if (foes > 0) {
+            raidBar.setName(msg("raid_assault", enemy.name, dist, foes, mine));
+            raidBar.setColor(net.minecraft.world.BossEvent.BossBarColor.RED);
+            raidBar.setProgress(Math.min(1f, foes / (float) total));
+        } else {
+            raidBar.setName(msg("raid_hold", enemy.name, enemy.captureHold * 100 / 1200));
+            raidBar.setColor(net.minecraft.world.BossEvent.BossBarColor.GREEN);
+            raidBar.setProgress(Math.min(1f, enemy.captureHold / 1200f));
+        }
     }
 
     /** Межа «своєї» землі: мур із запасом, а без муру — за розміром поселення. */
@@ -758,6 +833,11 @@ public final class Settlement {
         madeBy.clear();
         Governor.day(level, this);
         Events.day(level, this);
+        // Держава щодня поповнює гарнізон: по 3 воїни, доки не стане як було.
+        if (States.CROWN.equals(owner)) {
+            int target = capital ? 80 : stage >= 3 ? 30 : 6;
+            if (warriors() < target) reinforce(level.random, Math.min(target, warriors() + 3));
+        }
         // Скарбниця: кожен смарагд приносить трохи монет, а повна скарбниця — гордість міста.
         if (count(BuildingType.TREASURY) > 0) {
             int em = Math.min(emeralds(), emeraldCap());
@@ -804,7 +884,7 @@ public final class Settlement {
         births(level, room);
         updateStage(level);
         daysSinceRaid++;
-        if (citizens.size() >= 8 && daysSinceRaid >= 5 && level.random.nextInt(4) == 0 && level.getDifficulty() != Difficulty.PEACEFUL) {
+        if (!States.CROWN.equals(owner) && citizens.size() >= 8 && daysSinceRaid >= 3 && level.random.nextInt(3) == 0 && level.getDifficulty() != Difficulty.PEACEFUL) {
             daysSinceRaid = 0;
             raidToday = true;
         }
@@ -853,6 +933,13 @@ public final class Settlement {
             stage = s;
             tell(level, msg("stage", name, Component.translatable("stage." + AgeOfKingdoms.ID + "." + s)));
             news(Component.translatable("talk.age_of_kingdoms.stage", Component.translatable("stage." + AgeOfKingdoms.ID + "." + s)));
+        }        // Столиця королівства гравця: велике місто з муром, храмом, скарбницею й ратушею 3 рівня. Одна на королівство.
+        if (!capital && stage >= 3 && !States.CROWN.equals(owner) && civilians() >= 50 && buildings.getFirst().level >= 3 && count(BuildingType.TEMPLE) > 0
+                && count(BuildingType.TREASURY) > 0 && Walls.current(this) != null && Walls.current(this).done()
+                && WorldState.get(level.getServer()).settlements.stream().noneMatch(o -> o != this && o.capital && o.owner.equals(owner))) {
+            capital = true;
+            level.getServer().getPlayerList().broadcastSystemMessage(msg("capital_proclaimed", name).withStyle(net.minecraft.ChatFormatting.GOLD), false);
+            news(msg("capital_proclaimed", name));
         }
     }
 
@@ -911,6 +998,8 @@ public final class Settlement {
         t.putBoolean("capital", capital);
         if (provinceOf != null) t.putString("province_of", provinceOf.toString());
         t.putBoolean("names_ru", true);
+        if (armsCulture != null) t.putString("arms", armsCulture.id);
+        t.putInt("grown", grown);
         if (governor != null) {
             t.putString("governor", governor);
             t.putString("governor_name", governorName == null ? "" : governorName);
@@ -965,6 +1054,8 @@ public final class Settlement {
         s.govDays = t.getIntOr("gov_days", 0);
         s.governorPerk = t.getStringOr("gov_perk", "");
         s.rename = !t.getBooleanOr("names_ru", false);
+        s.armsCulture = t.getString("arms").map(Culture::byId).orElse(null);
+        s.grown = t.getIntOr("grown", 0);
         s.instant = t.getBooleanOr("instant", false);
         s.crownPlan = t.getIntOr("crown_plan", 0);
         CompoundTag e = t.getCompoundOrEmpty("economy");
@@ -1002,6 +1093,23 @@ public final class Settlement {
         t.putInt("beds", Math.min(beds(), maxPopulation()));
         t.putInt("civilians", civilians());
         t.putInt("gems", emeralds());
+        t.putBoolean("capital", capital);
+        ListTag sqs = new ListTag();
+        for (Squad q : squads) {
+            CompoundTag e = new CompoundTag();
+            e.putInt("index", q.index);
+            e.putString("commander", q.commander == null ? "" : q.commander);
+            e.putString("perk", q.perk);
+            e.putInt("men", q.men.size());
+            e.putString("state", q.state.name().toLowerCase(java.util.Locale.ROOT));
+            e.putBoolean("led", q.led != null);
+            int xp = 0;
+            for (UUID id : q.men) { CitizenData d = citizen(id); if (d != null) xp += d.rank(); }
+            e.putInt("rank", q.men.isEmpty() ? 0 : xp / q.men.size());
+            sqs.add(e);
+        }
+        t.put("squads", sqs);
+        t.putInt("free_warriors", (int) citizens.stream().filter(d -> d.warrior() && !d.away && !inSquad(d.id)).count());
         CompoundTag today = new CompoundTag();
         madeToday.forEach(today::putInt);
         t.put("today", today);

@@ -104,6 +104,35 @@ public final class AokCommand {
                     WorldState.get(c.getSource().getServer()).setDirty();
                     return 1;
                 }))))
+                .then(Commands.literal("travel").then(Commands.argument("town", StringArgumentType.word()).executes(c -> {
+                    // Швидкий шлях між своїми містами: від ратуші до ратуші (як гінці королівства).
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    WorldState w = WorldState.get(c.getSource().getServer());
+                    Settlement to = w.byId(ua.simolab.aok.world.Governor.parse(StringArgumentType.getString(c, "town")));
+                    if (to == null || !to.isMember(p)) {
+                        c.getSource().sendFailure(text("no_settlement"));
+                        return 0;
+                    }
+                    boolean atHall = w.settlements.stream().anyMatch(s -> s.isMember(p) && s.buildings.getFirst().entrance().closerThan(p.blockPosition(), 40));
+                    if (!atHall && !c.getSource().hasPermission(2)) {
+                        c.getSource().sendFailure(text("travel_need_hall"));
+                        return 0;
+                    }
+                    Long last = TRAVEL.get(p.getUUID());
+                    long now = c.getSource().getServer().getTickCount();
+                    if (last != null && now - last < 600 && !c.getSource().hasPermission(2)) {
+                        c.getSource().sendFailure(text("travel_wait", (600 - (now - last)) / 20));
+                        return 0;
+                    }
+                    TRAVEL.put(p.getUUID(), now);
+                    var level = c.getSource().getLevel();
+                    BlockPos at = to.buildings.getFirst().entrance().relative(to.buildings.getFirst().front, 3);
+                    level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+                    at = Settlement.surface(level, at);
+                    p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
+                    p.displayClientMessage(text("travel_done", to.name), true);
+                    return 1;
+                })))
                 .then(Commands.literal("towns").executes(c -> {
                     // Усі мої міста: де вони, хто ними править, скільки людей і грошей.
                     ServerPlayer p = c.getSource().getPlayerOrException();
@@ -115,6 +144,7 @@ public final class AokCommand {
                         if (s.governorName != null && s.governor != null) line.append(Component.literal(", ")).append(text("gov_short", s.governorName));
                         else if (s.provinceOf != null) line.append(Component.literal(" ")).append(Settlement.text("gov_npc").withStyle(st -> st.withColor(0x7EC850).withUnderlined(true)
                                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/aok governor " + s.id + " npc"))));
+                        line.append(Component.literal(" ")).append(btn("travel_btn", "/aok travel " + s.id, 0x7AB8E8));
                         if (s.governor != null) line.append(Component.literal(" ")).append(Settlement.text("gov_aid").withStyle(st -> st.withColor(0xE8C25A).withUnderlined(true)
                                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/aok aid " + s.id + " 200"))));
                         c.getSource().sendSuccess(() -> line, false);
@@ -150,7 +180,11 @@ public final class AokCommand {
                 .then(Commands.literal("raid").requires(s -> s.hasPermission(2)).executes(c -> {
                     Settlement s = own(c);
                     return s == null ? 0 : s.raid(c.getSource().getServer().overworld());
-                })));
+                }).then(Commands.literal("waves").executes(c -> {
+                    Settlement s = own(c);
+                    if (s != null) s.startAssault(c.getSource().getLevel());
+                    return 1;
+                }))));
     }
 
     private static int governor(CommandContext<CommandSourceStack> c, ServerPlayer who, int pick) throws CommandSyntaxException {
@@ -165,6 +199,8 @@ public final class AokCommand {
         WorldState.get(c.getSource().getServer()).setDirty();
         return e == null ? 1 : 0;
     }
+
+    private static final java.util.Map<java.util.UUID, Long> TRAVEL = new java.util.HashMap<>();
 
     private static net.minecraft.network.chat.MutableComponent btn(String key, String cmd, int color) {
         return Settlement.text(key).withStyle(st -> st.withColor(color).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand(cmd)));
@@ -242,7 +278,9 @@ public final class AokCommand {
         int barracks = s.buildings.stream().filter(b -> b.type == ua.simolab.aok.world.BuildingType.BARRACKS && b.done()).mapToInt(b -> b.level).max().orElse(0);
         java.util.List<ua.simolab.aok.entity.SiegeEntity> have = level.getEntitiesOfClass(ua.simolab.aok.entity.SiegeEntity.class,
                 new net.minecraft.world.phys.AABB(s.center).inflate(3000, 300, 3000), e -> s.id.equals(e.home));
-        int max = barracks * 2;
+        int yard = s.buildings.stream().filter(b -> b.type == ua.simolab.aok.world.BuildingType.SIEGE_YARD && b.done()).mapToInt(b -> b.level).max().orElse(0);
+        // Знаряддя стоять в осадному дворі: по два місця на його рівень.
+        int max = yard * 2;
         if (kind != null) {
             ua.simolab.aok.entity.SiegeEntity.Kind k;
             try {
@@ -252,7 +290,7 @@ public final class AokCommand {
             }
             int[] cost = ua.simolab.aok.entity.SiegeEntity.cost(k);
             var m = s.economy.market;
-            Component err = barracks < cost[4] ? text("siege_need_barracks", cost[4]) : have.size() >= max ? text("siege_max", max)
+            Component err = yard == 0 ? text("siege_need_yard") : barracks < cost[4] ? text("siege_need_barracks", cost[4]) : have.size() >= max ? text("siege_max", max)
                     : m.stock("log") < cost[0] || m.stock("cobblestone") < cost[1] || m.stock("raw_iron") < cost[2] ? text("siege_need_goods", cost[0], cost[1], cost[2])
                     : s.economy.treasury < cost[3] ? text("no_money", cost[3]) : null;
             if (err != null) {
@@ -269,10 +307,14 @@ public final class AokCommand {
                 case TREBUCHET -> ua.simolab.aok.registry.ModContent.TREBUCHET.get();
             };
             var e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-            ua.simolab.aok.world.Building b = s.buildings.stream().filter(x -> x.type == ua.simolab.aok.world.BuildingType.BARRACKS && x.done()).findFirst().orElse(s.buildings.getFirst());
-            BlockPos at = Settlement.surface(level, b.entrance().relative(b.front, 7).relative(b.front.getClockWise(), have.size() * 4 - 4));
+            java.util.Set<Integer> used = new java.util.HashSet<>();
+            for (var o : have) used.add(o.slot);
+            int slot = 0;
+            while (used.contains(slot)) slot++;
             e.setup(s);
-            e.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, b.front.toYRot(), 0);
+            e.slot = slot;
+            BlockPos at = e.parking(s);
+            e.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
             level.addFreshEntity(e);
             s.tell(level, text("siege_built", Component.translatable("entity." + AgeOfKingdoms.ID + "." + k.id()), k.crew));
             WorldState.get(c.getSource().getServer()).setDirty();

@@ -32,6 +32,25 @@ public final class Squad {
     public UUID target;
     public boolean bySea;
     public int arriveDay = -1, returnDay = -1;
+    /** Воїн загону, що «грає» полководця: має його ім'я, ходить зі ★ над головою. */
+    public UUID body;
+
+    /** Полководець — живий воїн загону: перший у строю отримує його ім'я. */
+    public void ensureBody(Settlement s) {
+        if (commander == null || men.isEmpty()) {
+            body = null;
+            return;
+        }
+        if (body != null && men.contains(body)) return;
+        body = men.getFirst();
+        CitizenData c = s.citizen(body);
+        if (c != null) {
+            c.res.name = commander;
+            ua.simolab.aok.entity.CitizenEntity e = ua.simolab.aok.entity.CitizenEntity.live(body);
+            if (e != null) e.bind(s, c);
+        }
+    }
+
     /** Гравець, що сам веде загін (воїни йдуть за ним наживо, як дружина). */
     public UUID led;
 
@@ -72,6 +91,8 @@ public final class Squad {
         commander = s.uniqueName(level.random, false);
         perk = perks.get(0) + "+" + perks.get(1);
         candidates.clear();
+        body = null;
+        ensureBody(s);
     }
 
     public String title() { return msg("squad_n", index + 1).getString(); }
@@ -99,6 +120,8 @@ public final class Squad {
         commander = c[0];
         perk = c[1];
         candidates.clear();
+        body = null;
+        ensureBody(s);
         return msg("cmd_appointed", commander, title(), perkText(perk));
     }
 
@@ -106,7 +129,7 @@ public final class Squad {
     public Component assign(Settlement s, int n) {
         if (state != State.HOME) return msg("squad_busy", title());
         if (n < 0) {
-            for (int i = 0; i < -n && !men.isEmpty(); i++) men.removeLast();
+            for (int i = 0; i < -n && men.size() > 1; i++) men.removeLast();
             return msg("squad_size", title(), men.size());
         }
         java.util.Set<UUID> taken = new java.util.HashSet<>();
@@ -118,6 +141,7 @@ public final class Squad {
                 n--;
             }
         }
+        ensureBody(s);
         return msg("squad_size", title(), men.size());
     }
 
@@ -259,6 +283,7 @@ public final class Squad {
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         if (commander != null) t.putString("commander", commander);
+        if (body != null) t.putString("body", body.toString());
         t.putString("perk", perk);
         t.putString("state", state.name());
         if (target != null) t.putString("target", target.toString());
@@ -278,6 +303,7 @@ public final class Squad {
     public static Squad load(int index, CompoundTag t) {
         Squad q = new Squad(index);
         q.commander = t.getString("commander").orElse(null);
+        q.body = t.getString("body").map(UUID::fromString).orElse(null);
         q.perk = t.getStringOr("perk", "");
         try {
             q.state = State.valueOf(t.getStringOr("state", "HOME"));

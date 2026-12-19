@@ -57,8 +57,12 @@ public final class Blueprint {
     public BlockPos min = BlockPos.ZERO;
     public BlockPos max = BlockPos.ZERO;
 
+    /** Чий герб на прапорах, щитах і знаменах: культура будівель або нового володаря міста. */
+    private Culture arms;
+
     private Blueprint(Culture culture) {
         this.culture = culture;
+        this.arms = culture;
         this.s = Style.of(culture);
     }
 
@@ -66,8 +70,11 @@ public final class Blueprint {
 
     public static Blueprint of(Culture culture, BuildingType type, int level) { return of(culture, type, level, 0); }
 
-    public static Blueprint of(Culture culture, BuildingType type, int level, int variant) {
+    public static Blueprint of(Culture culture, BuildingType type, int level, int variant) { return of(culture, type, level, variant, culture); }
+
+    public static Blueprint of(Culture culture, BuildingType type, int level, int variant, Culture arms) {
         Blueprint b = new Blueprint(culture);
+        b.arms = arms == null ? culture : arms;
         b.level = level;
         b.variant = variant;
         switch (type) {
@@ -86,6 +93,10 @@ public final class Blueprint {
             case HUNTER_LODGE -> b.hunterLodge();
             case BUILDER_YARD -> b.builderYard();
             case TREASURY -> b.treasury();
+            case SAWMILL -> b.sawmill();
+            case STONEMASON -> b.stonemason();
+            case TANNERY -> b.tannery();
+            case SIEGE_YARD -> b.siegeYard();
             case FISHERY -> b.fishery();
             case WATCHTOWER -> b.watchtower();
             case TAVERN -> b.tavern();
@@ -156,9 +167,9 @@ public final class Blueprint {
 
     private static BlockState wall(Block b, Direction out) { return b.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out); }
 
-    private void crest(int x, int y, int z) { deco(x, y, z, wall(ModContent.CRESTS.get(culture).get(), Direction.NORTH)); }
+    private void crest(int x, int y, int z) { deco(x, y, z, wall(ModContent.CRESTS.get(arms).get(), Direction.NORTH)); }
 
-    private void shield(int x, int y, int z) { deco(x, y, z, wall(ModContent.SHIELDS.get(culture).get(), Direction.NORTH)); }
+    private void shield(int x, int y, int z) { deco(x, y, z, wall(ModContent.SHIELDS.get(arms).get(), Direction.NORTH)); }
 
     private final List<BlockPos> banners = new ArrayList<>();
 
@@ -169,7 +180,7 @@ public final class Blueprint {
         put(x, -1, z, s.foundation());
         put(x, 0, z, s.fence());
         put(x, 1, z, s.fence());
-        deco(x, 2, z, wall(ModContent.BANNERS.get(culture).get(), Direction.NORTH));
+        deco(x, 2, z, wall(ModContent.BANNERS.get(arms).get(), Direction.NORTH));
     }
 
     /** Емблеми для великого стягу, 18×12: літера — колір вовни. */
@@ -201,7 +212,7 @@ public final class Blueprint {
         for (int y = 1; y <= top; y++) put(px, y, pz, y % 2 == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG);
         put(px, top + 1, pz, Blocks.GOLD_BLOCK);
         put(px, top + 2, pz, Blocks.LANTERN);
-        String[] art = FLAGS.get(culture);
+        String[] art = FLAGS.get(arms);
         for (int j = 0; j < art.length; j++) for (int i = 0; i < art[j].length(); i++) {
             Block w = switch (art[j].charAt(i)) {
                 case 'B' -> Blocks.BLUE_WOOL;
@@ -613,6 +624,60 @@ public final class Blueprint {
         work(0, 2); work(1, 2);
     }
 
+    /** Лісопилка: навіс, штабелі колод, пилкові верстати. */
+    private void sawmill() {
+        shed(4, 6, 4);
+        for (int x = -3; x <= -1; x++) for (int y = 0; y < 2; y++) put(x, y, 5, along(Blocks.OAK_LOG));
+        put(1, 0, 2, Blocks.STONECUTTER); put(2, 0, 2, Blocks.STONECUTTER);
+        put(3, 0, 5, Blocks.CRAFTING_TABLE);
+        for (int z = 1; z <= 3; z++) put(-3, 0, z, s.planks());
+        work(1, 1); work(2, 1);
+        if (level >= 2) { put(-1, 0, 2, Blocks.STONECUTTER); work(-1, 1); }
+        if (level >= 3) for (int x = 1; x <= 3; x++) put(x, 1, 5, along(Blocks.OAK_LOG));
+    }
+
+    /** Каменотесня: майданчик із брилами, верстати каменяра. */
+    private void stonemason() {
+        shed(3, 5, 4);
+        put(-2, 0, 3, Blocks.STONECUTTER); put(2, 0, 3, Blocks.STONECUTTER);
+        for (int x = -2; x <= 0; x++) put(x, 0, 4, Blocks.COBBLESTONE);
+        put(-1, 1, 4, Blocks.STONE); put(1, 0, 4, Blocks.SMOOTH_STONE);
+        work(-2, 2); work(2, 2);
+        if (level >= 2) { put(0, 0, 2, Blocks.GRINDSTONE); for (int x = -5; x <= -4; x++) for (int y = 0; y < 2; y++) put(x, y, 2, Blocks.COBBLESTONE); }
+    }
+
+    /** Дубильня: чани з водою, сушарки для шкур. */
+    private void tannery() {
+        shed(3, 5, 3);
+        put(-2, 0, 2, Blocks.CAULDRON); put(-2, 0, 3, Blocks.WATER_CAULDRON); put(2, 0, 3, Blocks.BARREL);
+        for (int x : new int[] {-5, -3}) for (int y = 0; y < 2; y++) put(x, y, -1, s.fence());
+        put(-4, 1, -1, s.fence());
+        put(-4, 0, -1, Blocks.BROWN_CARPET);
+        work(0, 2); work(1, 3);
+        if (level >= 2) put(2, 0, 2, Blocks.SMOKER);
+    }
+
+    /** Осадний двір: огороджений майданчик з навісом; на позначених місцях стоять знаряддя. */
+    private void siegeYard() {
+        bw = 8;
+        bd = 14;
+        for (int x = -8; x <= 8; x++) for (int z = 0; z < 14; z++) {
+            put(x, -1, z, s.path());
+            for (int y = 0; y < 6; y++) put(x, y, z, Blocks.AIR);
+            boolean edge = Math.abs(x) == 8 || z == 13;
+            if (edge) put(x, 0, z, s.fence());
+        }
+        for (int x : new int[] {-8, 8}) for (int y = 1; y < 5; y++) { put(x, y, 0, s.post()); put(x, y, 13, s.post()); }
+        for (int x = -8; x <= 8; x++) put(x, 5, 13, s.planks());
+        put(-7, 0, 12, Blocks.CRAFTING_TABLE); put(7, 0, 12, Blocks.ANVIL);
+        for (int x = -6; x <= -4; x++) put(x, 0, 12, along(Blocks.OAK_LOG));
+        lantern(-8, 5, 0, false); lantern(8, 5, 0, false);
+        banner(-9, 0); banner(9, 0);
+        // Місця для знарядь: по два на рівень (позначені робочими місцями креслення).
+        for (int i = 0; i < 2 * Math.max(1, level); i++) work(-5 + (i % 3) * 5, 3 + (i / 3) * 5);
+        if (level >= 2) for (int x = -7; x <= 7; x++) put(x, 5, 12, s.planks());
+    }
+
     private static BlockState along(Block log) { return log.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z); }
 
     private void mine() {
@@ -975,8 +1040,11 @@ public final class Blueprint {
      */
     public static Blueprint wall(Culture culture, int r, int[] floor, int[] top) { return wall(culture, r, floor, top, -1); }
 
-    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top, int gateSide) {
+    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top, int gateSide) { return wall(culture, r, floor, top, gateSide, culture); }
+
+    public static Blueprint wall(Culture culture, int r, int[] floor, int[] top, int gateSide, Culture arms) {
         Blueprint b = new Blueprint(culture);
+        b.arms = arms == null ? culture : arms;
         b.ordered = true;
         List<int[]> cells = ua.simolab.aok.world.Walls.cells(r);
         java.util.Map<Long, Integer> at = new java.util.HashMap<>();
@@ -986,7 +1054,13 @@ public final class Blueprint {
             int x = cells.get(i)[0], z = cells.get(i)[1];
             if (floor[i] == Integer.MIN_VALUE || Math.abs(x) > r - 3 && Math.abs(z) > r - 3) continue;
             int along = Math.abs(x) == r ? z : x;
-            b.column(x, z, floor[i], top[i], i, Math.abs(along) <= 1, Math.abs(along) == 2);
+            if (gateSide < 0) b.column(x, z, floor[i], top[i], i, Math.abs(along) <= 1, Math.abs(along) == 2);
+            else {
+                // Одні головні ворота: широкий проїзд (5 блоків) лише з боку, куди дивиться ратуша; решта муру суцільна.
+                Direction main = Direction.from2DDataValue(gateSide);
+                boolean onMain = main.getStepX() != 0 ? x == main.getStepX() * r : z == main.getStepZ() * r;
+                b.column(x, z, floor[i], top[i], i, onMain && Math.abs(along) <= 2, onMain && Math.abs(along) == 3);
+            }
         }
         for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) b.tower(sx, sz, r, at, floor, top);
         if (gateSide >= 0) b.mainGate(Direction.from2DDataValue(gateSide), r, at, floor, top);
@@ -1002,7 +1076,7 @@ public final class Blueprint {
         Direction along = side.getClockWise();
         int gx = side.getStepX() * r, gz = side.getStepZ() * r;
         int f = Integer.MAX_VALUE, t = Integer.MIN_VALUE;
-        for (int k = -6; k <= 6; k++) {
+        for (int k = -7; k <= 7; k++) {
             Integer i = at.get(key(gx + along.getStepX() * k, gz + along.getStepZ() * k));
             if (i == null || i >= floor.length || floor[i] == Integer.MIN_VALUE) continue;
             f = Math.min(f, floor[i]);
@@ -1013,7 +1087,7 @@ public final class Blueprint {
         Block body = culture == Culture.NORD ? Blocks.SPRUCE_LOG : culture == Culture.JAPANESE ? ModContent.PLASTER.get() : Blocks.STONE_BRICKS;
         for (int sgn = -1; sgn <= 1; sgn += 2) {
             // Башта 3×3 на відстані 4 від середини воріт, трохи виступає назовні.
-            int cx = gx + along.getStepX() * 4 * sgn + side.getStepX(), cz = gz + along.getStepZ() * 4 * sgn + side.getStepZ();
+            int cx = gx + along.getStepX() * 5 * sgn + side.getStepX(), cz = gz + along.getStepZ() * 5 * sgn + side.getStepZ();
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
                 int x = cx + a, z = cz + b;
                 boolean edge = Math.abs(a) == 1 || Math.abs(b) == 1, corner = Math.abs(a) == 1 && Math.abs(b) == 1;
@@ -1030,11 +1104,11 @@ public final class Blueprint {
             put(cx, t + h, cz, Blocks.AIR);
             deco(cx, t + h + 1, cz, Blocks.LANTERN.defaultBlockState());
             // Герб над зовнішньою стіною башти.
-            deco(cx + side.getStepX() * 2, t + h - 2, cz + side.getStepZ() * 2, wall(ModContent.CRESTS.get(culture).get(), side));
+            deco(cx + side.getStepX() * 2, t + h - 2, cz + side.getStepZ() * 2, wall(ModContent.CRESTS.get(arms).get(), side));
             posts.add(new BlockPos(cx + along.getStepX() * sgn, t + h + 1, cz + along.getStepZ() * sgn));
             // Ззовні біля проїзду — вартовий, що зустрічає й впускає гостей.
-            posts.add(0, new BlockPos(gx + side.getStepX() * 3 + along.getStepX() * 2 * sgn, t, gz + side.getStepZ() * 3 + along.getStepZ() * 2 * sgn));
-            deco(gx + side.getStepX() * 2 + along.getStepX() * 2 * sgn, t, gz + side.getStepZ() * 2 + along.getStepZ() * 2 * sgn, Blocks.LANTERN.defaultBlockState());
+            posts.add(0, new BlockPos(gx + side.getStepX() * 3 + along.getStepX() * 3 * sgn, t, gz + side.getStepZ() * 3 + along.getStepZ() * 3 * sgn));
+            deco(gx + side.getStepX() * 2 + along.getStepX() * 3 * sgn, t, gz + side.getStepZ() * 2 + along.getStepZ() * 3 * sgn, Blocks.LANTERN.defaultBlockState());
         }
     }
 
@@ -1057,7 +1131,7 @@ public final class Blueprint {
             for (int y = top; y < top + 4; y++) put(x, y, z, Blocks.AIR);
             for (int y = top + 4; y <= top + 5; y++) put(x, y, z, wallBody(top + 3, top, i));
             if (culture == Culture.JAPANESE) put(x, top + 6, z, slab(s.roof().slab().get(), false));
-            if (x == 0 || z == 0) deco(x + out.getStepX(), top + 5, z + out.getStepZ(), wall(ModContent.CRESTS.get(culture).get(), out));
+            if (x == 0 || z == 0) deco(x + out.getStepX(), top + 5, z + out.getStepZ(), wall(ModContent.CRESTS.get(arms).get(), out));
             return;
         }
         int h = gatePost ? 6 : 4;

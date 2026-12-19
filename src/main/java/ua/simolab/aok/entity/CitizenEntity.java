@@ -47,6 +47,8 @@ public final class CitizenEntity extends PathfinderMob {
     private static final Map<UUID, CitizenEntity> LIVE = new HashMap<>();
     private static final EntityDataAccessor<Integer> CULTURE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
+    /** Герб, у кольорах якого ходить варта й дружина (у захопленому місті — нового володаря). */
+    private static final EntityDataAccessor<Integer> ARMS = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> JOB = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -85,24 +87,37 @@ public final class CitizenEntity extends PathfinderMob {
         settlement = s;
         data = d;
         entityData.set(CULTURE, s.culture.ordinal());
+        entityData.set(ARMS, s.arms().ordinal());
         entityData.set(SKIN, d.skin);
-        setCustomName(Component.literal(d.res.name));
+        nameTag();
         refreshJob();
         LIVE.put(d.id, this);
+    }
+
+    /** Звичайно ім'я ховається; полководця ж видно здалеку: золоте «★ Ім'я — полководець». */
+    private void nameTag() {
+        var q = settlement.commanderOf(data.id);
+        if (q != null) {
+            setCustomName(Component.literal("★ " + data.res.name + " — ").append(Component.translatable("msg." + AgeOfKingdoms.ID + ".commander_tag")).withStyle(net.minecraft.ChatFormatting.GOLD));
+            setCustomNameVisible(true);
+        } else {
+            setCustomName(Component.literal(data.res.name));
+            setCustomNameVisible(false);
+        }
     }
 
     private String gearKey = "";
 
     private void refreshJob() {
         String job = data.res.profession.id();
-        String key = job + data.rank() + data.armed + data.armored + data.child();
+        String key = job + data.rank() + data.armed + data.armored + data.child() + settlement.arms();
         if (key.equals(gearKey)) return;
         gearKey = key;
         entityData.set(JOB, job);
         entityData.set(CHILD, data.child());
         boolean guard = job.equals("guard"), warrior = data.warrior();
         int rank = data.rank();
-        ItemStack hand = warrior ? new ItemStack(archer() ? ModContent.LONGBOW.get() : data.armed ? ModContent.WEAPONS.get(settlement.culture).get() : Items.STONE_AXE) : new ItemStack(tool(job));
+        ItemStack hand = warrior ? new ItemStack(archer() ? ModContent.LONGBOW.get() : data.armed ? ModContent.WEAPONS.get(settlement.arms()).get() : Items.STONE_AXE) : new ItemStack(tool(job));
         setItemSlot(EquipmentSlot.MAINHAND, hand);
         double hp = warrior ? 30 + 6 * rank : guard ? 40 : data.child() ? 12 : 20;
         double armor = warrior ? (data.armored ? 10 : 4) + rank : guard ? 10 : 0;
@@ -126,7 +141,7 @@ public final class CitizenEntity extends PathfinderMob {
     }
 
     /** Англійська дружина наполовину складається з лучників із довгими луками. */
-    public boolean archer() { return data != null && data.warrior() && settlement.culture == Culture.ENGLISH && (data.id.hashCode() & 1) == 0; }
+    public boolean archer() { return data != null && data.warrior() && settlement.arms() == Culture.ENGLISH && (data.id.hashCode() & 1) == 0; }
 
     public boolean isWarrior() { return job().equals("warrior"); }
 
@@ -168,12 +183,14 @@ public final class CitizenEntity extends PathfinderMob {
             case "baker" -> Items.BREAD;
             case "blacksmith" -> Items.IRON_INGOT;
             case "trader" -> Items.PAPER;
-            case "guard" -> settlement.culture == Culture.NORD ? Items.IRON_AXE : Items.IRON_SWORD;
+            case "guard" -> settlement.arms() == Culture.NORD ? Items.IRON_AXE : Items.IRON_SWORD;
             default -> Items.AIR;
         };
     }
 
     public Culture culture() { return Culture.values()[Math.floorMod(entityData.get(CULTURE), 4)]; }
+
+    public Culture arms() { return Culture.values()[Math.floorMod(entityData.get(ARMS), 4)]; }
 
     public int skin() { return Math.floorMod(entityData.get(SKIN), 4); }
 
@@ -186,6 +203,7 @@ public final class CitizenEntity extends PathfinderMob {
         super.defineSynchedData(b);
         b.define(CULTURE, 0);
         b.define(SKIN, 0);
+        b.define(ARMS, 0);
         b.define(JOB, "");
         b.define(CHILD, false);
     }
@@ -299,10 +317,7 @@ public final class CitizenEntity extends PathfinderMob {
                 shootIn = Math.max(18, 34 - 3 * data.rank());
             }
         }
-        if (speech > 0 && --speech == 0) {
-            setCustomName(Component.literal(data.res.name));
-            setCustomNameVisible(false);
-        }
+        if (speech > 0 && --speech == 0) nameTag();
         if (greetLook > 0 && greeting != null) {
             // Вартовий зупиняється й дивиться на господаря, поки вітається.
             greetLook--;

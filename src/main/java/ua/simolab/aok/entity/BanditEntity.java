@@ -53,6 +53,23 @@ public final class BanditEntity extends Monster {
         setPersistenceRequired();
     }
 
+    /** Міцніші розбійники для хвиль набігу; атаман — у залізі, з великим запасом здоров'я. */
+    public void harden(int power, boolean chief) {
+        double hp = chief ? 90 + power * 10 : 26 + power * 4;
+        getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(hp);
+        setHealth((float) hp);
+        getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(chief ? 9 : 3 + power * 0.6);
+        getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(chief ? 12 : Math.min(10, power * 1.5));
+        if (chief || random.nextInt(3) == 0) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(chief ? Items.IRON_AXE : Items.IRON_SWORD));
+        if (chief) {
+            setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            setCustomName(net.minecraft.network.chat.Component.translatable("msg." + ua.simolab.aok.AgeOfKingdoms.ID + ".bandit_chief").withStyle(net.minecraft.ChatFormatting.DARK_RED));
+            setCustomNameVisible(true);
+        } else if (random.nextInt(2) == 0) setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+        for (EquipmentSlot sl : EquipmentSlot.values()) setDropChance(sl, 0);
+    }
+
     private Settlement target() { return goalSettlement != null && level() instanceof ServerLevel l ? WorldState.get(l.getServer()).byId(goalSettlement) : null; }
 
     @Override protected void registerGoals() {

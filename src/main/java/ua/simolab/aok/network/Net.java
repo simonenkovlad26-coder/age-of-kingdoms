@@ -62,7 +62,10 @@ public final class Net {
             e.putString("culture", o.culture.id);
             e.putBoolean("own", o.owner.equals(s.owner));
             e.putInt("dist", (int) Math.sqrt(o.center.distSqr(s.center)));
-            if (s.army.target != null && s.army.target.equals(o.id)) t.putString("army_target", o.name);
+            if (s.army.target != null && s.army.target.equals(o.id)) {
+                t.putString("army_target", o.name);
+                e.putBoolean("active", s.army.mode != ua.simolab.aok.world.Army.Mode.HOME);
+            }
             targets.add(e);
         }
         t.put("targets", targets);

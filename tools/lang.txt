@@ -169,7 +169,7 @@ gui.~.ledger.guards|платня варті|жалованье страже|guar
 gui.~.ledger.market|торгівля з тобою|торговля с тобой|trade with you
 msg.~.no_money|У казні бракує грошей: потрібно %1$s мідяків|В казне не хватает денег: нужно %1$s медяков|Not enough money in the treasury: %1$s copper needed
 msg.~.no_upgrade|Немає готової будівлі цього типу для поліпшення|Нет готового здания этого типа для улучшения|No finished building of this type to upgrade
-msg.~.busy|Будівельник зайнятий: спершу добудуйте почате|Строитель занят: сначала достройте начатое|The builder is busy: finish the current construction first
+msg.~.busy|Уже йде 6 будов одночасно: дочекайся, поки щось добудують.|Уже идёт 6 строек одновременно: дождись, пока что-то достроят.|6 constructions at once already: wait for one to finish.
 msg.~.upgrade_stage|Для цього рівня поселення має вирости|Для этого уровня поселение должно вырасти|The settlement must grow for this level
 msg.~.upgrading|Почали поліпшувати: %1$s до рівня %2$s|Начали улучшать: %1$s до уровня %2$s|Upgrading %1$s to level %2$s
 msg.~.wall_building|Мур ще будується|Стена ещё строится|The wall is still being built
@@ -183,7 +183,7 @@ gui.~.army.follow|За мною|За мной|Follow me
 gui.~.army.home|Додому|Домой|Go home
 gui.~.horn|Ріг|Рог|Horn
 gui.~.defend|Захист|Защита|Defend
-gui.~.raid|Набіг|Набег|Raid
+gui.~.raid|Облога|Осада|Siege
 gui.~.army.rank|Середнє звання|Среднее звание|Average rank
 gui.~.army.armed|Зі зброєю зі складу|С оружием со склада|Armed from the store
 gui.~.army.order|Наказ|Приказ|Order
@@ -249,7 +249,7 @@ msg.~.victory|Усі столиці взято. Перемога за %1$s!|Вс
 msg.~.victory_title|Перемога|Победа|Victory
 msg.~.state_unknown|ще не знайдено|ещё не найдено|not discovered yet
 msg.~.state_taken|узято, тепер %1$s|взято, теперь %1$s|taken, now %1$s
-gui.~.tab.diplo|Дипломатія|Дипломатия|Diplomacy
+gui.~.tab.diplo|Політика|Политика|Diplomacy
 gui.~.diplo.title|Держави|Государства|States
 gui.~.diplo.strength|Твоє військо: %1$s|Твоё войско: %1$s|Your army: %1$s
 gui.~.diplo.unknown|Ще не знайдена|Ещё не найдено|Not discovered yet
@@ -316,7 +316,7 @@ item.~.roman_ship|Лібурна|Либурна|Liburna
 item.~.japanese_ship|Атакебуне|Атакэбунэ|Atakebune
 entity.~.ship|Корабель|Корабль|Ship
 profession.~.shipwright|Корабел|Корабел|Shipwright
-gui.~.ship|Корабель|Корабль|Ship
+gui.~.ship|Спустити корабель|Спустить корабль|Launch ship
 msg.~.need_shipyard|Потрібна збудована верф|Нужна построенная верфь|A finished shipyard is needed
 msg.~.ship_cost|Корабель: %1$s колод, %2$s шкіри, %3$s мідяків|Корабль: %1$s брёвен, %2$s кожи, %3$s медяков|Ship: %1$s logs, %2$s leather, %3$s copper
 msg.~.ship_ready|Корабель готовий: спусти його на воду|Корабль готов: спусти его на воду|The ship is ready: launch it on water
@@ -469,16 +469,16 @@ entity.~.ram|Таран|Таран|Battering ram
 entity.~.catapult|Катапульта|Катапульта|Catapult
 entity.~.trebuchet|Требушет|Требушет|Trebuchet
 entity.~.siege_stone|Камінь|Камень|Stone
-msg.~.siege_title|Облогові знаряддя: %s з %s (по 2 на рівень казарми).|Осадные орудия: %s из %s (по 2 на уровень казармы).|Siege engines: %s of %s.
+msg.~.siege_title|Облогові знаряддя: %s з %s (по 2 місця на рівень Осадного двору).|Осадные орудия: %s из %s (по 2 места на уровень Осадного двора).|Siege engines: %s of %s (2 per Siege Yard level).
 msg.~.siege_crew|розрахунок %s/%s|расчёт %s/%s|crew %s/%s
 msg.~.siege_build_ram|[Збудувати таран]|[Построить таран]|[Build ram]
 msg.~.siege_build_catapult|[Збудувати катапульту]|[Построить катапульту]|[Build catapult]
 msg.~.siege_build_trebuchet|[Збудувати требушет]|[Построить требушет]|[Build trebuchet]
-msg.~.siege_cost|%s колод, %s каменю, %s руди, %s монет · казарма %s рів.|%s брёвен, %s камня, %s руды, %s монет · казарма %s ур.|%s logs, %s stone, %s ore, %s coins · barracks lv %s
+msg.~.siege_cost|%s колод, %s каменю, %s залізної руди, %s монет · казарма %s рів.|%s брёвен, %s камня, %s железной руды, %s монет · казарма %s ур.|%s logs, %s stone, %s ore, %s coins · barracks lv %s
 msg.~.siege_help|Клік по знаряддю: «за мною» → «стояти» → «додому». Shift+клік — розібрати. Без розрахунку (воїнів поруч) знаряддя стоїть; загиблих заміняють інші воїни.|Клик по орудию: «за мной» → «стоять» → «домой». Shift+клик — разобрать. Без расчёта (воинов рядом) орудие стоит; погибших заменяют другие воины.|Click an engine: follow → hold → home. Shift-click to dismantle.
 msg.~.siege_need_barracks|Потрібна казарма %s рівня.|Нужна казарма %s уровня.|Needs barracks level %s.
 msg.~.siege_max|Більше знарядь не помістити: %s. Поліпш казарму.|Больше орудий не поместить: %s. Улучши казарму.|Engine limit reached: %s.
-msg.~.siege_need_goods|Бракує матеріалу: потрібно %s колод, %s каменю, %s руди.|Не хватает материала: нужно %s брёвен, %s камня, %s руды.|Need %s logs, %s stone, %s ore.
+msg.~.siege_need_goods|Бракує матеріалу: потрібно %s колод, %s каменю, %s залізної руди.|Не хватает материала: нужно %s брёвен, %s камня, %s железной руды.|Need %s logs, %s stone, %s ore.
 msg.~.siege_built|Біля казарми збудовано: %s. Розрахунок: %s воїнів.|У казармы построено: %s. Расчёт: %s воинов.|Built: %s. Crew: %s.
 msg.~.siege_dismantled|%s розібрано, половина матеріалу на складі.|%s разобрано, половина материала на складе.|%s dismantled.
 msg.~.siege_order.follow|%s їде за тобою (розрахунок %s/%s).|%s едет за тобой (расчёт %s/%s).|%s follows you (%s/%s).
@@ -531,3 +531,41 @@ msg.~.gem.allied|союзники|союзники|allies
 msg.~.gem.ally.done|%s уклало союз з державою %s.|%s заключило союз с государством %s.|%s allied with %s.
 msg.~.gem.famous|[Прославлений полководець: %s]|[Прославленный полководец: %s]|[Famous commander: %s]
 msg.~.gem.famous.tip|два вміння одразу|два умения сразу|two perks at once
+gui.~.exp_to|Похід: %s|Поход: %s|Go: %s
+gui.~.dir_long.n|на північ|на север|north
+gui.~.dir_long.e|на схід|на восток|east
+gui.~.dir_long.s|на південь|на юг|south
+gui.~.dir_long.w|на захід|на запад|west
+msg.~.siege_need_yard|Спершу збудуй Осадний двір: там стоятимуть знаряддя.|Сначала построй Осадный двор: там будут стоять орудия.|Build a Siege Yard first.
+profession.~.sawyer|Пильщик|Пильщик|Sawyer
+profession.~.stonemason|Каменяр|Каменотёс|Stonemason
+profession.~.tanner|Кожум'яка|Кожевник|Tanner
+msg.~.travel_btn|[Телепорт]|[Телепорт]|[Travel]
+msg.~.travel_need_hall|Подорож між містами — лише від своєї ратуші: підійди до неї.|Путь между городами — только от своей ратуши: подойди к ней.|Travel only from your town hall.
+msg.~.travel_wait|Гінці ще не повернулися: зачекай %s с.|Гонцы ещё не вернулись: подожди %s с.|Wait %s s.
+msg.~.travel_done|Ви в місті %s.|Вы в городе %s.|You are in %s.
+gui.~.towns|Мої міста|Мои города|My towns
+gui.~.tab.chiefs|Вожді|Вожди|Chiefs
+gui.~.chief_squad|Загін %s|Отряд %s|Squad %s
+gui.~.chief_none|Полководця немає — обери з кандидатів|Полководца нет — выбери из кандидатов|No commander — pick one
+gui.~.chief_men|Воїнів: %s · звання %s · %s|Воинов: %s · звание %s · %s|Men: %s · rank %s · %s
+gui.~.chief_pick|Кандидати|Кандидаты|Candidates
+gui.~.chief_change|Інші кандидати|Другие кандидаты|Other candidates
+gui.~.chief_lead|Вести|Вести|Lead
+gui.~.chief_unlead|Відпустити|Отпустить|Release
+gui.~.chief_targets|Похід|Поход|Campaign
+gui.~.chief_famous|Прославлений (за 💎)|Прославленный (за 💎)|Famous (for 💎)
+gui.~.chief_free|Вільних воїнів: %s|Свободных воинов: %s|Free warriors: %s
+msg.~.commander_tag|полководець|полководец|commander
+gui.~.recall|Відкликати|Отозвать|Recall
+msg.~.raid_hold|Захоплення %s: утримуй ратушу — %s%%|Захват %s: удерживай ратушу — %s%%|Capturing %s: hold the hall — %s%%
+stage.~.4|Столиця|Столица|Capital
+gui.~.stage_next4|Для столиці: 50 жителів, ратуша 3 рів., мур, храм, скарбниця|Для столицы: 50 жителей, ратуша 3 ур., стена, храм, сокровищница|Capital needs: 50 residents, hall lv 3, wall, temple, treasury
+msg.~.capital_proclaimed|%s проголошено столицею королівства!|%s провозглашён столицей королевства!|%s is proclaimed the capital!
+msg.~.assault_start|НАБІГ на %s! Розбійники йдуть %s хвилями — до зброї!|НАБЕГ на %s! Разбойники идут %s волнами — к оружию!|RAID on %s! %s waves are coming!
+msg.~.assault_wave|Хвиля %s з %s: %s розбійників біля муру!|Волна %s из %s: %s разбойников у стены!|Wave %s of %s: %s raiders!
+msg.~.assault_bar|Набіг на %s — хвиля %s/%s, ворогів: %s|Набег на %s — волна %s/%s, врагов: %s|Raid on %s — wave %s/%s, enemies: %s
+msg.~.assault_won|%s вистояло! Нагорода за оборону: %s 💎 і %s монет, дружина набралася досвіду.|%s выстояло! Награда за оборону: %s 💎 и %s монет, дружина набралась опыта.|%s held! Reward: %s emeralds and %s coins.
+msg.~.assault_fled|Розбійники пішли від %s із награбованим.|Разбойники ушли от %s с награбленным.|The raiders left %s with their loot.
+msg.~.bandit_chief|Отаман розбійників|Атаман разбойников|Bandit chief
+msg.~.states_feud|Чутки: %s розорила %s і забрала %s монет.|Слухи: %s разорило %s и забрало %s монет.|Rumour: %s sacked %s and took %s coins.

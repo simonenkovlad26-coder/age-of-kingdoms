@@ -31,7 +31,7 @@ public final class States {
     /** Власник державних поселень, поки їх ніхто не захопив. */
     public static final UUID CROWN = new UUID(0x416f4b, 0xC0);
     public static final int MAP_SIZE = 6000;
-    public static final int TOWNS = 3;
+    public static final int TOWNS = 4;
 
     public static final class Site {
         public final Culture culture;
@@ -104,20 +104,20 @@ public final class States {
         for (Culture culture : Culture.values()) {
             List<ResourceKey<Biome>> keys = biomes(culture);
             Predicate<Holder<Biome>> fits = h -> keys.stream().anyMatch(h::is);
-            BlockPos guess = c.relative(side(culture), half * 3 / 5);
+            BlockPos guess = c.relative(side(culture), half * 2 / 5);
             BlockPos capital = find(level, fits, guess, 1400, c, half);
             if (capital == null) capital = clamp(guess, c, half);
             add(new Site(culture, capital, true));
             for (int i = 0; i < TOWNS; i++) {
                 double a = Math.PI * 2 * i / TOWNS + culture.ordinal();
-                BlockPos g = capital.offset((int) (Math.cos(a) * 520), 0, (int) (Math.sin(a) * 520));
+                BlockPos g = capital.offset((int) (Math.cos(a) * 420), 0, (int) (Math.sin(a) * 420));
                 BlockPos town = find(level, fits, clamp(g, c, half), 320, c, half);
                 BlockPos at = town == null ? clamp(g, c, half) : town;
                 add(new Site(culture, at, false));
                 // Біля кожного міста — по два села: держава — це столиця, міста й села навколо, в одному краю.
                 for (int k = 0; k < 2; k++) {
                     double b = a + (k == 0 ? 1.1 : -1.1);
-                    BlockPos v = clamp(at.offset((int) (Math.cos(b) * 280), 0, (int) (Math.sin(b) * 280)), c, half);
+                    BlockPos v = clamp(at.offset((int) (Math.cos(b) * 230), 0, (int) (Math.sin(b) * 230)), c, half);
                     add(new Site(culture, v, 0));
                 }
             }
@@ -146,7 +146,7 @@ public final class States {
 
     private void add(Site s) {
         // Не ближче 300 блоків до іншого міста (села — не ближче 220).
-        int gap = s.tier == 0 ? 220 : 300;
+        int gap = s.tier == 0 ? 180 : 280;
         for (Site o : sites) if (o.pos.distSqr(s.pos) < (long) gap * gap) return;
         sites.add(s);
     }
@@ -169,9 +169,14 @@ public final class States {
         else if (sites.stream().noneMatch(x -> x.tier == 0)) villages(level);
         if (level.getGameTime() % 100 != 0) return;
         for (Site site : sites) {
-            if (site.settlement != null) continue;
+            if (site.settlement != null) {
+                // Міста держав зі старих світів доростають один раз.
+                Settlement s = world.byId(site.settlement);
+                if (s != null && CROWN.equals(s.owner) && s.grown < GROW && s.isLive(level)) regrow(level, site, s);
+                continue;
+            }
             boolean near = false;
-            for (ServerPlayer p : level.players()) if (p.blockPosition().distSqr(site.pos) < 220 * 220) near = true;
+            for (ServerPlayer p : level.players()) if (p.blockPosition().distSqr(site.pos) < 320 * 320) near = true;
             if (!near || !level.isLoaded(site.pos.offset(48, 0, 48)) || !level.isLoaded(site.pos.offset(-48, 0, -48))) continue;
             found(level, world, site);
             return;
@@ -180,6 +185,26 @@ public final class States {
 
     /** Для самоперевірки: поставити поселення одразу, без гравця поруч. */
     public void foundNow(ServerLevel level, WorldState world, Site site) { found(level, world, site); }
+
+    /** Скільки воїнів тримає місто держави: місто так просто не взяти, столицю — тим паче. */
+    public static int garrison(Site site) { return site.capital ? 80 : site.tier == 1 ? 30 : 6; }
+
+    /** Версія «росту» міст держав: старі світи один раз доростають до нових розмірів. */
+    public static final int GROW = 2;
+
+    private void regrow(ServerLevel level, Site site, Settlement s) {
+        s.grown = GROW;
+        s.stage = Math.max(s.stage, site.tier == 0 ? 2 : 3);
+        s.crownPlan = Math.max(s.crownPlan, site.capital ? 3 : site.tier == 1 ? 2 : 1);
+        s.economy.treasury += 4000;
+        s.economy.market.add("log", 400);
+        s.economy.market.add("cobblestone", 400);
+        WorldState w = WorldState.get(level.getServer());
+        if (site.tier >= 1) for (BuildingType t : List.of(BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.WAREHOUSE, BuildingType.WATCHTOWER, BuildingType.SMITHY, BuildingType.TREASURY)) w.autoPlace(level, s, t);
+        s.instant = true;
+        s.reinforce(level.random, garrison(site));
+        AgeOfKingdoms.LOG.info("Age of Kingdoms: {} grows to stage {}", s.name, s.stage);
+    }
 
     private void found(ServerLevel level, WorldState world, Site site) {
         BlockPos ground = flat(level, site.pos);
@@ -197,7 +222,9 @@ public final class States {
             return;
         }
         s.capital = site.capital;
-        s.stage = site.tier + 1;
+        // Село держави — «село», місто й столиця — «місто»; столиця ще й найбільша.
+        s.stage = site.tier == 0 ? 2 : 3;
+        s.grown = GROW;
         s.economy.treasury = site.capital ? 3000 : 900;
         // Державні скарби: столиця найбагатша, і саме за ними варто йти в набіг.
         s.economy.market.add("treasure", site.capital ? 30 : site.tier == 1 ? 8 : 2);
@@ -217,9 +244,9 @@ public final class States {
         s.economy.treasury += 5000;
         for (BuildingType t : plan) world.autoPlace(level, s, t);
         s.instant = true;
-        s.crownPlan = site.tier + 1;
-        for (int i = s.citizens.size(); i < (site.capital ? 60 : site.tier == 1 ? 18 : 8); i++) s.addCitizen(level.random);
-        for (int i = 0; i < (site.capital ? 60 : site.tier == 1 ? 12 : 3); i++) {
+        s.crownPlan = site.capital ? 3 : site.tier == 1 ? 2 : 1;
+        for (int i = s.citizens.size(); i < (site.capital ? 60 : site.tier == 1 ? 24 : 10); i++) s.addCitizen(level.random);
+        for (int i = 0; i < garrison(site); i++) {
             CitizenData c = s.addCitizen(level.random);
             c.res.profession = Goods.PROFESSIONS.get("warrior");
             c.res.employed = true;
@@ -272,6 +299,13 @@ public final class States {
         s.owner = by.owner;
         s.provinceOf = by.id;
         s.instant = false;
+        // Прапори, герби, щити й однострій варти — нового володаря.
+        s.armsCulture = by.arms();
+        for (Building b : s.buildings) b.repaint(level, s.armsCulture);
+        for (CitizenData d : s.citizens) {
+            ua.simolab.aok.entity.CitizenEntity e = ua.simolab.aok.entity.CitizenEntity.live(d.id);
+            if (e != null) e.bind(s, d);
+        }
         s.members.clear();
         s.members.addAll(by.members);
         s.army.set(Army.Mode.HOME, null, null, null);
