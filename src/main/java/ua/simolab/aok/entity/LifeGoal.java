@@ -107,6 +107,14 @@ final class LifeGoal extends Goal {
             BlockPos side = Settlement.surface(level(), c.blockPosition().offset(c.getRandom().nextInt(9) - 4, 0, c.getRandom().nextInt(9) - 4));
             c.getNavigation().moveTo(side.getX() + 0.5, side.getY(), side.getZ() + 0.5, speed);
         }
+        // Безнадійно застряг (понад півтори хвилини), і ніхто з гравців цього не бачить —
+        // переходить на місце непомітно, щоб робота не стала назавжди. На очах у гравця так не буває.
+        if (stuck > 1800 && level().getNearestPlayer(c, 40) == null && level().isLoaded(p)) {
+            c.teleportTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+            stuck = 0;
+            walkTo = null;
+            return true;
+        }
         return false;
     }
 
@@ -505,10 +513,11 @@ final class LifeGoal extends Goal {
             BlockPos np = b.nextPos();
             if (c.blockPosition().distSqr(np) > 100) {
                 BlockPos e = Settlement.surface(level(), np);
-                // Куди не дійти (вода, урвище) — кладе з відстані до 16 блоків.
-                if (!go(e, 6, 1.0) && (stuck < 200 || c.blockPosition().distSqr(np) > 16 * 16)) return;
+                // Куди не дійти (вода, урвище): довго не може підійти — кладе з того місця, де стоїть
+                // (як з риштувань), а не телепортується й не зупиняє все будівництво.
+                if (!go(e, 6, 1.0) && stuck < 300) return;
             }
-        } else if (!go(Settlement.surface(level(), b.entrance()), 5, 1.0)) return;
+        } else if (!go(Settlement.surface(level(), b.entrance()), 5, 1.0) && stuck < 400) return;
         if (--cooldown > 0) return;
         cooldown = helper ? 14 : 5;
         if (!b.pay(c.settlement.economy.market)) {
@@ -518,7 +527,7 @@ final class LifeGoal extends Goal {
         }
         BlockPos placed = b.buildNext(level());
         // На мурі кладе по кілька блоків за раз, інакше кільце будувалося б тижнями.
-        if (b.type == BuildingType.WALL) for (int k = 0; k < 7 && placed != null && !b.done() && b.nextPos().closerThan(c.blockPosition(), 10); k++) {
+        if (b.type == BuildingType.WALL) for (int k = 0; k < 7 && placed != null && !b.done() && (stuck >= 300 || b.nextPos().closerThan(c.blockPosition(), 10)); k++) {
             if (!b.pay(c.settlement.economy.market)) break;
             b.buildNext(level());
         }
