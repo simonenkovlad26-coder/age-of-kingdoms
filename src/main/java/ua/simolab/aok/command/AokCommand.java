@@ -255,10 +255,11 @@ public final class AokCommand {
             WorldState.get(c.getSource().getServer()).setDirty();
             return 1;
         }
+        BlockPos me = c.getSource().getPlayerOrException().blockPosition();
         c.getSource().sendSuccess(() -> text("siege_title", have.size(), max), false);
         for (var e : have) c.getSource().sendSuccess(() -> Component.literal("  • ").append(Component.translatable("entity." + AgeOfKingdoms.ID + "." + e.kind().id()))
                 .append(Component.literal(" — " + (int) e.getHealth() + "❤, ")).append(text("siege_crew", e.crew.size(), e.kind().crew))
-                .append(Component.literal(", ")).append(Track.where(c.getSource().getPlayerOrException().blockPosition(), e.blockPosition())), false);
+                .append(Component.literal(", ")).append(Track.where(me, e.blockPosition())), false);
         for (var k : ua.simolab.aok.entity.SiegeEntity.Kind.values()) {
             int[] cost = ua.simolab.aok.entity.SiegeEntity.cost(k);
             c.getSource().sendSuccess(() -> Component.literal("  ").append(btn("siege_build_" + k.id(), "/aok siege build " + k.id(), barracks >= cost[4] ? 0x7EC850 : 0x808080))
