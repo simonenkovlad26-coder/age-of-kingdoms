@@ -209,11 +209,16 @@ public final class States {
     private void found(ServerLevel level, WorldState world, Site site) {
         BlockPos ground = flat(level, site.pos);
         Settlement s = null;
-        for (int tries = 0; tries < 4 && s == null; tries++) {
+        // Шукаємо рівне місце по спіралі навколо наміченого: гори, вода й ліс не мають зривати державу.
+        for (int tries = 0; tries < 14 && s == null; tries++) {
             int before = world.settlements.size();
-            Component e = world.found(level, ground, Direction.from2DDataValue(tries), site.culture, CROWN);
+            Component e = world.found(level, ground, Direction.from2DDataValue(tries % 4), site.culture, CROWN);
             if (e == null && world.settlements.size() > before) s = world.settlements.getLast();
-            else ground = flat(level, ground.offset(24 * (tries + 1), 0, -16 * tries));
+            else {
+                double a = tries * 2.4;
+                int r = 40 + tries * 14;
+                ground = flat(level, site.pos.offset((int) (Math.cos(a) * r), 0, (int) (Math.sin(a) * r)));
+            }
         }
         site.settlement = s == null ? new UUID(0, 0) : s.id;
         world.setDirty();
