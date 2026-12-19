@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p run && echo eula=true > run/eula.txt
           printf 'level-seed=aok\nonline-mode=false\nmax-tick-time=-1\npause-when-empty-seconds=-1\nview-distance=8\nspawn-protection=0\n' > run/server.properties
-          gradle runServer -Pselftest --no-configuration-cache > server.log 2>&1 || true
+          timeout 2300 gradle runServer -Pselftest --no-configuration-cache > server.log 2>&1 || true
           grep -E "selftest|Exception|ERROR|Caused|\tat ua\." server.log | cut -c1-600 | head -220
           grep -q "RESULT 0 failed" server.log || echo "::error::server selftest failed"
       - name: Скриншоти
