@@ -121,7 +121,6 @@ public final class SiegeEntity extends PathfinderMob {
 
     @Override public boolean removeWhenFarAway(double d) { return false; }
 
-    @Override protected boolean shouldDespawnInPeaceful() { return false; }
 
     /** Місце воїна розрахунку біля знаряддя: з боків і ззаду. */
     public Vec3 crewSlot(int i) {
