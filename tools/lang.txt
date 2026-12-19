@@ -302,7 +302,7 @@ land.~.dry|сухі степи й пустелі|сухие степи и пус
 land.~.snow|сніги|снега|the snows
 land.~.forest|ліси|леса|the forests
 land.~.plains|рівнини|равнины|the plains
-good.~.treasure|Скарби|Сокровища|Treasure
+good.~.treasure|Королівські смарагди|Королевские изумруды|Royal emeralds
 msg.~.exp_busy|Похід уже в дорозі|Поход уже в пути|An expedition is already away
 msg.~.exp_no_bread|На похід потрібно %1$s хліба|На поход нужно %1$s хлеба|The expedition needs %1$s bread
 msg.~.exp_no_people|Нема кого відправити в похід|Некого отправить в поход|There is nobody to send
@@ -441,7 +441,6 @@ msg.~.sq_sea|[Морем]|[Морем]|[By sea]
 msg.~.sq_free|Вільних воїнів у дружині: %s|Свободных воинов в дружине: %s|Free warriors: %s
 gui.~.squads|Загони|Отряды|Squads
 msg.~.village_found|Неподалік село %s — землі держави %s.|Неподалёку село %s — земли государства %s.|Nearby: the village of %s, %s.
-building.~.builder_yard|Двір будівельників|Двор строителей|Builders' yard
 msg.~.bl_title|Будівлі поселення %s (стор. %s з %s):|Здания поселения %s (стр. %s из %s):|Buildings of %s (page %s of %s):
 msg.~.bl_people|людей: %s|людей: %s|people: %s
 msg.~.bl_building|будується %s%%|строится %s%%|building %s%%
@@ -491,3 +490,44 @@ msg.~.sq_unlead|[Відпустити]|[Отпустить]|[Release]
 msg.~.squad_led|%s іде за тобою: полководець %s, воїнів %s. Веди їх куди хочеш.|%s идёт за тобой: полководец %s, воинов %s. Веди их куда хочешь.|%s follows you: %s, %s men.
 msg.~.squad_unled|%s повертається до табору.|%s возвращается в лагерь.|%s returns to camp.
 gui.~.siege|Орудія|Орудия|Siege
+item.~.royal_emerald|Королівський смарагд|Королевский изумруд|Royal emerald
+item.~.jarl_axe|Секира ярла|Секира ярла|Jarl's axe
+item.~.albion_sword|Меч Альбіону|Меч Альбиона|Sword of Albion
+item.~.legate_gladius|Гладіус легата|Гладиус легата|Legate's gladius
+item.~.shogun_katana|Катана сьоґуна|Катана сёгуна|Shogun's katana
+gui.~.emeralds|Смарагди: %s 💎|Изумруды: %s 💎|Emeralds: %s 💎
+msg.~.gems_title|Скарбниця %s: %s з %s 💎|Сокровищница %s: %s из %s 💎|%s treasury: %s of %s 💎
+msg.~.gems_full|Скарбниця повна (%s 💎). Збудуй або поліпш Скарбницю.|Сокровищница полна (%s 💎). Построй или улучши Сокровищницу.|Treasury full (%s).
+msg.~.gems_in|Покладено %s 💎, у скарбниці %s.|Положено %s 💎, в сокровищнице %s.|Deposited %s, now %s.
+msg.~.gems_lack|Потрібно %s 💎, є %s.|Нужно %s 💎, есть %s.|Need %s, have %s.
+msg.~.gems_plundered|Здобич: %s 💎 з міста %s!|Добыча: %s 💎 из города %s!|Loot: %s emeralds from %s!
+msg.~.gem_found|Шахтар %s знайшов жилу смарагду! (%s)|Шахтёр %s нашёл жилу изумруда! (%s)|Miner %s found an emerald vein! (%s)
+msg.~.gem_trade|Багатий купець у %s розплатився смарагдом.|Богатый купец в %s расплатился изумрудом.|A rich merchant in %s paid with an emerald.
+msg.~.ev_fair_gems|Ярмарок у %s! Купці принесли %s монет і %s 💎.|Ярмарка в %s! Купцы принесли %s монет и %s 💎.|Fair in %s: +%s coins, +%s emeralds.
+msg.~.gem.finish|[Достроїти зараз]|[Достроить сейчас]|[Finish now]
+msg.~.gem.finish.tip|поточна будова (або поліпшення) готова миттєво|текущая стройка (или улучшение) готова мгновенно|finish current construction
+msg.~.gem.finish.none|Зараз нічого не будується.|Сейчас ничего не строится.|Nothing is being built.
+msg.~.gem.finish.done|Готово: %s.|Готово: %s.|Done: %s.
+msg.~.gem.mercs|[Найманці]|[Наёмники]|[Mercenaries]
+msg.~.gem.mercs.tip|6 ветеранів у броні й зі зброєю|6 ветеранов в броне и с оружием|6 armored veterans
+msg.~.gem.mercs.done|До дружини стали 6 найманців-ветеранів.|В дружину вступили 6 наёмников-ветеранов.|6 veteran mercenaries joined.
+msg.~.gem.veterans|[Вишкіл]|[Муштра]|[Drill]
+msg.~.gem.veterans.tip|10 найслабших воїнів підвищують звання|10 самых слабых воинов повышают звание|10 weakest warriors rank up
+msg.~.gem.veterans.done|%s воїнів підвищили звання.|%s воинов повысили звание.|%s warriors ranked up.
+msg.~.gem.legend|[Легендарна зброя]|[Легендарное оружие]|[Legendary weapon]
+msg.~.gem.legend.tip|не ламається, сильніша, дає бонус у руці|не ломается, сильнее, даёт бонус в руке|unbreakable, stronger, buff in hand
+msg.~.gem.legend.done|%s отримав %s!|%s получил %s!|%s received %s!
+msg.~.gem.feast|[Велике свято]|[Большой праздник]|[Great feast]
+msg.~.gem.feast.tip|+20 щастя|+20 счастья|+20 happiness
+msg.~.gem.feast.done|У %s велике свято: бенкет, музика й вогні до ранку!|В %s большой праздник: пир, музыка и огни до утра!|A great feast in %s!
+msg.~.gem.feast.news|Свято в %s! Пам'ятатимемо довго.|Праздник в %s! Запомним надолго.|Feast in %s!
+msg.~.gem.take|[Забрати 1 💎]|[Забрать 1 💎]|[Take 1]
+msg.~.gem.take.tip|у руки, щоб віддати другові чи покласти в іншому місті|в руки, чтобы отдать другу или положить в другом городе|to your hands
+msg.~.gem.peace|[Купити мир]|[Купить мир]|[Buy peace]
+msg.~.gem.peace.none|З цією державою немає війни.|С этим государством нет войны.|Not at war.
+msg.~.gem.peace.done|%s купило мир у держави %s.|%s купило мир у государства %s.|%s bought peace with %s.
+msg.~.gem.ally|[Купити союз]|[Купить союз]|[Buy alliance]
+msg.~.gem.allied|союзники|союзники|allies
+msg.~.gem.ally.done|%s уклало союз з державою %s.|%s заключило союз с государством %s.|%s allied with %s.
+msg.~.gem.famous|[Прославлений полководець: %s]|[Прославленный полководец: %s]|[Famous commander: %s]
+msg.~.gem.famous.tip|два вміння одразу|два умения сразу|two perks at once

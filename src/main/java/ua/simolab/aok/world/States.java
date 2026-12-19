@@ -181,6 +181,8 @@ public final class States {
         s.capital = site.capital;
         s.stage = site.tier + 1;
         s.economy.treasury = site.capital ? 3000 : 900;
+        // Державні скарби: столиця найбагатша, і саме за ними варто йти в набіг.
+        s.economy.market.add("treasure", site.capital ? 30 : site.tier == 1 ? 8 : 2);
         s.economy.market.add("bread", 200);
         s.economy.market.add("log", 300);
         s.economy.market.add("cobblestone", 300);
@@ -191,7 +193,7 @@ public final class States {
                 BuildingType.LUMBER_CAMP, BuildingType.MARKET, BuildingType.BARRACKS, BuildingType.WELL, BuildingType.MINE));
         // Столиця — найбільше місто держави: удвічі більше дворів, храм, лазня, склади, вежі, мур.
         if (site.capital) plan.addAll(List.of(BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.SMITHY, BuildingType.FARM, BuildingType.BARRACKS, BuildingType.WAREHOUSE,
-                BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.WATCHTOWER, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.GRANARY, BuildingType.BATHHOUSE,
+                BuildingType.TAVERN, BuildingType.TEMPLE, BuildingType.WATCHTOWER, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.GRANARY, BuildingType.BATHHOUSE, BuildingType.TREASURY,
                 BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.MARKET, BuildingType.WATCHTOWER, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.WELL,
                 BuildingType.FARM, BuildingType.BAKERY, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.WATCHTOWER, BuildingType.HOUSE));
         s.economy.treasury += 5000;
@@ -208,6 +210,8 @@ public final class States {
             c.xp = site.capital ? 6 : 3;
         }
         s.economy.treasury = site.capital ? 3000 : 900;
+        // Державні скарби: столиця найбагатша, і саме за ними варто йти в набіг.
+        s.economy.market.add("treasure", site.capital ? 30 : site.tier == 1 ? 8 : 2);
         s.assign();
         for (ServerPlayer p : level.players()) if (p.blockPosition().distSqr(site.pos) < 400 * 400)
             p.sendSystemMessage(Settlement.msg(site.capital ? "capital_found" : site.tier == 0 ? "village_found" : "town_found", s.name, stateName(s)).withStyle(net.minecraft.ChatFormatting.GOLD));

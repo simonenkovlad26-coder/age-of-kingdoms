@@ -109,7 +109,10 @@ public final class Expedition {
         int treasure = 0;
         for (int i = 0; i < back.size(); i++) if (level.random.nextDouble() < y.treasure) treasure++;
         if (treasure > 0) loot.put("treasure", treasure);
-        loot.forEach((g, n) -> s.economy.market.add(g, n));
+        loot.forEach((g, n) -> {
+            if (g.equals("treasure")) s.addEmeralds(n);
+            else s.economy.market.add(g, n);
+        });
         for (CitizenData c : back) {
             c.away = false;
             if (!s.economy.residents.contains(c.res) && !c.child()) s.economy.residents.add(c.res);

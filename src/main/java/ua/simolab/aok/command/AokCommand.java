@@ -128,6 +128,14 @@ public final class AokCommand {
                         .then(Commands.literal("upgrade").executes(c -> building(c, "upgrade")))
                         .then(Commands.literal("demolish").executes(c -> building(c, "demolish")))
                         .then(Commands.literal("move").executes(c -> building(c, "move")))))
+                .then(Commands.literal("emeralds").executes(c -> {
+                    Settlement s = own(c);
+                    if (s == null) return 0;
+                    ua.simolab.aok.world.Gems.menu(c.getSource().getLevel(), c.getSource().getPlayerOrException(), s);
+                    return 1;
+                }))
+                .then(Commands.literal("emerald").then(Commands.argument("deal", StringArgumentType.word()).executes(c -> gem(c, null))
+                        .then(Commands.argument("arg", StringArgumentType.word()).executes(c -> gem(c, StringArgumentType.getString(c, "arg"))))))
                 .then(Commands.literal("siege").executes(c -> siege(c, null))
                         .then(Commands.literal("build").then(Commands.argument("kind", StringArgumentType.word()).executes(c -> siege(c, StringArgumentType.getString(c, "kind"))))))
                 .then(Commands.literal("squads").executes(c -> squads(c)))
@@ -207,6 +215,21 @@ public final class AokCommand {
         };
         if (r != null) c.getSource().sendSuccess(() -> r, false);
         else c.getSource().sendSuccess(() -> text("bl_upgrading"), false);
+        WorldState.get(c.getSource().getServer()).setDirty();
+        return 1;
+    }
+
+    private static int gem(CommandContext<CommandSourceStack> c, String arg) throws CommandSyntaxException {
+        Settlement s = own(c);
+        if (s == null) return 0;
+        ua.simolab.aok.world.Gems.Deal d;
+        try {
+            d = ua.simolab.aok.world.Gems.Deal.valueOf(StringArgumentType.getString(c, "deal").toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+        Component r = ua.simolab.aok.world.Gems.deal(c.getSource().getLevel(), c.getSource().getPlayerOrException(), s, d, arg);
+        if (r != null) c.getSource().sendSuccess(() -> r, false);
         WorldState.get(c.getSource().getServer()).setDirty();
         return 1;
     }

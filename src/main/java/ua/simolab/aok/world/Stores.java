@@ -20,7 +20,7 @@ public final class Stores {
 
     private static boolean stores(Building b, String good) {
         boolean food = Goods.FOOD.contains(good);
-        if (good.equals("treasure")) return false;
+        if (good.equals("treasure")) return b.type == BuildingType.TREASURY;
         return switch (b.type) {
             case GRANARY -> food;
             case WAREHOUSE -> !food;
@@ -34,7 +34,7 @@ public final class Stores {
         // Ратуша показує запаси лише доти, доки немає окремих складів.
         boolean hasStores = s.count(BuildingType.WAREHOUSE) + s.count(BuildingType.GRANARY) > 0;
         for (Building b : s.buildings) {
-            if (!b.done() || !(b.type == BuildingType.WAREHOUSE || b.type == BuildingType.GRANARY || b.type == BuildingType.TOWN_HALL && !hasStores)) continue;
+            if (!b.done() || !(b.type == BuildingType.WAREHOUSE || b.type == BuildingType.GRANARY || b.type == BuildingType.TREASURY || b.type == BuildingType.TOWN_HALL && !hasStores)) continue;
             List<Container> boxes = containers(level, b);
             if (boxes.isEmpty()) continue;
             String key = s.id + "/" + b.id;

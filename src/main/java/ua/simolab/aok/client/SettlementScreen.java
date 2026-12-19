@@ -168,14 +168,19 @@ public final class SettlementScreen extends Screen {
                     board(222, 196, 16, 12, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });
                 }
                 if (manage()) {
+                    // Королівські смарагди: що можна за них отримати.
                     int wage = data.getIntOr("wage", 10), tax = data.getIntOr("tax", 10);
                     board(332, 104, 12, 12, Component.literal("−"), false, () -> ask("wage", "", wage - 1));
                     board(364, 104, 12, 12, Component.literal("+"), false, () -> ask("wage", "", wage + 1));
                     board(332, 120, 12, 12, Component.literal("−"), false, () -> ask("tax", "", Math.max(0, tax - 5)));
                     board(364, 120, 12, 12, Component.literal("+"), false, () -> ask("tax", "", tax + 5));
                 }
-                board(288, 176, 88, 13, gui("put"), false, () -> ask("coins_in", "", shift() ? 2304 : 100));
-                if (manage()) board(288, 191, 88, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
+                board(288, 176, manage() ? 43 : 88, 13, gui("put"), false, () -> ask("coins_in", "", shift() ? 2304 : 100));
+                if (manage()) {
+                    board(333, 176, 43, 13, gui("take"), false, () -> ask("coins_out", "", shift() ? 1000 : 100));
+                    // Королівські смарагди: що можна за них отримати.
+                    board(288, 191, 88, 13, gui("emeralds", data.getIntOr("gems", 0)), false, () -> chat("aok emeralds"));
+                }
             }
             case "diplo" -> {
                 if (!manage()) break;

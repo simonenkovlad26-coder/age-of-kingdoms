@@ -204,6 +204,14 @@ final class ServerScenario {
                 }
             }
             check(bad.isEmpty(), "all blueprints build (" + prints + ") " + bad);
+            // 0.11: смарагди — без скарбниці вміщається 10, решта обмінюється на монети.
+            Settlement g0 = w.settlements.getFirst();
+            long coins0 = g0.economy.treasury;
+            int em0 = g0.emeralds();
+            g0.addEmeralds(g0.emeraldCap() - em0 + 3);
+            check(g0.emeralds() == g0.emeraldCap() && g0.economy.treasury == coins0 + 450, "emerald cap " + g0.emeralds() + "/" + g0.emeraldCap() + " overflow to coins " + (g0.economy.treasury - coins0));
+            check(g0.spendEmeralds(2) && g0.emeralds() == g0.emeraldCap() - 2, "emeralds can be spent");
+            check(ModContent.LEGENDARY.size() == 4 && ModContent.ROYAL_EMERALD.isPresent(), "legendary weapons registered");
             int r0 = 30;
             var cells0 = Walls.cells(r0);
             int[] fl = new int[cells0.size()], tp = new int[cells0.size()];

@@ -46,6 +46,7 @@ public final class AgeOfKingdoms {
             WorldState.get(e.server()).tick(e.server());
             SelfTest.serverTick(e.server());
             ua.simolab.aok.command.Track.tick(e.server());
+            ua.simolab.aok.world.Gems.tick(e.server());
         });
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener(e -> {
             if (e.getEntity().addTag("aok_welcome")) e.getEntity().displayClientMessage(Component.translatable("msg." + ID + ".welcome"), false);

@@ -237,6 +237,11 @@ public final class Net {
         if (!Goods.PRICES.containsKey(good)) return null;
         int price = s.economy.market.price(good);
         if (!manage) n = (int) Math.min(n, s.economy.treasury / price);
+        // Смарагди: лише стільки, скільки вміщає скарбниця.
+        if (good.equals("treasure")) {
+            n = Math.min(n, s.emeraldCap() - s.emeralds());
+            if (n <= 0) return msg("gems_full", s.emeraldCap());
+        }
         int got = Goods.takeFrom(p, good, n);
         if (got == 0) return null;
         s.economy.market.add(good, got);

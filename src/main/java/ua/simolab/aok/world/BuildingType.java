@@ -17,6 +17,8 @@ public enum BuildingType {
     BARRACKS("barracks", 40, 48, 1, 3, "guard", 3),
     WELL("well", 4, 20, 1, 0, "", 0),
     WAREHOUSE("warehouse", 36, 16, 1, 0, "", 0),
+    /** Скарбниця: зберігає королівські смарагди, дає дохід і гордість городян; біля дверей завжди варта. */
+    TREASURY("treasury", 24, 72, 2, 0, "", 0),
     GRANARY("granary", 28, 8, 1, 0, "", 0),
     HUNTER_LODGE("hunter_lodge", 16, 4, 1, 0, "hunter", 2),
     FISHERY("fishery", 20, 0, 1, 0, "fisher", 2),

@@ -44,6 +44,8 @@ public final class ModContent {
     public static final RegistryObject<Item> COPPER_COIN = item("copper_coin", Item::new);
     public static final RegistryObject<Item> SILVER_COIN = item("silver_coin", Item::new);
     public static final RegistryObject<Item> GOLD_COIN = item("gold_coin", Item::new);
+    /** Королівський смарагд: найцінніше в королівстві, за нього — найманці, легендарна зброя, мир і свята. */
+    public static final RegistryObject<Item> ROYAL_EMERALD = item("royal_emerald", p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
 
     public static final RegistryObject<Block> TABLE = block("settlement_table", p -> new SettlementTableBlock(p.strength(2.5f).sound(SoundType.WOOD).mapColor(MapColor.WOOD)));
     public static final Map<Culture, RegistryObject<Block>> BANNERS = new EnumMap<>(Culture.class);
@@ -55,6 +57,8 @@ public final class ModContent {
     public static final Map<Culture, RegistryObject<Item>> ARMORS = new EnumMap<>(Culture.class);
     public static final RegistryObject<Item> LONGBOW = item("longbow", p -> new net.minecraft.world.item.BowItem(p.durability(520)));
     public static final RegistryObject<Item> WAR_HORN = item("war_horn", p -> new WarHornItem(p.stacksTo(1)));
+    /** Легендарна зброя культури: купується за смарагди, не ламається й дає силу в руці. */
+    public static final Map<Culture, RegistryObject<Item>> LEGENDARY = new EnumMap<>(Culture.class);
     static {
         for (Culture c : Culture.values()) {
             // Шкода й швидкість: секира важка, гладіус швидкий, катана посередині.
@@ -62,6 +66,9 @@ public final class ModContent {
             float speed = switch (c) { case NORD -> -3.0f; case ENGLISH -> -2.4f; case ROMAN -> -1.9f; case JAPANESE -> -2.2f; };
             String w = switch (c) { case NORD -> "bearded_axe"; case ENGLISH -> "arming_sword"; case ROMAN -> "gladius"; case JAPANESE -> "katana"; };
             WEAPONS.put(c, item(w, p -> new Item(p.sword(net.minecraft.world.item.ToolMaterial.IRON, dmg, speed))));
+            String lw = switch (c) { case NORD -> "jarl_axe"; case ENGLISH -> "albion_sword"; case ROMAN -> "legate_gladius"; case JAPANESE -> "shogun_katana"; };
+            LEGENDARY.put(c, item(lw, p -> new Item(p.sword(net.minecraft.world.item.ToolMaterial.NETHERITE, dmg + 2, speed + 0.2f)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE).fireResistant())));
             var mat = armor(c);
             HELMETS.put(c, item(c.id + "_helmet", p -> new Item(p.humanoidArmor(mat, net.minecraft.world.item.equipment.ArmorType.HELMET))));
             ARMORS.put(c, item(c.id + "_armor", p -> new Item(p.humanoidArmor(mat, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE))));

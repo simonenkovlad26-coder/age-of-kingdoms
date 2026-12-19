@@ -67,10 +67,17 @@ public final class Settlement {
     }
     /** Що зроблено сьогодні: усім поселенням і кожним жителем. Скидається щоранку. */
     public final Map<String, Integer> madeToday = new TreeMap<>();
+    /** Хто з шахтарів знайшов смарагд (повідомлення йде з наступним тіком, коли є рівень). */
+    private String pendingGem;
     public final Map<UUID, Map<String, Integer>> madeBy = new java.util.HashMap<>();
 
     public void made(ua.simolab.aok.core.economy.Resident r, String good, int n) {
         if (n <= 0) return;
+        // Шахтар зрідка натрапляє на жилу смарагду.
+        if ((good.equals("raw_iron") || good.equals("coal")) && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.006 * n) {
+            addEmeralds(1);
+            pendingGem = r.name;
+        }
         madeToday.merge(good, n, Integer::sum);
         for (CitizenData c : citizens) if (c.res == r) {
             madeBy.computeIfAbsent(c.id, k -> new TreeMap<>()).merge(good, n, Integer::sum);
@@ -176,6 +183,11 @@ public final class Settlement {
         if (sum > 0) {
             economy.earn("market", sum);
             economy.tradeBalance += sum;
+            // Багатий купець за велику покупку інколи платить смарагдом.
+            if (sum >= 120 && r.nextInt(12) == 0) {
+                addEmeralds(1);
+                tell(level, msg("gem_trade", name));
+            }
         }
     }
 
@@ -319,6 +331,11 @@ public final class Settlement {
         long take = enemy.economy.treasury * 3 / 10;
         enemy.economy.spend("plunder", take);
         economy.earn("plunder", take);
+        int gems = enemy.emeralds() * 3 / 10;
+        if (gems > 0 && enemy.spendEmeralds(gems)) {
+            addEmeralds(gems);
+            tell(level, msg("gems_plundered", gems, enemy.name));
+        }
         enemy.economy.happiness = Math.max(0, enemy.economy.happiness - 15);
         tell(level, msg("plundered", name, enemy.name, take));
         enemy.tell(level, msg("was_plundered", enemy.name, name, take));
@@ -469,6 +486,8 @@ public final class Settlement {
         List<BlockPos> out = new ArrayList<>();
         Building hall = buildings.getFirst();
         if (hall.done()) out.addAll(hall.toWorld(hall.print().posts));
+        // Скарбницю стережуть одразу після ратуші.
+        for (Building b : buildings) if (b.type == BuildingType.TREASURY && b.done()) out.addAll(b.toWorld(b.print().posts));
         Building wall = Walls.current(this);
         if (wall != null && wall.done()) {
             List<BlockPos> w = new ArrayList<>(wall.toWorld(wall.print().posts));
@@ -582,6 +601,11 @@ public final class Settlement {
         if (live && liveTicks % 1200 == 600) Roads.light(level, this, territory());
         if (live && liveTicks % 20 == 7) keepMonstersOut(level);
         if (live) Governor.tick(level, this, liveTicks);
+        if (pendingGem != null) {
+            tell(level, msg("gem_found", pendingGem, name).withStyle(net.minecraft.ChatFormatting.GREEN));
+            news(msg("gem_found", pendingGem, name));
+            pendingGem = null;
+        }
         if (level.getGameTime() % 40 == 0) raidReport(level);
         // Ратуша зводиться сама: засновники прийшли з готовим планом.
         Building hall = buildings.getFirst();
@@ -656,6 +680,30 @@ public final class Settlement {
         level.playSound(null, b.center(), SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 1f);
     }
 
+    /** Скільки королівських смарагдів поміщається: без скарбниці 10, з нею — 50 на рівень. */
+    public int emeraldCap() {
+        int cap = 10;
+        for (Building b : buildings) if (b.type == BuildingType.TREASURY && b.done()) cap += 50 * b.level;
+        return cap;
+    }
+
+    public int emeralds() { return economy.market.stock("treasure"); }
+
+    /** Додає смарагди; те, що не вміщається, обмінюється на монети. @return скільки лягло в скарбницю */
+    public int addEmeralds(int n) {
+        if (n <= 0) return 0;
+        int fit = Math.max(0, Math.min(n, emeraldCap() - emeralds()));
+        economy.market.add("treasure", fit);
+        if (n > fit) economy.earn("treasure", (long) (n - fit) * 150);
+        return fit;
+    }
+
+    public boolean spendEmeralds(int n) {
+        if (emeralds() < n) return false;
+        economy.market.take("treasure", n);
+        return true;
+    }
+
     /** Ватажку набігу щодві секунди: куди, скільки лишилось, скільки ворогів боронить і скільки своїх при ньому. */
     private void raidReport(ServerLevel level) {
         if (army.mode != Army.Mode.RAID || army.player == null) return;
@@ -698,6 +746,16 @@ public final class Settlement {
         madeBy.clear();
         Governor.day(level, this);
         Events.day(level, this);
+        // Скарбниця: кожен смарагд приносить трохи монет, а повна скарбниця — гордість міста.
+        if (count(BuildingType.TREASURY) > 0) {
+            int em = Math.min(emeralds(), emeraldCap());
+            if (em > 0) economy.earn("treasure", 4L * em);
+            if (em >= 10) economy.happiness = Math.min(100, economy.happiness + 3);
+        } else if (emeralds() > emeraldCap() && !States.CROWN.equals(owner)) {
+            int extra = emeralds() - emeraldCap();
+            economy.market.take("treasure", extra);
+            economy.earn("treasure", extra * 150L);
+        }
         for (Squad q : squads) q.dayPassed(level, this);
         expedition.dayPassed(level, this);
         if (provinceOf != null) {
@@ -929,6 +987,7 @@ public final class Settlement {
         t.putDouble("happiness", economy.happiness);
         t.putInt("beds", Math.min(beds(), maxPopulation()));
         t.putInt("civilians", civilians());
+        t.putInt("gems", emeralds());
         CompoundTag today = new CompoundTag();
         madeToday.forEach(today::putInt);
         t.put("today", today);

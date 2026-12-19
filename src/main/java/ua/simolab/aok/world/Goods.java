@@ -21,7 +21,7 @@ public final class Goods {
             Map.entry("meat", 5), Map.entry("fish", 4), Map.entry("leather", 7), Map.entry("weapon", 60), Map.entry("armor", 80), Map.entry("treasure", 150));
     public static final List<String> ORDER = List.of("bread", "wheat", "meat", "fish", "log", "cobblestone", "raw_iron", "coal", "leather", "stone_axe", "iron_axe", "weapon", "armor", "treasure");
     /** Що купують каравани: головне джерело монет ззовні. */
-    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32, "meat", 24, "fish", 24, "leather", 16, "treasure", 8);
+    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32, "meat", 24, "fish", 24, "leather", 16);
     /** Харчі, на які діє комора. */
     public static final java.util.Set<String> FOOD = java.util.Set.of("bread", "wheat", "meat", "fish");
     public static final Map<String, Profession> PROFESSIONS = new LinkedHashMap<>();
@@ -71,7 +71,7 @@ public final class Goods {
             case "fish" -> Items.COD;
             case "leather" -> Items.LEATHER;
             case "weapon" -> Items.IRON_SWORD;
-            case "treasure" -> Items.EMERALD;
+            case "treasure" -> ua.simolab.aok.registry.ModContent.ROYAL_EMERALD.get();
             case "armor" -> Items.IRON_CHESTPLATE;
             default -> Items.IRON_AXE;
         };

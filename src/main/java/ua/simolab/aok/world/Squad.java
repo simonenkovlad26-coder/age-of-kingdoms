@@ -54,6 +54,26 @@ public final class Squad {
         return text.copy().withStyle(s -> s.withColor(color).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand(command)));
     }
 
+    /** Уміння полководця (у прославленого їх два: «tactician+iron»). */
+    public static MutableComponent perkText(String perk) {
+        MutableComponent out = Component.empty();
+        String[] all = perk.split("\\+");
+        for (int i = 0; i < all.length; i++) {
+            if (i > 0) out.append(Component.literal(" + "));
+            out.append(msg("cperk." + all[i]));
+        }
+        return out;
+    }
+
+    /** Прославлений полководець за смарагди: два різні вміння одразу. */
+    public void famous(ServerLevel level, Settlement s) {
+        List<String> perks = new ArrayList<>(List.of(PERKS));
+        java.util.Collections.shuffle(perks, new java.util.Random(level.random.nextLong()));
+        commander = s.uniqueName(level.random, false);
+        perk = perks.get(0) + "+" + perks.get(1);
+        candidates.clear();
+    }
+
     public String title() { return msg("squad_n", index + 1).getString(); }
 
     /** Троє кандидатів у полководці, кожен зі своїм умінням. */
@@ -66,7 +86,7 @@ public final class Squad {
         for (int i = 0; i < 3; i++) {
             String[] c = candidates.get(i).split("\\|");
             s.tell(level, Component.literal("  ").append(button(msg("gov_pick"), "/aok squad " + index + " commander " + i, 0x7EC850))
-                    .append(Component.literal(" " + c[0] + " — ")).append(msg("cperk." + c[1]).withStyle(ChatFormatting.GRAY)));
+                    .append(Component.literal(" " + c[0] + " — ")).append(perkText(c[1]).withStyle(ChatFormatting.GRAY)));
         }
     }
 
@@ -79,7 +99,7 @@ public final class Squad {
         commander = c[0];
         perk = c[1];
         candidates.clear();
-        return msg("cmd_appointed", commander, title(), msg("cperk." + perk));
+        return msg("cmd_appointed", commander, title(), perkText(perk));
     }
 
     /** Переводить вільних воїнів дружини до загону (або назад, якщо n від'ємне). */
@@ -106,8 +126,8 @@ public final class Squad {
     /** Скільки днів іти: морем удвічі швидше (потрібна верф), швидкий полководець — ще на третину. */
     public int days(Settlement s, Settlement enemy, boolean sea) {
         double perDay = sea ? 1300 : 650;
-        if (perk.equals("seafarer") && sea) perDay *= 1.5;
-        if (perk.equals("swift") && !sea) perDay *= 1.4;
+        if (perk.contains("seafarer") && sea) perDay *= 1.5;
+        if (perk.contains("swift") && !sea) perDay *= 1.4;
         return Math.max(1, (int) Math.ceil(distance(s, enemy) / perDay));
     }
 
@@ -144,7 +164,7 @@ public final class Squad {
             CitizenData c = s.citizen(id);
             if (c != null) p += (c.armed ? 1.4 : 1) * (c.armored ? 1.3 : 1) * (1 + 0.15 * c.rank());
         }
-        if (perk.equals("tactician")) p *= 1.25;
+        if (perk.contains("tactician")) p *= 1.25;
         return p;
     }
 
@@ -173,7 +193,7 @@ public final class Squad {
             double chance = mine / (mine + theirs);
             boolean win = level.random.nextDouble() < chance;
             // Втрати: переможений втрачає більше; «залізний» полководець береже людей.
-            double lossShare = (win ? 0.25 : 0.55) * theirs / (mine + theirs) * (perk.equals("iron") ? 0.6 : 1);
+            double lossShare = (win ? 0.25 : 0.55) * theirs / (mine + theirs) * (perk.contains("iron") ? 0.6 : 1);
             int lost = 0;
             for (UUID id : new ArrayList<>(men)) if (level.random.nextDouble() < lossShare) {
                 CitizenData c = s.citizen(id);
@@ -194,9 +214,14 @@ public final class Squad {
                 if (c != null) c.xp += win ? 3 : 1;
             }
             if (win) {
-                long loot = enemy.economy.treasury * (perk.equals("plunderer") ? 45 : 30) / 100;
+                long loot = enemy.economy.treasury * (perk.contains("plunderer") ? 45 : 30) / 100;
                 enemy.economy.spend("plunder", loot);
                 s.economy.earn("plunder", loot);
+                int gems = enemy.emeralds() * (perk.contains("plunderer") ? 45 : 30) / 100;
+                if (gems > 0 && enemy.spendEmeralds(gems)) {
+                    s.addEmeralds(gems);
+                    s.tell(level, msg("gems_plundered", gems, enemy.name));
+                }
                 s.tell(level, msg("squad_won", title(), commander, enemy.name, loot, lost, killed).withStyle(ChatFormatting.GREEN));
                 enemy.tell(level, msg("was_plundered", enemy.name, s.name, loot));
                 // Місто держави, у якому не лишилось оборонців, переходить до переможця.
@@ -225,7 +250,7 @@ public final class Squad {
 
     public MutableComponent status(Settlement s) {
         MutableComponent line = Component.literal("⚔ " + title() + ": ");
-        line.append(commander == null ? msg("squad_no_cmd") : Component.literal(commander + " (").append(msg("cperk." + perk)).append(")"));
+        line.append(commander == null ? msg("squad_no_cmd") : Component.literal(commander + " (").append(perkText(perk)).append(")"));
         line.append(Component.literal(", " + men.size() + " "));
         line.append(msg("squad_state." + state.name().toLowerCase(java.util.Locale.ROOT)));
         return line;

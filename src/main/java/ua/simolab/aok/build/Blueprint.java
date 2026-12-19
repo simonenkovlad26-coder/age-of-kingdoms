@@ -85,6 +85,7 @@ public final class Blueprint {
             case GRANARY -> b.granary();
             case HUNTER_LODGE -> b.hunterLodge();
             case BUILDER_YARD -> b.builderYard();
+            case TREASURY -> b.treasury();
             case FISHERY -> b.fishery();
             case WATCHTOWER -> b.watchtower();
             case TAVERN -> b.tavern();
@@ -790,6 +791,20 @@ public final class Blueprint {
         for (int z = 2; z <= 6; z += 2) put(0, 0, z, Blocks.CHEST);
         put(-1, 0, 7, Blocks.HAY_BLOCK); put(1, 0, 7, Blocks.HAY_BLOCK);
         shield(2, 1, -1);
+    }
+
+    /** Скарбниця: кам'яне склепіння з ґратами на вікнах, скрині зі смарагдами, золото й варта біля входу. */
+    private void treasury() {
+        basicHouse(3, 6, 4);
+        for (int z = 1; z <= 4; z++) for (int x : new int[] {-3, 3}) put(x, 0, z, s.foundation());
+        for (int z = 2; z <= 4; z += 2) { put(-2, 0, z, Blocks.CHEST); put(2, 0, z, Blocks.CHEST); }
+        put(0, 0, 5, Blocks.GOLD_BLOCK); put(0, 1, 5, Blocks.EMERALD_BLOCK);
+        for (int y = 1; y <= 2; y++) { put(-3, y, 3, Blocks.IRON_BARS); put(3, y, 3, Blocks.IRON_BARS); }
+        lantern(0, 3, 3, true);
+        crest(-2, 1, -1); crest(2, 1, -1);
+        post(-2, 0, -2); post(2, 0, -2);
+        if (level >= 2) { put(-1, 0, 5, Blocks.CHEST); put(1, 0, 5, Blocks.CHEST); put(0, 2, 5, Blocks.GOLD_BLOCK); }
+        if (level >= 3) { for (int x : new int[] {-4, 4}) for (int y = 0; y < 5; y++) put(x, y, -1, Blocks.STONE_BRICKS); lantern(-4, 5, -1, false); lantern(4, 5, -1, false); }
     }
 
     private void granary() {

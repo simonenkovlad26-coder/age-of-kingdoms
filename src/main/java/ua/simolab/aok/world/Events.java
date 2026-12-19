@@ -22,7 +22,9 @@ final class Events {
             long before = e.treasury;
             for (int i = 0; i < 4 + s.stage * 2; i++) s.sellToVisitor(level, r);
             e.happiness = Math.min(100, e.happiness + 5);
-            say(level, s, "ev_fair", s.name, e.treasury - before);
+            int gems = r.nextInt(3) == 0 ? 1 + r.nextInt(s.stage) : 0;
+            s.addEmeralds(gems);
+            say(level, s, gems > 0 ? "ev_fair_gems" : "ev_fair", s.name, e.treasury - before, gems);
             return;
         }
         // Свято врожаю: хліба вдосталь — люди радіють.

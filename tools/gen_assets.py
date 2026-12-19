@@ -187,7 +187,9 @@ B={'house':(('..##..','.####.','######','.#..#.','.#..#.','.####.'),('Дім','�
 'fishery':(('...#..','...##.','...#.#','...#..','bbbbbb','.bbbb.'),('Рибальська хижа','Рыбацкая хижина','Fishery')),'watchtower':(('#.##.#','######','.#..#.','.#..#.','.#..#.','.####.'),('Сторожова вежа','Сторожевая башня','Watchtower')),
 'tavern':(('..##..','.####.','######','.#yy#.','.#yy#.','.####.'),('Таверна','Таверна','Tavern')),'temple':(('..yy..','..yy..','.####.','######','#.##.#','######'),('Храм','Храм','Temple')),
 'bathhouse':(('..##..','.####.','######','#bbbb#','#bbbb#','######'),('Лазня','Баня','Bathhouse')),'wall':(('#.#.#.','######','######','######','######','######'),('Мур','Стена','Wall')),
-'shipyard':(('...#..','...##.','...###','...#..','######','.####.'),('Верф','Верфь','Shipyard'))}
+'shipyard':(('...#..','...##.','...###','...#..','######','.####.'),('Верф','Верфь','Shipyard')),
+'builder_yard':(('#.....','##..##','.####.','..##..','.#..#.','#....#'),('Двір будівельників','Двор строителей',"Builders' Yard")),
+'treasury':(('..yy..','.yyyy.','######','#yy#y#','#yy#y#','######'),('Скарбниця','Сокровищница','Treasury'))}
 for n,(mk,nm) in B.items():
     lang(f'building.{NS}.{n}',*nm)
     if n in('town_hall','wall'): continue
@@ -277,6 +279,13 @@ for n,rows in WEAP.items():
 recipes={'bearded_axe':(['iii','is ',' s '],{'i':'minecraft:iron_ingot','s':'minecraft:stick'}),'arming_sword':([' i ',' i ','lsl'],{'i':'minecraft:iron_ingot','s':'minecraft:stick','l':'minecraft:leather'}),
  'gladius':([' i ','lil',' s '],{'i':'minecraft:iron_ingot','s':'minecraft:stick','l':'minecraft:leather'}),'katana':(['  i',' i ','s  '],{'i':'minecraft:iron_ingot','s':'minecraft:stick'})}
 for n,(pat,key) in recipes.items(): shaped(n,pat,key)
+# ---- 0.11: легендарна зброя (золоте лезо зі смарагдовою кромкою) і королівський смарагд
+LEG={'#':(246,236,180),'d':(40,190,110),'w':(70,34,22),'g':(252,204,48),'l':(130,24,34),'r':(200,40,40),'b':(28,28,36),'c':(250,246,230)}
+for n,base in (('jarl_axe','bearded_axe'),('albion_sword','arming_sword'),('legate_gladius','gladius'),('shogun_katana','katana')):
+    png(f'item/{n}',px(WEAP[base],LEG)); js(A/f'models/item/{n}.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{NS}:item/{n}'}}); item_def(n,f'{NS}:item/{n}')
+GEM=['................','.....gggggg.....','....gEEEEEEg....','...gEeeeeeeEg...','..gEeLLeeeeeEg..','..gEeLeeeeeeEg..','..gEeeeeeeeeEg..','..gEeeeeeeedEg..','...gEeeeeeddEg..','....gEeeeddEg...','.....gEeddEg....','......gEEEg.....','.......gEg......','........g.......','................','................']
+png('item/royal_emerald',px(GEM,{'g':(222,172,48),'E':(18,120,64),'e':(40,190,100),'L':(190,255,210),'d':(14,90,50)}))
+js(A/'models/item/royal_emerald.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/royal_emerald'}}); item_def('royal_emerald',f'{NS}:item/royal_emerald')
 # Довгий лук: тис, вищий за звичайний лук.
 def bow(stage):
     a=np.zeros((16,16,4)); wood=(120,78,40); st=(220,220,210)
