@@ -130,6 +130,11 @@ public final class CitizenEntity extends PathfinderMob {
 
     public boolean isWarrior() { return job().equals("warrior"); }
 
+    /** Знаряддя, при якому воїн у розрахунку (лише на сервері). */
+    public SiegeEntity crewOf;
+
+    public UUID uuidKey() { return data == null ? null : data.id; }
+
     public boolean isChildCitizen() { return entityData.get(CHILD); }
 
     /** Чи вороги: дружина в набігу та захисники поселення, на яке набіг. */

@@ -69,6 +69,14 @@ public final class SettlementScreen extends Screen {
         if (++refresh % 40 == 0) ask("refresh", "", 0);
     }
 
+    /** Команда з кнопкою-відповіддю в чаті; меню закривається, щоб чат було видно. */
+    private void chat(String command) {
+        if (minecraft != null && minecraft.player != null) {
+            minecraft.player.connection.sendCommand(command);
+            onClose();
+        }
+    }
+
     private void ask(String what, String arg, int amount) { Net.ask(data.getStringOr("id", ""), what, arg, amount); }
 
     private static Component gui(String key, Object... args) { return Component.translatable("gui." + AgeOfKingdoms.ID + "." + key, args); }
@@ -188,12 +196,9 @@ public final class SettlementScreen extends Screen {
                 board(288, 90, 43, 13, gui("recruit"), false, () -> ask("recruit", "", 1));
                 board(333, 90, 43, 13, gui("dismiss"), false, () -> ask("dismiss", "", 1));
                 // Окремі загони з полководцями: керування в чаті кнопками.
-                board(288, 105, 88, 13, gui("squads"), false, () -> {
-                    if (minecraft != null && minecraft.player != null) {
-                        minecraft.player.connection.sendCommand("aok squads");
-                        onClose();
-                    }
-                });
+                board(288, 105, 43, 13, gui("squads"), false, () -> chat("aok squads"));
+                // Облогові знаряддя: будувати й дивитися розрахунки.
+                board(333, 105, 43, 13, gui("siege"), false, () -> chat("aok siege"));
                 board(288, 124, 88, 13, gui("army.follow"), false, () -> ask("army", "follow", 1));
                 board(288, 139, 88, 13, gui("army.home"), false, () -> ask("army", "home", 1));
                 board(288, 158, 43, 13, gui("horn"), false, () -> ask("horn", "", 1));
@@ -226,12 +231,7 @@ public final class SettlementScreen extends Screen {
                     if (t.upgradable() && lv > 0 && lv < BuildingType.MAX_LEVEL) board(361, by, 15, 13, Component.literal("↑"), false, () -> ask("upgrade", t.id, 1));
                 }
                 // Кожна будівля окремо: поліпшити, перенести, знести (список у чаті з кнопками).
-                if (manage()) board(98, 200, 80, 12, gui("mybuildings"), false, () -> {
-                    if (minecraft != null && minecraft.player != null) {
-                        minecraft.player.connection.sendCommand("aok buildings");
-                        onClose();
-                    }
-                });
+                if (manage()) board(98, 200, 80, 12, gui("mybuildings"), false, () -> chat("aok buildings"));
                 if (pages > 1) {
                     board(290, 200, 16, 12, Component.literal("<"), false, () -> { page = Math.max(0, page - 1); rebuildWidgets(); });
                     board(360, 200, 16, 12, Component.literal(">"), false, () -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });

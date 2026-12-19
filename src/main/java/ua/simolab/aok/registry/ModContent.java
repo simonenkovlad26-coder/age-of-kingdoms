@@ -112,6 +112,19 @@ public final class ModContent {
     public static final RegistryObject<EntityType<ua.simolab.aok.entity.ShipEntity>> SHIP = ENTITIES.register("ship", () ->
             EntityType.Builder.<ua.simolab.aok.entity.ShipEntity>of(ua.simolab.aok.entity.ShipEntity::new, MobCategory.MISC).sized(3.5f, 1.2f).eyeHeight(1f)
                     .clientTrackingRange(10).noLootTable().build(ENTITIES.key("ship")));
+    /** Облогові знаряддя: таран, катапульта, требушет; і камінь, яким вони стріляють. */
+    public static final RegistryObject<EntityType<ua.simolab.aok.entity.SiegeEntity>> RAM = siege("ram", 2.6f, 2.4f);
+    public static final RegistryObject<EntityType<ua.simolab.aok.entity.SiegeEntity>> CATAPULT = siege("catapult", 2.4f, 2.2f);
+    public static final RegistryObject<EntityType<ua.simolab.aok.entity.SiegeEntity>> TREBUCHET = siege("trebuchet", 3.2f, 5.5f);
+    public static final RegistryObject<EntityType<ua.simolab.aok.entity.SiegeStone>> SIEGE_STONE = ENTITIES.register("siege_stone", () ->
+            EntityType.Builder.<ua.simolab.aok.entity.SiegeStone>of(ua.simolab.aok.entity.SiegeStone::new, MobCategory.MISC).sized(0.8f, 0.8f)
+                    .clientTrackingRange(12).updateInterval(2).noSave().noLootTable().build(ENTITIES.key("siege_stone")));
+
+    private static RegistryObject<EntityType<ua.simolab.aok.entity.SiegeEntity>> siege(String id, float w, float h) {
+        return ENTITIES.register(id, () -> EntityType.Builder.<ua.simolab.aok.entity.SiegeEntity>of(ua.simolab.aok.entity.SiegeEntity::new, MobCategory.MISC)
+                .sized(w, h).eyeHeight(h * 0.6f).clientTrackingRange(10).noLootTable().build(ENTITIES.key(id)));
+    }
+
     /** Кораблі культур: довгий корабель, ког, галера, атакебуне. */
     public static final Map<Culture, RegistryObject<Item>> SHIPS = new EnumMap<>(Culture.class);
     static {

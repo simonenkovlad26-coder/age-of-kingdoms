@@ -71,7 +71,8 @@ final class LifeGoal extends Goal {
         // Мирні йдуть додому із заходом сонця, щоб не застала ніч на вулиці.
         boolean night = t >= (c.isGuard() ? 13500 : 11800) && t < 23300;
         boolean warrior = c.isWarrior();
-        boolean marching = warrior && c.settlement.army.mode != ua.simolab.aok.world.Army.Mode.HOME;
+        var sq = warrior ? c.settlement.squadOf(c.data.id) : null;
+        boolean marching = warrior && (sq != null ? sq.led != null : c.settlement.army.mode != ua.simolab.aok.world.Army.Mode.HOME);
         if (night && (!guard || warrior && !marching)) {
             sleep();
             return;
@@ -391,11 +392,57 @@ final class LifeGoal extends Goal {
 
     private BlockPos formAt;
 
+    /** Іти строєм за ватажком: на корабель із ним, бити його кривдників, не відставати. */
+    private void follow(net.minecraft.server.level.ServerPlayer leader) {
+        // Ватажок на кораблі: дружина сідає на вільні місця; зійшов на берег — і вона сходить.
+        if (leader.getVehicle() instanceof ShipEntity ship) {
+            if (c.getVehicle() != ship && ship.free() && c.distanceToSqr(ship) < 40 * 40) {
+                if (c.isPassenger()) c.stopRiding();
+                c.startRiding(ship);
+            }
+            if (c.getVehicle() == ship) return;
+        } else if (c.getVehicle() instanceof ShipEntity) c.stopRiding();
+        if (c.getTarget() == null) {
+            // Б'ємо того, хто напав на ватажка або на кого напав він.
+            net.minecraft.world.entity.LivingEntity foe = leader.getLastHurtByMob() != null ? leader.getLastHurtByMob() : leader.getLastHurtMob();
+            if (foe != null && foe.isAlive() && foe != c && !(foe instanceof CitizenEntity o && o.settlement == c.settlement) && foe.distanceToSqr(c) < 900) c.setTarget(foe);
+        }
+        if (c.getTarget() != null) return;
+        // Далеко відстав: біжить бігом (без телепортів).
+        if (c.distanceToSqr(leader) > 40 * 40) {
+            go(leader.blockPosition(), 3, 1.45);
+            return;
+        }
+        // Місце в строю перераховується раз на пів секунди: для великої дружини це помітно дешевше.
+        if (formAt == null || (c.tickCount + c.getId()) % 10 == 0) formAt = Settlement.surface(level(), slot(leader.blockPosition(), leader.getDirection()));
+        go(formAt, 1.5, c.distanceToSqr(leader) > 100 ? 1.3 : 1.0);
+    }
+
     private void army(boolean day) {
         var a = c.settlement.army;
+        // Розрахунок облогового знаряддя: стоїть на своєму місці біля нього й котить/заряджає.
+        SiegeEntity engine = c.crewOf;
+        if (engine != null && engine.isAlive() && engine.level() == level()) {
+            if (c.getTarget() != null && c.getTarget().distanceToSqr(engine) < 64) return;
+            int i = Math.max(0, engine.crewIndex(c.data.id));
+            var slot = engine.crewSlot(i);
+            if (c.distanceToSqr(slot) > 2.2) {
+                if ((c.tickCount + c.getId()) % 10 == 0 || c.getNavigation().isDone()) c.getNavigation().moveTo(slot.x, slot.y, slot.z, c.distanceToSqr(slot) > 64 ? 1.3 : 1.0);
+            }
+            else {
+                c.getNavigation().stop();
+                look(engine.blockPosition().above());
+            }
+            return;
+        }
+        if (engine != null) c.crewOf = null;
         // Воїни окремих загонів чекають наказу свого полководця в таборі, а не йдуть за гравцем.
-        if (c.settlement.inSquad(c.data.id)) {
-            train(day);
+        var squad = c.settlement.squadOf(c.data.id);
+        if (squad != null) {
+            // Загін, який гравець веде сам, іде за ним так само, як дружина.
+            var lead = squad.led == null ? null : level().getServer().getPlayerList().getPlayer(squad.led);
+            if (lead != null && lead.level() == level()) follow(lead);
+            else train(day);
             return;
         }
         net.minecraft.server.level.ServerPlayer leader = a.player == null ? null : level().getServer().getPlayerList().getPlayer(a.player);
@@ -403,28 +450,7 @@ final class LifeGoal extends Goal {
         switch (a.mode) {
             case FOLLOW -> {
                 if (leader == null) { train(day); return; }
-                // Ватажок на кораблі: дружина сідає на вільні місця; зійшов на берег — і вона сходить.
-                if (leader.getVehicle() instanceof ShipEntity ship) {
-                    if (c.getVehicle() != ship && ship.free() && c.distanceToSqr(ship) < 40 * 40) {
-                        if (c.isPassenger()) c.stopRiding();
-                        c.startRiding(ship);
-                    }
-                    if (c.getVehicle() == ship) return;
-                } else if (c.getVehicle() instanceof ShipEntity) c.stopRiding();
-                if (c.getTarget() == null) {
-                    // Б'ємо того, хто напав на ватажка або на кого напав він.
-                    net.minecraft.world.entity.LivingEntity foe = leader.getLastHurtByMob() != null ? leader.getLastHurtByMob() : leader.getLastHurtMob();
-                    if (foe != null && foe.isAlive() && foe != c && !(foe instanceof CitizenEntity o && o.settlement == c.settlement) && foe.distanceToSqr(c) < 900) c.setTarget(foe);
-                }
-                if (c.getTarget() != null) return;
-                // Далеко відстав: біжить бігом (без телепортів).
-                if (c.distanceToSqr(leader) > 40 * 40) {
-                    go(leader.blockPosition(), 3, 1.45);
-                    return;
-                }
-                // Місце в строю перераховується раз на пів секунди: для великої дружини це помітно дешевше.
-                if (formAt == null || (c.tickCount + c.getId()) % 10 == 0) formAt = Settlement.surface(level(), slot(leader.blockPosition(), leader.getDirection()));
-                go(formAt, 1.5, c.distanceToSqr(leader) > 100 ? 1.3 : 1.0);
+                follow(leader);
             }
             case HOLD -> {
                 if (c.getTarget() != null || a.point == null) return;

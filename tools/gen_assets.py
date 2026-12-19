@@ -380,6 +380,30 @@ for k in HULL:
     icon=px(['................','.......#........','.......#ss......','.......#sss.....','.......#ssss....','.......#sssss...','.......#ssss....','.......#........','..hhhhhhhhhhhh..','.hhhhhhhhhhhhhh.','..hhhhhhhhhhhh..','...hhhhhhhhhh...','..wwwwwwwwwwwww.','.wwwwwwwwwwwwwww','................','................'],{'#':dark,'s':fg if k!='english' else (178,34,34),'h':light,'w':(60,110,190)})
     png(f'item/{k}_ship',icon); js(A/f'models/item/{k}_ship.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{k}_ship'}}); item_def(f'{k}_ship',f'{NS}:item/{k}_ship')
 
+# ---- 0.10: облогові знаряддя
+ACC={'nord':(40,70,140),'english':(170,34,34),'roman':(150,30,28),'japanese':(30,30,30)}
+for k in HULL:
+    t=np.zeros((512,512,4)); r=np.random.default_rng(len(k)*13)
+    dark,light=HULL[k]
+    for y in range(512):
+        for x in range(512):
+            plank=(x//16+y//64)%2
+            c=light if plank else dark
+            f=0.8 if x%16==0 or y%64==0 else 0.93+0.1*r.random()
+            t[y,x]=(*[min(255,ch*f) for ch in c],255)
+    # Залізо: оковки, голова тарана, противага.
+    for y in range(400,512):
+        for x in range(0,256):
+            v=110+20*r.random()-(25 if (x%12==0 or y%12==0) else 0)
+            t[y,x]=(v,v,v+6,255)
+    # Колір культури: дах тарана, ківш, обшивка противаги.
+    a=ACC[k]
+    for y in range(400,512):
+        for x in range(256,512):
+            f=0.85 if (x+y)%10<2 else 1.0
+            t[y,x]=(*[ch*f for ch in a],255)
+    png(f'entity/siege/{k}',t)
+
 for l in (R.parents[2]/'tools/lang.txt').read_text('utf8').splitlines():
     if l.strip() and not l.startswith('#'):
         k,u,r_,e=[q.strip() for q in l.split('|')]; lang(k.replace('~',NS),u,r_,e)

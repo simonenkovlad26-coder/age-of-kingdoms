@@ -36,6 +36,9 @@ public final class AgeOfKingdoms {
             e.put(ModContent.CITIZEN.get(), CitizenEntity.createAttributes().build());
             e.put(ModContent.BANDIT.get(), BanditEntity.createAttributes().build());
             e.put(ModContent.SHIP.get(), ua.simolab.aok.entity.ShipEntity.createAttributes().build());
+            e.put(ModContent.RAM.get(), ua.simolab.aok.entity.SiegeEntity.createAttributes(ua.simolab.aok.entity.SiegeEntity.Kind.RAM.health).build());
+            e.put(ModContent.CATAPULT.get(), ua.simolab.aok.entity.SiegeEntity.createAttributes(ua.simolab.aok.entity.SiegeEntity.Kind.CATAPULT.health).build());
+            e.put(ModContent.TREBUCHET.get(), ua.simolab.aok.entity.SiegeEntity.createAttributes(ua.simolab.aok.entity.SiegeEntity.Kind.TREBUCHET.health).build());
             e.put(ModContent.VISITOR.get(), ua.simolab.aok.entity.VisitorEntity.createAttributes().build());
         });
         RegisterCommandsEvent.BUS.addListener(e -> AokCommand.register(e.getDispatcher()));

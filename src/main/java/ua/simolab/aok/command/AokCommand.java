@@ -128,12 +128,15 @@ public final class AokCommand {
                         .then(Commands.literal("upgrade").executes(c -> building(c, "upgrade")))
                         .then(Commands.literal("demolish").executes(c -> building(c, "demolish")))
                         .then(Commands.literal("move").executes(c -> building(c, "move")))))
+                .then(Commands.literal("siege").executes(c -> siege(c, null))
+                        .then(Commands.literal("build").then(Commands.argument("kind", StringArgumentType.word()).executes(c -> siege(c, StringArgumentType.getString(c, "kind"))))))
                 .then(Commands.literal("squads").executes(c -> squads(c)))
                 .then(Commands.literal("squad").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 2))
                         .then(Commands.literal("commander").executes(c -> squad(c, "commander", -1, null, false))
                                 .then(Commands.argument("pick", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> squad(c, "commander", com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "pick"), null, false))))
                         .then(Commands.literal("add").then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-200, 200)).executes(c -> squad(c, "add", com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "count"), null, false))))
                         .then(Commands.literal("targets").executes(c -> squad(c, "targets", 0, null, false)))
+                        .then(Commands.literal("lead").executes(c -> squad(c, "lead", 0, null, false)))
                         .then(Commands.literal("land").then(Commands.argument("town", StringArgumentType.word()).executes(c -> squad(c, "send", 0, StringArgumentType.getString(c, "town"), false))))
                         .then(Commands.literal("sea").then(Commands.argument("town", StringArgumentType.word()).executes(c -> squad(c, "send", 0, StringArgumentType.getString(c, "town"), true))))))
                 .then(Commands.literal("raid").requires(s -> s.hasPermission(2)).executes(c -> {
@@ -208,6 +211,63 @@ public final class AokCommand {
         return 1;
     }
 
+    /** Облогові знаряддя: що є, що можна збудувати й за скільки. */
+    private static int siege(CommandContext<CommandSourceStack> c, String kind) throws CommandSyntaxException {
+        Settlement s = own(c);
+        if (s == null) return 0;
+        var level = c.getSource().getLevel();
+        int barracks = s.buildings.stream().filter(b -> b.type == ua.simolab.aok.world.BuildingType.BARRACKS && b.done()).mapToInt(b -> b.level).max().orElse(0);
+        java.util.List<ua.simolab.aok.entity.SiegeEntity> have = level.getEntitiesOfClass(ua.simolab.aok.entity.SiegeEntity.class,
+                new net.minecraft.world.phys.AABB(s.center).inflate(3000, 300, 3000), e -> s.id.equals(e.home));
+        int max = barracks * 2;
+        if (kind != null) {
+            ua.simolab.aok.entity.SiegeEntity.Kind k;
+            try {
+                k = ua.simolab.aok.entity.SiegeEntity.Kind.valueOf(kind.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                return 0;
+            }
+            int[] cost = ua.simolab.aok.entity.SiegeEntity.cost(k);
+            var m = s.economy.market;
+            Component err = barracks < cost[4] ? text("siege_need_barracks", cost[4]) : have.size() >= max ? text("siege_max", max)
+                    : m.stock("log") < cost[0] || m.stock("cobblestone") < cost[1] || m.stock("raw_iron") < cost[2] ? text("siege_need_goods", cost[0], cost[1], cost[2])
+                    : s.economy.treasury < cost[3] ? text("no_money", cost[3]) : null;
+            if (err != null) {
+                c.getSource().sendFailure(err);
+                return 0;
+            }
+            m.take("log", cost[0]);
+            m.take("cobblestone", cost[1]);
+            m.take("raw_iron", cost[2]);
+            s.economy.spend("siege", cost[3]);
+            var type = switch (k) {
+                case RAM -> ua.simolab.aok.registry.ModContent.RAM.get();
+                case CATAPULT -> ua.simolab.aok.registry.ModContent.CATAPULT.get();
+                case TREBUCHET -> ua.simolab.aok.registry.ModContent.TREBUCHET.get();
+            };
+            var e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            ua.simolab.aok.world.Building b = s.buildings.stream().filter(x -> x.type == ua.simolab.aok.world.BuildingType.BARRACKS && x.done()).findFirst().orElse(s.buildings.getFirst());
+            BlockPos at = Settlement.surface(level, b.entrance().relative(b.front, 7).relative(b.front.getClockWise(), have.size() * 4 - 4));
+            e.setup(s);
+            e.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, b.front.toYRot(), 0);
+            level.addFreshEntity(e);
+            s.tell(level, text("siege_built", Component.translatable("entity." + AgeOfKingdoms.ID + "." + k.id()), k.crew));
+            WorldState.get(c.getSource().getServer()).setDirty();
+            return 1;
+        }
+        c.getSource().sendSuccess(() -> text("siege_title", have.size(), max), false);
+        for (var e : have) c.getSource().sendSuccess(() -> Component.literal("  • ").append(Component.translatable("entity." + AgeOfKingdoms.ID + "." + e.kind().id()))
+                .append(Component.literal(" — " + (int) e.getHealth() + "❤, ")).append(text("siege_crew", e.crew.size(), e.kind().crew))
+                .append(Component.literal(", ")).append(Track.where(c.getSource().getPlayerOrException().blockPosition(), e.blockPosition())), false);
+        for (var k : ua.simolab.aok.entity.SiegeEntity.Kind.values()) {
+            int[] cost = ua.simolab.aok.entity.SiegeEntity.cost(k);
+            c.getSource().sendSuccess(() -> Component.literal("  ").append(btn("siege_build_" + k.id(), "/aok siege build " + k.id(), barracks >= cost[4] ? 0x7EC850 : 0x808080))
+                    .append(Component.literal(" ")).append(text("siege_cost", cost[0], cost[1], cost[2], cost[3], cost[4])), false);
+        }
+        c.getSource().sendSuccess(() -> text("siege_help"), false);
+        return 1;
+    }
+
     /** Список загонів із кнопками: полководець, +10 воїнів, −10, цілі. */
     private static int squads(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         Settlement s = own(c);
@@ -219,7 +279,8 @@ public final class AokCommand {
                     .append(btn(q.commander == null ? "sq_cmd" : "sq_cmd_change", "/aok squad " + n + " commander", 0x7EC850)).append(Component.literal(" "))
                     .append(btn("sq_add", "/aok squad " + n + " add 10", 0x7AB8E8)).append(Component.literal(" "))
                     .append(btn("sq_remove", "/aok squad " + n + " add -10", 0xB0A080)).append(Component.literal(" "))
-                    .append(btn("sq_targets", "/aok squad " + n + " targets", 0xE8C25A)), false);
+                    .append(btn("sq_targets", "/aok squad " + n + " targets", 0xE8C25A)).append(Component.literal(" "))
+                    .append(btn(q.led == null ? "sq_lead" : "sq_unlead", "/aok squad " + n + " lead", 0xD9A0FF)), false);
         }
         int free = (int) s.citizens.stream().filter(d -> d.warrior() && !d.away && !s.inSquad(d.id)).count();
         c.getSource().sendSuccess(() -> text("sq_free", free), false);
@@ -239,6 +300,7 @@ public final class AokCommand {
                 else r = q.appoint(level, s, arg);
             }
             case "add" -> r = q.assign(s, arg);
+            case "lead" -> r = q.lead(c.getSource().getPlayerOrException());
             case "targets" -> {
                 // Цілі — знайдені міста держав: кнопки «суходолом» і «морем», з днями дороги.
                 for (Settlement e : w.settlements) {

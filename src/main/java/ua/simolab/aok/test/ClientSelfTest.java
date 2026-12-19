@@ -155,6 +155,23 @@ public final class ClientSelfTest {
         }));
         later(60, () -> {});
         shot(mc, "ships");
+        // Облогові знаряддя: таран, катапульта, требушет кожної культури.
+        later(10, () -> server.execute(() -> {
+            BlockPos base = c.relative(first.buildings.getFirst().front.getOpposite(), 34);
+            int i = 0;
+            for (var type : java.util.List.of(ua.simolab.aok.registry.ModContent.RAM.get(), ua.simolab.aok.registry.ModContent.CATAPULT.get(), ua.simolab.aok.registry.ModContent.TREBUCHET.get())) {
+                var e = type.create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                e.setup(first);
+                e.order = ua.simolab.aok.entity.SiegeEntity.Order.HOLD;
+                BlockPos at = ua.simolab.aok.world.Settlement.surface(server.overworld(), base.offset(i * 7 - 7, 0, 0));
+                e.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90, 0);
+                server.overworld().addFreshEntity(e);
+                i++;
+            }
+            look(p, base.getX() + 3, base.getY() + 7, base.getZ() + 15, base.getX(), base.getY() + 2, base.getZ());
+        }));
+        later(60, () -> {});
+        shot(mc, "siege");
     }
 
     private static void view(MinecraftServer server, ServerPlayer p, double x, double y, double z, double tx, double ty, double tz, int wait) {

@@ -56,6 +56,11 @@ public final class Settlement {
     /** Ще два загони з власними полководцями, окремо від дружини, яку веде гравець. */
     public final List<Squad> squads = new ArrayList<>(List.of(new Squad(1), new Squad(2)));
 
+    public Squad squadOf(UUID id) {
+        for (Squad q : squads) if (q.men.contains(id)) return q;
+        return null;
+    }
+
     public boolean inSquad(UUID id) {
         for (Squad q : squads) if (q.men.contains(id)) return true;
         return false;

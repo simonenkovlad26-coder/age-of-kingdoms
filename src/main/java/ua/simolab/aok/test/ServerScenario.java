@@ -338,12 +338,36 @@ final class ServerScenario {
                 }
             }
             log("ship launched: {}", SHIP == null ? "no water found" : SHIP.culture().id + " at " + SHIP.blockPosition());
-            next(14, 200);
+            // 0.10: катапульта біля живого воїна — розрахунок збирається сам; зомбі в межах пострілу — знаряддя стріляє.
+            for (Settlement x : w.settlements) {
+                if (ENGINE != null) break;
+                CitizenEntity wr = x.citizens.stream().filter(d -> d.warrior() && !d.away).map(d -> CitizenEntity.live(d.id)).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+                if (wr == null || States.CROWN.equals(x.owner)) continue;
+                ENGINE = ModContent.CATAPULT.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                ENGINE.setup(x);
+                ENGINE.order = ua.simolab.aok.entity.SiegeEntity.Order.HOLD;
+                ENGINE.snapTo(wr.getX(), wr.getY(), wr.getZ(), 0, 0);
+                level.addFreshEntity(ENGINE);
+                var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                BlockPos zp = Settlement.surface(level, wr.blockPosition().offset(24, 0, 0));
+                z.snapTo(zp.getX() + 0.5, zp.getY(), zp.getZ() + 0.5, 0, 0);
+                z.setPersistenceRequired();
+                z.setNoAi(true);
+                z.setInvulnerable(true);
+                level.addFreshEntity(z);
+                log("catapult placed for {} at {}", x.name, ENGINE.blockPosition());
+            }
+            next(14, 400);
         } else if (phase == 14 && ticks > until) {
             if (SHIP != null) {
                 log("ship after 200 ticks: alive {} in water {} y {} (water {}) passengers {}", SHIP.isAlive(), SHIP.isInWater(), SHIP.getY(), SHIP_Y, SHIP.getPassengers().size());
                 check(SHIP.isAlive() && Math.abs(SHIP.getY() - SHIP_Y) < 1.5, "ship floats");
                 check(SHIP.getPassengers().size() >= 1, "ship carries passengers");
+            }
+            if (ENGINE != null) {
+                log("catapult: crew {} shot {} ticks ago", ENGINE.crew.size(), ENGINE.shotAgo());
+                check(ENGINE.crew.size() >= 2, "siege engine gathers a crew " + ENGINE.crew.size());
+                check(ENGINE.shotAgo() < 400, "siege engine fires at a monster in range");
             }
             log("RESULT {} failed: {}", FAILED.size(), FAILED);
             phase = 15;
@@ -353,6 +377,7 @@ final class ServerScenario {
 
     private static Settlement CAPITAL;
     private static ua.simolab.aok.entity.ShipEntity SHIP;
+    private static ua.simolab.aok.entity.SiegeEntity ENGINE;
     private static int SHIP_Y;
 
     private static void next(int p, int wait) {

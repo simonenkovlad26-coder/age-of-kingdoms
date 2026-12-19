@@ -32,6 +32,19 @@ public final class Squad {
     public UUID target;
     public boolean bySea;
     public int arriveDay = -1, returnDay = -1;
+    /** Гравець, що сам веде загін (воїни йдуть за ним наживо, як дружина). */
+    public UUID led;
+
+    public Component lead(net.minecraft.server.level.ServerPlayer p) {
+        if (state != State.HOME) return msg("squad_busy", title());
+        if (led != null) {
+            led = null;
+            return msg("squad_unled", title());
+        }
+        if (men.isEmpty()) return msg("squad_small", title());
+        led = p.getUUID();
+        return msg("squad_led", title(), commander == null ? msg("squad_no_cmd") : Component.literal(commander), men.size());
+    }
 
     public Squad(int index) { this.index = index; }
 
@@ -107,6 +120,7 @@ public final class Squad {
         if (men.size() < 5) return msg("squad_small", title());
         if (state != State.HOME) return msg("squad_busy", title());
         if (sea && s.count(BuildingType.SHIPYARD) == 0) return msg("squad_need_ship");
+        led = null;
         int bread = men.size() * 2;
         if (s.economy.market.stock("bread") < bread) return msg("exp_no_bread", bread);
         s.economy.market.take("bread", bread);

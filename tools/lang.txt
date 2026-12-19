@@ -466,3 +466,28 @@ msg.~.ev_fire_small|У %s спалахнула пожежа, але люди з�
 msg.~.ev_sick|У %s ходить хвороба: без лазні в тісноті люди хворіють і сумують.|В %s ходит болезнь: без бани в тесноте люди болеют и грустят.|Sickness in %s: build a bathhouse.
 msg.~.ev_master|До %s зайшов мандрівний коваль і залишив дві залізні сокири.|В %s зашёл странствующий кузнец и оставил два железных топора.|A wandering smith left two iron axes in %s.
 gui.~.exp_hint|Похід: куди · скільки|Поход: куда · сколько|Expedition: where · how many
+entity.~.ram|Таран|Таран|Battering ram
+entity.~.catapult|Катапульта|Катапульта|Catapult
+entity.~.trebuchet|Требушет|Требушет|Trebuchet
+entity.~.siege_stone|Камінь|Камень|Stone
+msg.~.siege_title|Облогові знаряддя: %s з %s (по 2 на рівень казарми).|Осадные орудия: %s из %s (по 2 на уровень казармы).|Siege engines: %s of %s.
+msg.~.siege_crew|розрахунок %s/%s|расчёт %s/%s|crew %s/%s
+msg.~.siege_build_ram|[Збудувати таран]|[Построить таран]|[Build ram]
+msg.~.siege_build_catapult|[Збудувати катапульту]|[Построить катапульту]|[Build catapult]
+msg.~.siege_build_trebuchet|[Збудувати требушет]|[Построить требушет]|[Build trebuchet]
+msg.~.siege_cost|%s колод, %s каменю, %s руди, %s монет · казарма %s рів.|%s брёвен, %s камня, %s руды, %s монет · казарма %s ур.|%s logs, %s stone, %s ore, %s coins · barracks lv %s
+msg.~.siege_help|Клік по знаряддю: «за мною» → «стояти» → «додому». Shift+клік — розібрати. Без розрахунку (воїнів поруч) знаряддя стоїть; загиблих заміняють інші воїни.|Клик по орудию: «за мной» → «стоять» → «домой». Shift+клик — разобрать. Без расчёта (воинов рядом) орудие стоит; погибших заменяют другие воины.|Click an engine: follow → hold → home. Shift-click to dismantle.
+msg.~.siege_need_barracks|Потрібна казарма %s рівня.|Нужна казарма %s уровня.|Needs barracks level %s.
+msg.~.siege_max|Більше знарядь не помістити: %s. Поліпш казарму.|Больше орудий не поместить: %s. Улучши казарму.|Engine limit reached: %s.
+msg.~.siege_need_goods|Бракує матеріалу: потрібно %s колод, %s каменю, %s руди.|Не хватает материала: нужно %s брёвен, %s камня, %s руды.|Need %s logs, %s stone, %s ore.
+msg.~.siege_built|Біля казарми збудовано: %s. Розрахунок: %s воїнів.|У казармы построено: %s. Расчёт: %s воинов.|Built: %s. Crew: %s.
+msg.~.siege_dismantled|%s розібрано, половина матеріалу на складі.|%s разобрано, половина материала на складе.|%s dismantled.
+msg.~.siege_order.follow|%s їде за тобою (розрахунок %s/%s).|%s едет за тобой (расчёт %s/%s).|%s follows you (%s/%s).
+msg.~.siege_order.hold|%s стоїть тут (розрахунок %s/%s).|%s стоит здесь (расчёт %s/%s).|%s holds here (%s/%s).
+msg.~.siege_order.home|%s повертається до казарми (розрахунок %s/%s).|%s возвращается к казарме (расчёт %s/%s).|%s returns home (%s/%s).
+talk.~.crew_take|Я стану до знаряддя!|Я встану к орудию!|I'll take the engine!
+msg.~.sq_lead|[Повести самому]|[Повести самому]|[Lead yourself]
+msg.~.sq_unlead|[Відпустити]|[Отпустить]|[Release]
+msg.~.squad_led|%s іде за тобою: полководець %s, воїнів %s. Веди їх куди хочеш.|%s идёт за тобой: полководец %s, воинов %s. Веди их куда хочешь.|%s follows you: %s, %s men.
+msg.~.squad_unled|%s повертається до табору.|%s возвращается в лагерь.|%s returns to camp.
+gui.~.siege|Орудія|Орудия|Siege
