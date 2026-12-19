@@ -127,6 +127,23 @@ public final class States {
         AgeOfKingdoms.LOG.info("Age of Kingdoms: {} state sites planned within a {} block map", sites.size(), (int) border.getSize());
     }
 
+    /** Світ із давнішої версії: держави вже є, а сіл навколо міст ще немає — додаємо їх, нічого не чіпаючи. */
+    private void villages(ServerLevel level) {
+        var border = level.getWorldBorder();
+        int half = (int) (border.getSize() / 2) - 250;
+        BlockPos c = new BlockPos((int) border.getCenterX(), 64, (int) border.getCenterZ());
+        for (Site town : new ArrayList<>(sites)) {
+            int n = town.capital ? 2 : 2;
+            for (int k = 0; k < n; k++) {
+                double b = town.pos.hashCode() + k * 2.4;
+                add(new Site(town.culture, clamp(town.pos.offset((int) (Math.cos(b) * 280), 0, (int) (Math.sin(b) * 280)), c, half), 0));
+            }
+        }
+        // Навіть якщо місця не знайшлося, більше не пробуємо щотіку.
+        if (sites.stream().noneMatch(x -> x.tier == 0)) sites.add(new Site(Culture.NORD, c.offset(half, 0, half), 0));
+        AgeOfKingdoms.LOG.info("Age of Kingdoms: villages added to an older world, {} sites now", sites.size());
+    }
+
     private void add(Site s) {
         // Не ближче 300 блоків до іншого міста (села — не ближче 220).
         int gap = s.tier == 0 ? 220 : 300;
@@ -149,6 +166,7 @@ public final class States {
     /** Коли гравець поруч і земля завантажена, на місці з'являється готове поселення. */
     public void tick(ServerLevel level, WorldState world) {
         if (!planned) plan(level);
+        else if (sites.stream().noneMatch(x -> x.tier == 0)) villages(level);
         if (level.getGameTime() % 100 != 0) return;
         for (Site site : sites) {
             if (site.settlement != null) continue;

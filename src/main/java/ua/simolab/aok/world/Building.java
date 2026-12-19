@@ -75,7 +75,11 @@ public final class Building {
     public int total() { return steps().size(); }
 
     /** Кожна хата трохи інша: вид креслення залежить від самої будівлі, тож не змінюється після перезаходу. */
-    public int variant() { return Math.floorMod(id.hashCode(), 4); }
+    public int variant() { return legacy ? 0 : Math.floorMod(id.hashCode(), 4); }
+
+    /** Будівля зі світу старої версії: креслення без нових видів хат. */
+    public boolean legacy;
+    public static final int PRINT = 1;
 
     /** Задати рівень одразу (будівлю, перенесену на нове місце, будують уже такою, якою вона була). */
     public void setLevel(int lv) {
@@ -278,6 +282,9 @@ public final class Building {
         t.putInt("level", level);
         t.putInt("cost_logs", costLogs);
         t.putInt("cost_cobble", costCobble);
+        // Версія креслень: щоб у старих світах готові будівлі не «розбудовувались» заново, коли креслення змінюються.
+        t.putInt("print", PRINT);
+        t.putBoolean("done", done());
         if (type == BuildingType.WALL) {
             t.putInt("wall_r", wallRadius);
             t.putInt("gate_side", gateSide);
@@ -301,6 +308,11 @@ public final class Building {
         b.gateSide = t.getIntOr("gate_side", -1);
         b.wallFloor = t.getIntArray("wall_floor").orElse(new int[0]);
         b.wallTop = t.getIntArray("wall_top").orElse(new int[0]);
+        int print = t.getIntOr("print", 0);
+        b.legacy = print == 0;
+        // Будівля, готова в старій версії, лишається готовою (нових прикрас із нового креслення не домальовуємо поверх).
+        boolean wasDone = t.getBooleanOr("done", print == 0 && b.progress > 0 && b.progress >= b.total() * 7 / 10);
+        if (wasDone && b.progress < b.total()) b.progress = b.total();
         return b;
     }
 }

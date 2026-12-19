@@ -1,7 +1,7 @@
 package ua.simolab.aok.core.economy;
 
 public final class Resident {
-    public final String name;
+    public String name;
     public Profession profession;
     /** Чи має житель робоче місце. Без нього він нічого не виробляє. */
     public boolean employed = true;

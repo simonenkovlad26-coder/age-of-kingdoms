@@ -572,7 +572,19 @@ public final class Settlement {
     static net.minecraft.network.chat.MutableComponent msg(String key, Object... args) { return Component.translatable("msg." + AgeOfKingdoms.ID + "." + key, args); }
 
     /** @return true, якщо стан змінився і його треба зберегти */
+    /** Світ зі старої версії: жителі дістають нові повні імена російською (одноразово). */
+    private boolean rename;
+
     boolean tick(ServerLevel level) {
+        if (rename) {
+            rename = false;
+            for (CitizenData c : citizens) c.res.name = "";
+            for (CitizenData c : citizens) c.res.name = uniqueName(level.random, culture == Culture.ENGLISH ? c.skin >= 2 : c.skin == 3 || c.skin == 2);
+            for (CitizenData c : citizens) {
+                CitizenEntity e = CitizenEntity.live(c.id);
+                if (e != null) e.bind(this, c);
+            }
+        }
         long time = level.getDayTime();
         long day = Math.floorDiv(time, 24000L);
         boolean live = isLive(level);
@@ -898,6 +910,7 @@ public final class Settlement {
         t.put("squads", sq);
         t.putBoolean("capital", capital);
         if (provinceOf != null) t.putString("province_of", provinceOf.toString());
+        t.putBoolean("names_ru", true);
         if (governor != null) {
             t.putString("governor", governor);
             t.putString("governor_name", governorName == null ? "" : governorName);
@@ -951,6 +964,7 @@ public final class Settlement {
         s.governorName = t.getStringOr("governor_name", "");
         s.govDays = t.getIntOr("gov_days", 0);
         s.governorPerk = t.getStringOr("gov_perk", "");
+        s.rename = !t.getBooleanOr("names_ru", false);
         s.instant = t.getBooleanOr("instant", false);
         s.crownPlan = t.getIntOr("crown_plan", 0);
         CompoundTag e = t.getCompoundOrEmpty("economy");
