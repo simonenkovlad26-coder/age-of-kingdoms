@@ -63,7 +63,9 @@ final class ServerScenario {
                 int cx = s.center.getX() >> 4, cz = s.center.getZ() >> 4;
                 for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) level.setChunkForced(cx + x, cz + z, true);
             }
-            for (BuildingType t : BuildingType.values()) if (t != BuildingType.TOWN_HALL && t != BuildingType.WALL) QUEUE.add(t);
+            // Нові ремесла 0.12 перевіряються кресленнями (фаза 70), а будувати їх тут — задовго для одного прогону.
+            java.util.Set<BuildingType> later = java.util.EnumSet.of(BuildingType.SAWMILL, BuildingType.STONEMASON, BuildingType.TANNERY, BuildingType.SIEGE_YARD, BuildingType.TREASURY, BuildingType.BUILDER_YARD);
+            for (BuildingType t : BuildingType.values()) if (t != BuildingType.TOWN_HALL && t != BuildingType.WALL && !later.contains(t)) QUEUE.add(t);
             QUEUE.add(BuildingType.HOUSE);
             QUEUE.add(BuildingType.HOUSE);
             server.tickRateManager().requestGameToSprint(200000);
