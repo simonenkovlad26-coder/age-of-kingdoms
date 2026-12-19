@@ -152,6 +152,8 @@ public final class Squad {
         double perDay = sea ? 1300 : 650;
         if (perk.contains("seafarer") && sea) perDay *= 1.5;
         if (perk.contains("swift") && !sea) perDay *= 1.4;
+        // Стайня: дружина має коней і йде суходолом швидше.
+        if (!sea && s.count(BuildingType.STABLE) > 0) perDay *= 1.25;
         return Math.max(1, (int) Math.ceil(distance(s, enemy) / perDay));
     }
 

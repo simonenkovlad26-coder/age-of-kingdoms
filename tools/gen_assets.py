@@ -193,7 +193,16 @@ B={'house':(('..##..','.####.','######','.#..#.','.#..#.','.####.'),('Дім','�
 'sawmill':(('######','#....#','##..##','.####.','..##..','.#..#.'),('Лісопилка','Лесопилка','Sawmill')),
 'stonemason':(('..##..','.####.','######','#.##.#','######','.#..#.'),('Каменотесня','Каменотёсная','Stonemason')),
 'tannery':(('#....#','##..##','.####.','.#yy#.','.####.','#....#'),('Дубильня','Дубильня','Tannery')),
-'siege_yard':(('#....#','.#..#.','..##..','.####.','######','#.##.#'),('Осадний двір','Осадный двор','Siege Yard'))}
+'siege_yard':(('#....#','.#..#.','..##..','.####.','######','#.##.#'),('Осадний двір','Осадный двор','Siege Yard')),
+'brewery':(('.####.','#yyyy#','#y##y#','#yyyy#','.####.','#....#'),('Пивоварня','Пивоварня','Brewery')),
+'apiary':(('..yy..','.y##y.','y####y','.y##y.','..yy..','..##..'),('Пасіка','Пасека','Apiary')),
+'sheepfold':(('......','.####.','######','######','#.##.#','#....#'),('Вівчарня','Овчарня','Sheepfold')),
+'weavery':(('######','#.#.##','##.#.#','#.#.##','##.#.#','######'),('Ткацька','Ткацкая','Weavery')),
+'pottery':(('..##..','.#..#.','#....#','#....#','.#..#.','.####.'),('Гончарня','Гончарня','Pottery')),
+'charcoal':(('..y...','.y.y..','..##..','.####.','######','######'),('Вуглярня','Углежогня','Charcoal Burners')),
+'stable':(('..##..','.####.','######','#.##.#','#.##.#','#....#'),('Стайня','Конюшня','Stable')),
+'school':(('..##..','.####.','######','#y##y#','#y##y#','######'),('Школа','Школа','School')),
+'infirmary':(('######','#.yy.#','#yyyy#','#yyyy#','#.yy.#','######'),('Лікарня','Лечебница','Infirmary'))}
 for n,(mk,nm) in B.items():
     lang(f'building.{NS}.{n}',*nm)
     if n in('town_hall','wall'): continue
@@ -289,6 +298,15 @@ for n,base in (('jarl_axe','bearded_axe'),('albion_sword','arming_sword'),('lega
     png(f'item/{n}',px(WEAP[base],LEG)); js(A/f'models/item/{n}.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{NS}:item/{n}'}}); item_def(n,f'{NS}:item/{n}')
 GEM=['................','.....gggggg.....','....gEEEEEEg....','...gEeeeeeeEg...','..gEeLLeeeeeEg..','..gEeLeeeeeeEg..','..gEeeeeeeeeEg..','..gEeeeeeeedEg..','...gEeeeeeddEg..','....gEeeeddEg...','.....gEeddEg....','......gEEEg.....','.......gEg......','........g.......','................','................']
 png('item/royal_emerald',px(GEM,{'g':(222,172,48),'E':(18,120,64),'e':(40,190,100),'L':(190,255,210),'d':(14,90,50)}))
+ALE=['................','................','....wwwwwww.....','...wWWWWWWWw....','...bBBBBBBBb.bb.','...bAAAAAAAb..b.','...bAAAAAAAb..b.','...bBBBBBBBb..b.','...bAAAAAAAb..b.','...bAAAAAAAb.b..','...bBBBBBBBbb...','...bAAAAAAAb....','...bbbbbbbbb....','................','................','................']
+png('item/ale',px(ALE,{'w':(250,246,232),'W':(236,226,196),'b':(92,56,30),'B':(150,100,54),'A':(190,128,40)}))
+png('item/mead',px(ALE,{'w':(250,238,200),'W':(240,214,140),'b':(120,80,30),'B':(200,150,60),'A':(230,170,40)}))
+CLOTH=['................','................','..rrrrrrrrrrr...','.rRRRRRRRRRRRr..','.rRwwRRwwRRwwr..','.rRRRRRRRRRRRr..','.rRwwRRwwRRwwr..','.rRRRRRRRRRRRr..','..rrrrrrrrrrrd..','...ddddddddddd..','................','................','................','................','................','................']
+png('item/cloth',px(CLOTH,{'r':(120,30,30),'R':(170,48,44),'w':(220,190,120),'d':(90,24,24)}))
+POT=['................','......cc........','.....cCCc.......','......cc........','....cCCCCc......','...cCCCCCCc.....','..cCCddddCCc....','..cCCCCCCCCc....','..cCddddddCc....','..cCCCCCCCCc....','...cCCCCCCc.....','....cccccc......','................','................','................','................']
+png('item/pottery',px(POT,{'c':(120,58,36),'C':(184,98,60),'d':(90,40,26)}))
+for n in ('ale','mead','cloth','pottery'):
+    js(A/f'models/item/{n}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/{n}'}}); item_def(n,f'{NS}:item/{n}')
 js(A/'models/item/royal_emerald.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{NS}:item/royal_emerald'}}); item_def('royal_emerald',f'{NS}:item/royal_emerald')
 # Довгий лук: тис, вищий за звичайний лук.
 def bow(stage):

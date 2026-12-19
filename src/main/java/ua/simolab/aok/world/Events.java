@@ -44,7 +44,7 @@ final class Events {
             return;
         }
         // Хвороба в тісному місті без лазні: день праці втрачено, люди сумні.
-        if (s.civilians() > 25 && s.count(BuildingType.BATHHOUSE) == 0 && r.nextDouble() < 0.04) {
+        if (s.civilians() > 25 && s.count(BuildingType.BATHHOUSE) == 0 && s.count(BuildingType.INFIRMARY) == 0 && r.nextDouble() < 0.04) {
             e.happiness = Math.max(0, e.happiness - 6);
             say(level, s, "ev_sick", s.name);
             return;

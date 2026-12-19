@@ -583,3 +583,81 @@ gui.~.realm_gems|Смарагди|Изумруды|Emeralds
 gui.~.realm_buildings|Будівлі|Здания|Buildings
 gui.~.realm_squads|Загони|Отряды|Squads
 gui.~.realm_siege|Орудія|Орудия|Siege
+good.~.ale|Ель|Эль|Ale
+good.~.mead|Медовуха|Медовуха|Mead
+good.~.honey|Мед|Мёд|Honey
+good.~.wool|Вовна|Шерсть|Wool
+good.~.cloth|Сукно|Сукно|Cloth
+good.~.pottery|Посуд|Посуда|Pottery
+item.~.ale|Кухоль елю|Кружка эля|Mug of ale
+item.~.mead|Кухоль медовухи|Кружка медовухи|Mug of mead
+item.~.cloth|Сувій сукна|Рулон сукна|Bolt of cloth
+item.~.pottery|Глек|Кувшин|Clay jug
+profession.~.brewer|Пивовар|Пивовар|Brewer
+profession.~.mead_brewer|Медовар|Медовар|Mead brewer
+profession.~.beekeeper|Пасічник|Пасечник|Beekeeper
+profession.~.shepherd|Вівчар|Пастух|Shepherd
+profession.~.weaver|Ткач|Ткач|Weaver
+profession.~.potter|Гончар|Гончар|Potter
+profession.~.collier|Вуглекоп|Углежог|Collier
+profession.~.groom|Конюх|Конюх|Groom
+profession.~.teacher|Учитель|Учитель|Teacher
+profession.~.healer|Лікар|Лекарь|Healer
+talk.~.bar0|Кому ще кухоль? Наливаю!|Кому ещё кружку? Наливаю!|Who wants another? Pouring!
+talk.~.bar1|Свіжий ель, щойно з пивоварні!|Свежий эль, только с пивоварни!|Fresh ale, straight from the brewery!
+talk.~.bar2|Тільки без бійок, бо викину за двері!|Только без драк, а то выкину за дверь!|No fighting, or out you go!
+talk.~.bar3|Платіть, хлопці, платіть!|Платите, ребята, платите!|Pay up, lads!
+talk.~.bar4|Медовуха сьогодні вдалася!|Медовуха сегодня удалась!|The mead turned out great today!
+talk.~.bar5|Останній кухоль — і по хатах!|Последняя кружка — и по домам!|Last round, then home!
+talk.~.toast0|За володаря!|За правителя!|To our lord!
+talk.~.toast1|Будьмо!|Будем!|Cheers!
+talk.~.toast2|За врожай і за мир!|За урожай и за мир!|To harvest and peace!
+talk.~.toast3|До дна, друзі!|До дна, друзья!|Bottoms up, friends!
+talk.~.toast4|За тих, хто на варті!|За тех, кто на страже!|To those on watch!
+talk.~.toast5|Щоб мур стояв, а вороги тікали!|Чтоб стена стояла, а враги бежали!|May the wall stand and foes flee!
+talk.~.dry0|Елю немає... яка ж це таверна?|Эля нет... что за таверна такая?|No ale... what kind of tavern is this?
+talk.~.dry1|Пивоварню б збудувати.|Пивоварню бы построить.|We need a brewery.
+talk.~.dry2|Сиджу, як дурень, з порожнім кухлем.|Сижу как дурак с пустой кружкой.|Sitting here with an empty mug.
+talk.~.dry3|Хоч би води налили.|Хоть бы воды налили.|At least pour some water.
+talk.~.drunk0|Ик! Я... я найсильніший у селі!|Ик! Я... я самый сильный в деревне!|Hic! I'm... the strongest in town!
+talk.~.drunk1|Ти мене поважаєш? Ні, ти скажи!|Ты меня уважаешь? Нет, ты скажи!|Do you respect me? Say it!
+talk.~.drunk2|Де мої ноги? Хто переставив землю?|Где мои ноги? Кто переставил землю?|Where are my legs? Who moved the ground?
+talk.~.drunk3|Я колись бачив дракона... ну майже.|Я однажды видел дракона... ну почти.|I once saw a dragon... almost.
+talk.~.drunk4|Ще один кухоль — і додому. Ще один...|Ещё одна кружка — и домой. Ещё одна...|One more and home. One more...
+talk.~.drunk5|Хто тут сказав, що я п'яний? Ик!|Кто тут сказал, что я пьяный? Ик!|Who said I'm drunk? Hic!
+talk.~.drunk6|Завтра піду в похід і сам візьму столицю!|Завтра пойду в поход и сам возьму столицу!|Tomorrow I'll take the capital myself!
+talk.~.drunk7|Люблю вас усіх, братці!|Люблю вас всех, братцы!|I love you all, brothers!
+talk.~.drunk8|Жінка мене вб'є... але потім!|Жена меня убьёт... но потом!|My wife will kill me... later!
+talk.~.drunk9|Корчмарю, ти мій найкращий друг!|Трактирщик, ты мой лучший друг!|Innkeeper, you're my best friend!
+talk.~.drunk10|А давайте заспіваємо! Ла-ла-ла...|А давайте споём! Ла-ла-ла...|Let's sing! La-la-la...
+talk.~.drunk11|Я не падаю, я відпочиваю.|Я не падаю, я отдыхаю.|I'm not falling, I'm resting.
+talk.~.drunk12|Ось колись у молодості я...|Вот когда-то в молодости я...|Back in my youth, I...
+talk.~.drunk13|Хто випив мій ель?! А, це я.|Кто выпил мой эль?! А, это я.|Who drank my ale?! Oh, me.
+talk.~.drunk.nord0|Одіне, налий ще! За Вальгаллу!|Один, налей ещё! За Вальгаллу!|Odin, pour more! For Valhalla!
+talk.~.drunk.nord1|Я переп'ю будь-якого ярла!|Я перепью любого ярла!|I'll outdrink any jarl!
+talk.~.drunk.nord2|Скальде, співай про мене сагу!|Скальд, спой обо мне сагу!|Skald, sing a saga about me!
+talk.~.drunk.nord3|Цей мед — як кров велетнів!|Этот мёд — как кровь великанов!|This mead is like giants' blood!
+talk.~.drunk.english0|Боже, бережи короля... і мій кухоль!|Боже, храни короля... и мою кружку!|God save the king... and my mug!
+talk.~.drunk.english1|У Лондоні ель гірший, кажу вам!|В Лондоне эль хуже, говорю вам!|London ale is worse, I tell you!
+talk.~.drunk.english2|Я влучу з лука в яблуко! Де яблуко?|Я попаду из лука в яблоко! Где яблоко?|I'll shoot an apple! Where's the apple?
+talk.~.drunk.english3|Ще пінту, добрий хазяїне!|Ещё пинту, добрый хозяин!|Another pint, good host!
+talk.~.drunk.roman0|In vino veritas! Ик!|In vino veritas! Ик!|In vino veritas! Hic!
+talk.~.drunk.roman1|Цезар не п'є стільки, скільки я!|Цезарь не пьёт столько, сколько я!|Caesar can't drink like me!
+talk.~.drunk.roman2|Хліба й видовищ! А краще вина!|Хлеба и зрелищ! А лучше вина!|Bread and circuses! Better, wine!
+talk.~.drunk.roman3|Я сенатор... майже сенатор.|Я сенатор... почти сенатор.|I'm a senator... almost.
+talk.~.drunk.japanese0|Кампай! Ще саке!|Кампай! Ещё саке!|Kanpai! More sake!
+talk.~.drunk.japanese1|Місяць сьогодні такий гарний... хік.|Луна сегодня такая красивая... ик.|The moon is so lovely tonight... hic.
+talk.~.drunk.japanese2|Я напишу хайку про цей кухоль!|Я напишу хайку про эту кружку!|I'll write a haiku about this mug!
+talk.~.drunk.japanese3|Самурай не п'яніє! Самурай... спить.|Самурай не пьянеет! Самурай... спит.|A samurai doesn't get drunk! He... sleeps.
+talk.~.song.nord0|♪ Пливе драккар за край землі... ♪|♪ Плывёт драккар за край земли... ♪|♪ The longship sails to the world's end... ♪
+talk.~.song.nord1|♪ Хей-хо, весла в руки, браття! ♪|♪ Хей-хо, вёсла в руки, братья! ♪|♪ Heave-ho, oars in hand! ♪
+talk.~.song.nord2|♪ Мед у рогах, вогонь у серцях! ♪|♪ Мёд в рогах, огонь в сердцах! ♪|♪ Mead in horns, fire in hearts! ♪
+talk.~.song.english0|♪ Гей, наливай, поки ллється! ♪|♪ Эй, наливай, пока льётся! ♪|♪ Pour it while it flows! ♪
+talk.~.song.english1|♪ Зелені рукави, кохана моя... ♪|♪ Зелёные рукава, любовь моя... ♪|♪ Green sleeves, my love... ♪
+talk.~.song.english2|♪ Старий добрий ель, ти мій друг! ♪|♪ Старый добрый эль, ты мой друг! ♪|♪ Good old ale, my friend! ♪
+talk.~.song.roman0|♪ Слава Риму, слава легіонам! ♪|♪ Слава Риму, слава легионам! ♪|♪ Glory to Rome! ♪
+talk.~.song.roman1|♪ Вино тече, як Тибр навесні! ♪|♪ Вино течёт, как Тибр весной! ♪|♪ Wine flows like the Tiber in spring! ♪
+talk.~.song.roman2|♪ Гей, Бахусе, будь із нами! ♪|♪ Эй, Бахус, будь с нами! ♪|♪ Bacchus, be with us! ♪
+talk.~.song.japanese0|♪ Сакура, сакура, весняне небо... ♪|♪ Сакура, сакура, весеннее небо... ♪|♪ Sakura, sakura, spring sky... ♪
+talk.~.song.japanese1|♪ Місяць над рисовим полем... ♪|♪ Луна над рисовым полем... ♪|♪ Moon over the rice field... ♪
+talk.~.song.japanese2|♪ Хей, саке, тепле саке! ♪|♪ Эй, саке, тёплое саке! ♪|♪ Warm sake! ♪

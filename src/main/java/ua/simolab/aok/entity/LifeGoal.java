@@ -69,7 +69,20 @@ final class LifeGoal extends Goal {
         long t = Math.floorMod(level().getDayTime() - c.shift(), 24000L);
         boolean guard = c.isGuard();
         // Мирні йдуть додому із заходом сонця, щоб не застала ніч на вулиці.
-        boolean night = t >= (c.isGuard() ? 13500 : 11800) && t < 23300;
+        // Увечері частина городян іде до таверни й лягає спати пізніше; корчмар — до кінця гулянки за стійкою.
+        Building tavern = Tavern.of(c.settlement);
+        boolean goer = tavern != null && !c.isGuard() && !c.data.child() && (Tavern.goer(c.data) || c.data.job != null && c.data.job.equals(tavern.id));
+        boolean party = goer && t >= 11800 && t < Tavern.CLOSE;
+        boolean night = !party && t >= (c.isGuard() ? 13500 : goer ? Tavern.CLOSE : 11800) && t < 23300;
+        if (!party && drinking) {
+            drinking = false;
+            c.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        if (party && !(c.data.job != null && c.data.job.equals(tavern.id))) {
+            if (c.isSleeping()) c.stopSleeping();
+            tavernEvening(tavern);
+            return;
+        }
         boolean warrior = c.isWarrior();
         var sq = warrior ? c.settlement.squadOf(c.data.id) : null;
         boolean marching = warrior && (sq != null ? sq.led != null : c.settlement.army.mode != ua.simolab.aok.world.Army.Mode.HOME);
@@ -166,6 +179,38 @@ final class LifeGoal extends Goal {
     private BlockPos near(BlockPos entrance, int dx, int dz) {
         BlockPos p = Settlement.surface(level(), entrance.offset(dx, 0, dz));
         return Math.abs(p.getY() - entrance.getY()) <= 2 && !inside(p) ? p : entrance;
+    }
+
+    private boolean drinking;
+    private BlockPos tavernSpot;
+    private int sips;
+
+    /** Гулянка в таверні: знайти місце серед гостей, тримати кухоль, пити, хитатися, балакати й співати. */
+    private void tavernEvening(Building tavern) {
+        if (tavernSpot == null || c.getRandom().nextInt(900) == 0) tavernSpot = Tavern.spot(level(), tavern, c.getRandom());
+        boolean there = go(tavernSpot, 1.4, 0.8);
+        if (!there) return;
+        if (!drinking && Tavern.hasAle(c.settlement)) {
+            drinking = true;
+            c.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(c.getRandom().nextInt(4) == 0 && c.settlement.economy.market.stock("mead") > 0
+                    ? ua.simolab.aok.registry.ModContent.MEAD.get() : ua.simolab.aok.registry.ModContent.ALE.get()));
+        }
+        if (--cooldown > 0) return;
+        cooldown = 40 + c.getRandom().nextInt(80);
+        // Ковток: замах кухлем, звук, а після кількох — уже хитається.
+        if (drinking) {
+            sips++;
+            c.swing(InteractionHand.MAIN_HAND);
+            level().playSound(null, c.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.35f, 0.9f + c.getRandom().nextFloat() * 0.2f);
+        }
+        if (sips > 3 && c.getRandom().nextInt(3) == 0) {
+            // Хмільний крок убік.
+            BlockPos step = c.blockPosition().offset(c.getRandom().nextInt(3) - 1, 0, c.getRandom().nextInt(3) - 1);
+            c.getNavigation().moveTo(step.getX() + 0.5, step.getY(), step.getZ() + 0.5, 0.5);
+        }
+        List<CitizenEntity> near = level().getEntitiesOfClass(CitizenEntity.class, c.getBoundingBox().inflate(4), o -> o != c);
+        if (!near.isEmpty()) look(near.get(c.getRandom().nextInt(near.size())).blockPosition().above());
+        if (c.getRandom().nextInt(4) == 0) c.say(Tavern.line(c.settlement, c.getRandom(), sips, drinking));
     }
 
     private void leisure() {
@@ -336,12 +381,20 @@ final class LifeGoal extends Goal {
             case MINE -> dig(b);
             case HUNTER_LODGE -> hunt(b);
             case FISHERY -> fish(b);
-            case TAVERN, TEMPLE, SHIPYARD -> wander(post(b));
+            case TAVERN -> bartender(b);
+            case TEMPLE, SHIPYARD, SCHOOL, INFIRMARY, STABLE -> wander(post(b));
+            case BREWERY -> station(b, SoundEvents.BREWING_STAND_BREW, false);
+            case APIARY -> station(b, SoundEvents.BEEHIVE_WORK, false);
+            case SHEEPFOLD -> station(b, SoundEvents.SHEEP_SHEAR, false);
+            case WEAVERY -> station(b, SoundEvents.WOOL_PLACE, false);
+            case POTTERY -> station(b, SoundEvents.DECORATED_POT_INSERT, false);
+            case CHARCOAL -> station(b, SoundEvents.FIRE_AMBIENT, true);
+            case TANNERY -> station(b, SoundEvents.ARMOR_EQUIP_LEATHER.value(), false);
             case SMITHY -> station(b, SoundEvents.ANVIL_PLACE, false);
             case SAWMILL -> station(b, SoundEvents.AXE_STRIP, false);
             case STONEMASON -> station(b, SoundEvents.STONE_HIT, false);
             case BAKERY -> station(b, SoundEvents.FIRE_EXTINGUISH, false);
-            default -> station(b, null, false);
+            default -> station(b, SoundEvents.WOOD_HIT, false);
         }
     }
 
@@ -368,9 +421,32 @@ final class LifeGoal extends Goal {
         if (cooldown > 0 && cooldown < 60 && cooldown % 12 == 0) act(face, sound == SoundEvents.ANVIL_PLACE ? SoundEvents.CHAIN_HIT : sound == SoundEvents.FIRE_EXTINGUISH ? SoundEvents.WOOL_HIT : sound, dust);
         if (cooldown <= 0) {
             if (b.type == BuildingType.SMITHY) smith();
+            else if (b.type == BuildingType.BREWERY) brew();
             else produce();
             cooldown = pace();
         }
+    }
+
+    /** Пивовар: ель, а коли елю вдосталь і є мед — медовуха. */
+    private void brew() {
+        var e = c.settlement.economy;
+        if (e.market.stock("ale") > 30 && e.market.stock("honey") >= 3 && e.liveCycle(c.data.res, Goods.PROFESSIONS.get(Goods.MEAD_BREWER))) return;
+        produce();
+    }
+
+    /** Корчмар: удень прибирає й носить бочки, увечері стоїть за стійкою й наливає. */
+    private void bartender(Building b) {
+        BlockPos at = post(b);
+        if (!go(at, 1.2, 0.9)) return;
+        look(at.relative(b.front).above());
+        if (!Tavern.evening(level()) || --cooldown > 0) return;
+        cooldown = 50 + c.getRandom().nextInt(40);
+        c.swing(InteractionHand.MAIN_HAND);
+        c.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ua.simolab.aok.registry.ModContent.ALE.get()));
+        level().playSound(null, c.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 0.6f, 0.8f + c.getRandom().nextFloat() * 0.3f);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl)
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, c.getX(), c.getEyeY() - 0.3, c.getZ(), 6, 0.2, 0.1, 0.2, 0.05);
+        if (c.getRandom().nextInt(5) == 0) c.say(net.minecraft.network.chat.Component.translatable("talk.age_of_kingdoms.bar" + c.getRandom().nextInt(6)));
     }
 
     /** Коваль спершу забезпечує дружину, потім сокири, а без заліза робить кам'яні. */

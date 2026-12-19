@@ -18,16 +18,19 @@ import ua.simolab.aok.registry.ModContent;
 public final class Goods {
     public static final Map<String, Integer> PRICES = Map.ofEntries(Map.entry("wheat", 2), Map.entry("bread", 8), Map.entry("log", 3), Map.entry("cobblestone", 1),
             Map.entry("raw_iron", 10), Map.entry("coal", 4), Map.entry("stone_axe", 12), Map.entry("iron_axe", 50),
-            Map.entry("meat", 5), Map.entry("fish", 4), Map.entry("leather", 7), Map.entry("weapon", 60), Map.entry("armor", 80), Map.entry("treasure", 150));
-    public static final List<String> ORDER = List.of("bread", "wheat", "meat", "fish", "log", "cobblestone", "raw_iron", "coal", "leather", "stone_axe", "iron_axe", "weapon", "armor", "treasure");
+            Map.entry("meat", 5), Map.entry("fish", 4), Map.entry("leather", 7), Map.entry("weapon", 60), Map.entry("armor", 80), Map.entry("treasure", 150),
+            Map.entry("ale", 6), Map.entry("mead", 10), Map.entry("honey", 5), Map.entry("wool", 3), Map.entry("cloth", 12), Map.entry("pottery", 9));
+    public static final List<String> ORDER = List.of("bread", "wheat", "meat", "fish", "ale", "mead", "honey", "log", "cobblestone", "raw_iron", "coal", "leather", "wool", "cloth",
+            "pottery", "stone_axe", "iron_axe", "weapon", "armor", "treasure");
     /** Що купують каравани: головне джерело монет ззовні. */
-    public static final Map<String, Integer> EXPORTS = Map.of("iron_axe", 6, "stone_axe", 8, "log", 32, "cobblestone", 32, "meat", 24, "fish", 24, "leather", 16);
+    public static final Map<String, Integer> EXPORTS = Map.ofEntries(Map.entry("iron_axe", 6), Map.entry("stone_axe", 8), Map.entry("log", 32), Map.entry("cobblestone", 32),
+            Map.entry("meat", 24), Map.entry("fish", 24), Map.entry("leather", 16), Map.entry("cloth", 12), Map.entry("pottery", 12), Map.entry("mead", 8), Map.entry("ale", 16));
     /** Харчі, на які діє комора. */
     public static final java.util.Set<String> FOOD = java.util.Set.of("bread", "wheat", "meat", "fish");
     public static final Map<String, Profession> PROFESSIONS = new LinkedHashMap<>();
     public static final String NONE = "none";
     /** Запасний рецепт кузні: кам'яні сокири, поки немає заліза. */
-    public static final String STONE_SMITH = "stone_smith", WEAPON_SMITH = "weapon_smith", ARMOR_SMITH = "armor_smith";
+    public static final String STONE_SMITH = "stone_smith", WEAPON_SMITH = "weapon_smith", ARMOR_SMITH = "armor_smith", MEAD_BREWER = "mead_brewer";
 
     static {
         job("builder", Map.of(), Map.of(), 0);
@@ -53,6 +56,17 @@ public final class Goods {
         job("sawyer", Map.of(), Map.of("log", 2), 18);
         job("stonemason", Map.of(), Map.of("cobblestone", 4), 14);
         job("tanner", Map.of("meat", 2), Map.of("leather", 2), 6);
+        // 0.13: пивоварня, пасіка, вівчарня, ткацька, гончарня, вуглярня, стайня, школа, лікарня.
+        job("brewer", Map.of("wheat", 4), Map.of("ale", 2), 6);
+        job(MEAD_BREWER, Map.of("honey", 3), Map.of("mead", 1), 4);
+        job("beekeeper", Map.of(), Map.of("honey", 2), 14);
+        job("shepherd", Map.of(), Map.of("wool", 2), 14);
+        job("weaver", Map.of("wool", 3), Map.of("cloth", 1), 6);
+        job("potter", Map.of(), Map.of("pottery", 1), 12);
+        job("collier", Map.of("log", 3), Map.of("coal", 2), 6);
+        job("groom", Map.of(), Map.of(), 0);
+        job("teacher", Map.of(), Map.of(), 0);
+        job("healer", Map.of(), Map.of(), 0);
         job(NONE, Map.of(), Map.of(), 0);
     }
 
@@ -77,6 +91,12 @@ public final class Goods {
             case "weapon" -> Items.IRON_SWORD;
             case "treasure" -> ua.simolab.aok.registry.ModContent.ROYAL_EMERALD.get();
             case "armor" -> Items.IRON_CHESTPLATE;
+            case "ale" -> ModContent.ALE.get();
+            case "mead" -> ModContent.MEAD.get();
+            case "honey" -> Items.HONEY_BOTTLE;
+            case "wool" -> Items.WHITE_WOOL;
+            case "cloth" -> ModContent.CLOTH.get();
+            case "pottery" -> ModContent.POTTERY.get();
             default -> Items.IRON_AXE;
         };
     }

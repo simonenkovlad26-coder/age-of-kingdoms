@@ -46,6 +46,15 @@ public final class ModContent {
     public static final RegistryObject<Item> GOLD_COIN = item("gold_coin", Item::new);
     /** Королівський смарагд: найцінніше в королівстві, за нього — найманці, легендарна зброя, мир і свята. */
     public static final RegistryObject<Item> ROYAL_EMERALD = item("royal_emerald", p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
+    /** Кухоль елю й медовухи з пивоварні: можна випити (ситість, тепло й легке запаморочення). */
+    public static final RegistryObject<Item> ALE = item("ale", p -> new Item(p.stacksTo(16).food(new net.minecraft.world.food.FoodProperties(2, 0.3f, true),
+            net.minecraft.world.item.component.Consumables.defaultDrink().onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
+                    java.util.List.of(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, 160), new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 600)))).build())));
+    public static final RegistryObject<Item> MEAD = item("mead", p -> new Item(p.stacksTo(16).food(new net.minecraft.world.food.FoodProperties(4, 0.6f, true),
+            net.minecraft.world.item.component.Consumables.defaultDrink().onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
+                    java.util.List.of(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, 240), new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 200)))).build())));
+    public static final RegistryObject<Item> CLOTH = item("cloth", Item::new);
+    public static final RegistryObject<Item> POTTERY = item("pottery", Item::new);
 
     public static final RegistryObject<Block> TABLE = block("settlement_table", p -> new SettlementTableBlock(p.strength(2.5f).sound(SoundType.WOOD).mapColor(MapColor.WOOD)));
     public static final Map<Culture, RegistryObject<Block>> BANNERS = new EnumMap<>(Culture.class);

@@ -64,7 +64,8 @@ final class ServerScenario {
                 for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) level.setChunkForced(cx + x, cz + z, true);
             }
             // Нові ремесла 0.12 перевіряються кресленнями (фаза 70), а будувати їх тут — задовго для одного прогону.
-            java.util.Set<BuildingType> later = java.util.EnumSet.of(BuildingType.SAWMILL, BuildingType.STONEMASON, BuildingType.TANNERY, BuildingType.SIEGE_YARD, BuildingType.TREASURY, BuildingType.BUILDER_YARD);
+            java.util.Set<BuildingType> later = java.util.EnumSet.of(BuildingType.SAWMILL, BuildingType.STONEMASON, BuildingType.TANNERY, BuildingType.SIEGE_YARD, BuildingType.TREASURY, BuildingType.BUILDER_YARD,
+                    BuildingType.APIARY, BuildingType.SHEEPFOLD, BuildingType.WEAVERY, BuildingType.POTTERY, BuildingType.CHARCOAL, BuildingType.STABLE, BuildingType.SCHOOL, BuildingType.INFIRMARY);
             for (BuildingType t : BuildingType.values()) if (t != BuildingType.TOWN_HALL && t != BuildingType.WALL && !later.contains(t)) QUEUE.add(t);
             QUEUE.add(BuildingType.HOUSE);
             QUEUE.add(BuildingType.HOUSE);
@@ -218,6 +219,12 @@ final class ServerScenario {
             g0.startAssault(level);
             check(g0.assaultActive(), "wave raid started");
             check(Settlement.jobs(g0.buildings.getFirst()) >= 2, "town hall gives several builder jobs");
+            // 0.13: пивоварня варить ель, таверна п'є його вранці.
+            check(Goods.PROFESSIONS.containsKey("brewer") && Goods.item("ale") == ModContent.ALE.get(), "ale is a real good");
+            g0.economy.market.add("ale", 50);
+            int ale0 = g0.economy.market.stock("ale");
+            ua.simolab.aok.entity.Tavern.morning(g0);
+            check(ua.simolab.aok.entity.Tavern.of(g0) == null || g0.economy.market.stock("ale") < ale0, "tavern guests drank ale " + ale0 + " -> " + g0.economy.market.stock("ale"));
             int r0 = 30;
             var cells0 = Walls.cells(r0);
             int[] fl = new int[cells0.size()], tp = new int[cells0.size()];

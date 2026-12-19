@@ -462,6 +462,9 @@ public final class Settlement {
                 case WELL -> wells++;
                 case TAVERN -> comfort += 4 + 2 * b.level;
                 case TEMPLE -> comfort += 5 + 3 * b.level;
+                case SCHOOL -> comfort += 2 + 2 * b.level;
+                case INFIRMARY -> comfort += 2 + b.level;
+                case WEAVERY, POTTERY -> comfort += 1 + b.level;
                 case BATHHOUSE -> comfort += 3 + 2 * b.level;
                 case WAREHOUSE -> cap += 0.5 * b.level;
                 case GRANARY -> food += 0.5 * b.level;
@@ -665,6 +668,12 @@ public final class Settlement {
         if (live && liveTicks % 1200 == 600) Roads.light(level, this, territory());
         if (live && liveTicks % 20 == 7) keepMonstersOut(level);
         if (live) Governor.tick(level, this, liveTicks);
+        if (live) ua.simolab.aok.entity.Tavern.music(level, this);
+        // Лікарня: поранені городяни й воїни в місті потроху одужують.
+        if (live && liveTicks % 100 == 30 && count(BuildingType.INFIRMARY) > 0) for (CitizenData d : citizens) {
+            CitizenEntity e = CitizenEntity.live(d.id);
+            if (e != null && e.getHealth() < e.getMaxHealth() && e.blockPosition().closerThan(center, territory() + 10)) e.heal(2);
+        }
         if (pendingGem != null) {
             tell(level, msg("gem_found", pendingGem, name).withStyle(net.minecraft.ChatFormatting.GREEN));
             news(msg("gem_found", pendingGem, name));
@@ -833,6 +842,7 @@ public final class Settlement {
         madeBy.clear();
         Governor.day(level, this);
         Events.day(level, this);
+        ua.simolab.aok.entity.Tavern.morning(this);
         // Держава щодня поповнює гарнізон: по 3 воїни, доки не стане як було.
         if (States.CROWN.equals(owner)) {
             int target = capital ? 80 : stage >= 3 ? 30 : 6;

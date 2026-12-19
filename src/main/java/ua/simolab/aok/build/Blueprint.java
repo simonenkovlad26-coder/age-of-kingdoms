@@ -94,6 +94,15 @@ public final class Blueprint {
             case BUILDER_YARD -> b.builderYard();
             case TREASURY -> b.treasury();
             case SAWMILL -> b.sawmill();
+            case BREWERY -> b.brewery();
+            case APIARY -> b.apiary();
+            case SHEEPFOLD -> b.sheepfold();
+            case WEAVERY -> b.weavery();
+            case POTTERY -> b.pottery();
+            case CHARCOAL -> b.charcoal();
+            case STABLE -> b.stable();
+            case SCHOOL -> b.school();
+            case INFIRMARY -> b.infirmary();
             case STONEMASON -> b.stonemason();
             case TANNERY -> b.tannery();
             case SIEGE_YARD -> b.siegeYard();
@@ -622,6 +631,113 @@ public final class Blueprint {
         put(1, 0, 4, Blocks.STONECUTTER);
         put(-1, 0, 1, log);
         work(0, 2); work(1, 2);
+    }
+
+    /** Пивоварня: чани (казани), бочки рядами, сушарка для солоду. */
+    private void brewery() {
+        basicHouse(4, 7, 4);
+        put(-3, 0, 2, Blocks.WATER_CAULDRON); put(-3, 0, 3, Blocks.CAULDRON); put(-3, 0, 4, Blocks.BREWING_STAND);
+        for (int z = 2; z <= 5; z++) { barrel(3, 0, z); if (z % 2 == 0) barrel(3, 1, z); }
+        put(0, 0, 5, Blocks.SMOKER); put(1, 0, 5, Blocks.HAY_BLOCK);
+        work(-2, 3); work(2, 3);
+        lantern(0, 3, 3, true);
+        if (level >= 2) for (int x = -6; x <= -5; x++) for (int z = 1; z <= 3; z++) barrel(x, 0, z);
+        if (level >= 3) { put(-1, 0, 5, Blocks.BREWING_STAND); for (int z = 1; z <= 3; z++) barrel(5, 0, z); }
+    }
+
+    /** Пасіка: вулики на квітковій галявині, медогонка під навісом. */
+    private void apiary() {
+        shed(2, 3, 3);
+        put(0, 0, 2, Blocks.BARREL); put(-1, 0, 2, Blocks.CAULDRON);
+        for (int x = -6; x <= 6; x += 3) {
+            put(x, -1, -3, s.foundation());
+            put(x, 0, -3, Blocks.BEEHIVE);
+            deco(x + 1, 0, -4, Blocks.POPPY.defaultBlockState());
+            deco(x - 1, 0, -4, Blocks.DANDELION.defaultBlockState());
+            deco(x, 0, -5, Blocks.CORNFLOWER.defaultBlockState());
+        }
+        work(0, 1);
+        if (level >= 2) for (int x = -6; x <= 6; x += 3) put(x, 0, -7, Blocks.BEEHIVE);
+    }
+
+    /** Вівчарня: загорода з копицями сіна, корито, повітка для стрижки. */
+    private void sheepfold() {
+        shed(2, 3, 3);
+        put(1, 0, 2, Blocks.WHITE_WOOL); put(1, 1, 2, Blocks.WHITE_WOOL); put(-1, 0, 2, Blocks.LIGHT_GRAY_WOOL);
+        for (int x = -7; x <= 7; x++) for (int z = -10; z <= -2; z++) {
+            boolean edge = Math.abs(x) == 7 || z == -10 || z == -2;
+            put(x, -1, z, Blocks.GRASS_BLOCK);
+            if (edge && !(z == -2 && Math.abs(x) <= 1)) deco(x, 0, z, s.fence().defaultBlockState());
+        }
+        put(-5, 0, -8, Blocks.HAY_BLOCK); put(5, 0, -8, Blocks.HAY_BLOCK); put(0, 0, -9, Blocks.WATER_CAULDRON);
+        work(0, 1); work(0, -6);
+        if (level >= 2) { put(-5, 1, -8, Blocks.HAY_BLOCK); put(3, 0, -9, Blocks.COMPOSTER); }
+    }
+
+    /** Ткацька: верстати, сувої сукна на полицях. */
+    private void weavery() {
+        basicHouse(3, 6, 3);
+        put(-2, 0, 2, Blocks.LOOM); put(2, 0, 2, Blocks.LOOM);
+        put(-2, 0, 4, Blocks.WHITE_WOOL); put(-2, 1, 4, Blocks.RED_WOOL); put(2, 0, 4, Blocks.BLUE_WOOL); put(2, 1, 4, Blocks.YELLOW_WOOL);
+        put(0, 0, 4, Blocks.BARREL);
+        work(-1, 2); work(1, 2);
+        if (level >= 2) { put(0, 0, 2, Blocks.LOOM); work(0, 1); }
+    }
+
+    /** Гончарня: піч для випалу, гончарні круги, глеки на полицях. */
+    private void pottery() {
+        shed(3, 4, 3);
+        put(-2, 0, 3, Blocks.FURNACE); put(-2, 1, 3, Blocks.BRICKS); put(-2, 2, 3, Blocks.BRICKS);
+        put(1, 0, 3, Blocks.DECORATED_POT); put(2, 0, 3, Blocks.DECORATED_POT); put(2, 1, 3, Blocks.FLOWER_POT);
+        put(0, 0, 1, Blocks.STONECUTTER);
+        put(-3, 0, 0, Blocks.CLAY); put(-3, 1, 0, Blocks.CLAY);
+        work(0, 2); work(1, 1);
+    }
+
+    /** Вуглярня: димлячі копиці з колод, обкладені землею. */
+    private void charcoal() {
+        for (int x = -4; x <= 4; x++) for (int z = 0; z <= 6; z++) put(x, -1, z, Blocks.COARSE_DIRT);
+        for (int cx : new int[] {-2, 2}) {
+            for (int a = -1; a <= 1; a++) for (int b = 2; b <= 4; b++) put(cx + a, 0, b, Blocks.PODZOL);
+            put(cx, 1, 3, Blocks.COARSE_DIRT);
+            deco(cx, 2, 3, Blocks.CAMPFIRE.defaultBlockState());
+        }
+        for (int z = 1; z <= 5; z++) put(4, 0, z, along(Blocks.OAK_LOG));
+        put(-4, 0, 5, Blocks.BARREL);
+        work(0, 1); work(0, 5);
+    }
+
+    /** Стайня: денники з сіном, жолоби, сідла на стіні. */
+    private void stable() {
+        basicHouse(5, 7, 4);
+        for (int x = -4; x <= 4; x += 2) { put(x, 0, 5, Blocks.HAY_BLOCK); deco(x, 0, 3, s.fence().defaultBlockState()); }
+        put(-4, 0, 1, Blocks.WATER_CAULDRON); put(4, 0, 1, Blocks.BARREL);
+        work(-2, 2); work(2, 2);
+        lantern(0, 3, 3, true);
+        banner(-6, 0); banner(6, 0);
+        if (level >= 2) for (int x = -9; x <= -7; x++) for (int z = 0; z <= 5; z++) if (x == -9 || z == 0 || z == 5) deco(x, 0, z, s.fence().defaultBlockState());
+    }
+
+    /** Школа: лави, кафедра, книжкові полиці. */
+    private void school() {
+        basicHouse(4, 7, 4);
+        put(0, 0, 5, Blocks.LECTERN);
+        for (int x = -3; x <= 3; x += 2) for (int z = 2; z <= 3; z++) put(x, 0, z, s.planks());
+        for (int z = 1; z <= 5; z++) { put(-4, 0, z, Blocks.BOOKSHELF); put(4, 0, z, Blocks.BOOKSHELF); }
+        work(0, 4);
+        lantern(0, 3, 3, true);
+        if (level >= 2) for (int z = 1; z <= 5; z++) { put(-4, 1, z, Blocks.BOOKSHELF); put(4, 1, z, Blocks.BOOKSHELF); }
+    }
+
+    /** Лікарня: ліжка для поранених, зілля й трави, варильня. */
+    private void infirmary() {
+        basicHouse(4, 8, 4);
+        bed(-3, 5); bed(3, 5);
+        put(0, 0, 6, Blocks.BREWING_STAND); put(-1, 0, 6, Blocks.CAULDRON); put(1, 0, 6, Blocks.BARREL);
+        deco(-3, 0, 2, Blocks.POTTED_FERN.defaultBlockState()); deco(3, 0, 2, Blocks.POTTED_FERN.defaultBlockState());
+        work(0, 3); work(0, 5);
+        lantern(0, 3, 4, true);
+        if (level >= 2) { bed(-3, 2); bed(3, 2); }
     }
 
     /** Лісопилка: навіс, штабелі колод, пилкові верстати. */
