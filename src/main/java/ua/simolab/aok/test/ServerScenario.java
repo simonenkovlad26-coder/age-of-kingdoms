@@ -112,7 +112,7 @@ final class ServerScenario {
                 for (String p : List.of("farmer", "lumberjack", "miner", "baker", "blacksmith"))
                     if (!p.equals("blacksmith") && !p.equals("lumberjack") || s.culture == Culture.NORD) check(s.citizens.stream().anyMatch(c -> c.res.profession.id().equals(p) && c.res.cyclesToday > 0), s.culture.id + " works: " + p);
             }
-            next(4, 6500);
+            next(4, 8200); // після гулянки в таверні (до 17500)
         } else if (phase == 4 && ticks > until) {
             for (Settlement s : w.settlements) {
                 long asleep = s.citizens.stream().filter(c -> CitizenEntity.live(c.id) != null && CitizenEntity.live(c.id).isSleeping()).count();
